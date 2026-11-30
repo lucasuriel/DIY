@@ -1,0 +1,279 @@
+/*
+ * Sandbox (studio). Light frame, dark Workshop stage in the middle, white panels
+ * floating at its edges. Only stage-specific pieces live here; everything else is
+ * a shared component from ui.css.
+ */
+
+.studio {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-2);
+  background: var(--page);
+  color: var(--text);
+}
+.studio-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 64px;
+  padding: var(--s-2) var(--s-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+@media (min-width: 640px) {
+  .studio-top { padding: var(--s-2) var(--s-4); }
+}
+.studio-title {
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--ui-16);
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.studio-sub {
+  margin: 0;
+  font-size: var(--ui-14);
+  color: var(--text-3);
+}
+
+/* the stage: rounded, inset from the frame */
+.studio-stage {
+  position: relative;
+  min-height: 0;
+  margin: 0 var(--s-2);
+  overflow: hidden;
+  border-radius: var(--r-sheet);
+}
+@media (min-width: 640px) {
+  .studio-stage { margin: 0 var(--s-3); }
+}
+
+.studio-bottom {
+  position: relative;
+  padding: var(--s-4) var(--s-3) calc(var(--s-3) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+@media (min-width: 640px) {
+  .studio-bottom { padding-left: var(--s-5); padding-right: var(--s-5); }
+}
+.studio-progress {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  border-radius: 0;
+}
+.studio-progress .ui-progress__fill {
+  border-radius: 0 var(--r-pill) var(--r-pill) 0;
+}
+.studio-status {
+  margin: var(--s-2) 0 0;
+  overflow: hidden;
+  font-size: var(--ui-14);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+.studio-status b {
+  font-weight: 600;
+  color: var(--neon-text);
+}
+
+/* hotspot labels on the stage */
+.studio-hotspot {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 32px;
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: rgb(27 22 33 / 0.92);
+  color: var(--ws-text);
+  font-family: var(--font-sans);
+  font-size: var(--label);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+.studio-hotspot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 8px var(--neon);
+}
+.studio-hotspot:hover {
+  border-color: var(--neon);
+}
+
+/* left rail and its flyouts */
+.studio-rail {
+  position: absolute;
+  top: var(--s-3);
+  bottom: var(--s-3);
+  left: var(--s-3);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+  overflow-y: auto;
+  padding: var(--s-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sheet);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  transition: width var(--d-swap) var(--ease);
+}
+.studio-rail-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--s-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-chip);
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: var(--ui-15);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--d-hover) var(--ease), color var(--d-hover) var(--ease);
+}
+.studio-rail-item:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.studio-rail-item[aria-pressed="true"] {
+  background: var(--neon-subtle);
+  border-color: var(--neon-text);
+  color: var(--neon-text);
+}
+.studio-rail-item svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.studio-rail-item.is-icon {
+  justify-content: center;
+  padding: 0;
+}
+.studio-flyout {
+  position: absolute;
+  top: var(--s-3);
+  z-index: 20;
+  width: 21rem;
+  max-width: calc(100% - 6rem);
+  max-height: calc(100% - 1.5rem);
+}
+.studio-flyout-body {
+  min-height: 0;
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s-2);
+}
+.studio-group {
+  margin: var(--s-3) var(--s-2) var(--s-1);
+}
+
+/* exploded view control */
+.studio-explode {
+  width: 16rem;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-card);
+}
+.studio-hint {
+  margin: 0;
+  font-size: var(--label);
+  color: var(--ws-text-2);
+}
+
+/* guide card */
+.studio-guide {
+  height: 100%;
+  animation: none;
+}
+.studio-guide-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-2) var(--s-1) var(--s-2) var(--s-3);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.studio-guide-head:active {
+  cursor: grabbing;
+}
+.studio-avatar {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--neon-light), var(--neon) 50%, var(--neon-deep));
+  box-shadow: 0 0 16px var(--neon-glow);
+}
+.studio-guide-body {
+  overflow-y: auto;
+  padding: var(--s-3) var(--s-4) var(--s-4);
+}
+.studio-notes li {
+  display: flex;
+  gap: var(--s-2);
+  font-size: var(--ui-15);
+  line-height: 1.45;
+  color: var(--text-2);
+}
+.studio-notes li::before {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  margin-top: 9px;
+  border-radius: 50%;
+  background: var(--neon-text);
+}
+.studio-grip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  width: 28px;
+  height: 28px;
+  padding: 6px;
+  cursor: nwse-resize;
+  touch-action: none;
+}
+.studio-grip span {
+  width: 10px;
+  height: 10px;
+  border-right: 2px solid var(--line-strong);
+  border-bottom: 2px solid var(--line-strong);
+}
+
+.studio-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ws-surface-2);
+  border-top-color: var(--neon);
+  border-radius: 50%;
+  animation: studio-spin 0.8s linear infinite;
+}
+@keyframes studio-spin {
+  to { transform: rotate(360deg); }
+}

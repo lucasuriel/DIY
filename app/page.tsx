@@ -23,9 +23,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import machinesData from "../data/machines.json";
 import {
-  ArrowLeft, ArrowRight, Bike, Bot, Car, Check, Cog, Hammer, Hand,
+  ArrowLeft, ArrowRight, Bike, Bot, Car, Circle, Hammer, Hand,
   Home, ChevronDown, ChevronUp, ChevronsLeft, ChevronsRight, Laptop, FlaskConical, Smartphone, Tablet, Layers, Menu, Minus, Move3d, PanelRight, Play, Plus, Printer, Wrench, X, BookOpen, Cpu, Settings, Crosshair, Pause, RotateCcw,
 } from "lucide-react";
+import { Button, IconButton, Card, Check, Input, Chip, Tag, Segmented, Progress, Range, Switch, Sheet, Kbd, Deco } from "./ui";
 
 /* ------------------------------------------------------------------ */
 /* 1. Vehicle data                                                    */
@@ -1213,13 +1214,13 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
     const sun = new THREE.DirectionalLight(0xffffff, lit(1.6));
     sun.position.set(6, 9, 6);
     scene.add(sun);
-    const rim = new THREE.PointLight(0x3b82f6, lit(35, 56));
+    const rim = new THREE.PointLight(0xf6f6f8, lit(30, 56));
     rim.position.set(-6, 2, -4);
     scene.add(rim);
-    const fill = new THREE.PointLight(0x38bdf8, lit(22, 62));
+    const fill = new THREE.PointLight(0xb8c4d4, lit(20, 62));
     fill.position.set(6, -1, 5);
     scene.add(fill);
-    const grid = new THREE.GridHelper(24, 48, 0x1e40af, 0x162036);
+    const grid = new THREE.GridHelper(24, 48, 0x0f6b03, 0x241d2c);
     grid.position.y = v.groundY;
     scene.add(grid);
 
@@ -1263,7 +1264,7 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
         }
         return m;
       };
-      const ghost = new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.55 });
+      const ghost = new THREE.MeshBasicMaterial({ color: 0xa8ff8f, wireframe: true, transparent: true, opacity: 0.5 });
       mats.push(ghost);
       const meshes = p.shapes.map((s) => {
         const g = makeGeometry(s);
@@ -1324,8 +1325,8 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
               const group = new THREE.Group();
               group.position.set(at[0], at[1], at[2]);
               root.add(group);
-              const mat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, depthTest: false, transparent: true });
-              const halo = new THREE.MeshBasicMaterial({ color: 0x38bdf8, depthTest: false, depthWrite: false, transparent: true, opacity: 0.28 });
+              const mat = new THREE.MeshBasicMaterial({ color: 0x39ff14, depthTest: false, transparent: true });
+              const halo = new THREE.MeshBasicMaterial({ color: 0x39ff14, depthTest: false, depthWrite: false, transparent: true, opacity: 0.28 });
               const ghost = new THREE.MeshBasicMaterial();
               mats.push(mat, halo, ghost);
               const core = new THREE.Mesh(dotGeo, mat);
@@ -1347,7 +1348,7 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
             root.add(group);
             group.add(node);
             const solids = new Map<string, THREE.MeshStandardMaterial>();
-            const ghost = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, depthWrite: false });
+            const ghost = new THREE.MeshBasicMaterial({ color: 0xa8ff8f, transparent: true, opacity: 0.2, depthWrite: false });
             mats.push(ghost);
             const meshes: Rig["meshes"] = [];
             node.traverse((o) => {
@@ -1366,7 +1367,7 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
             });
             return [{ part: p, group, solids, ghost, meshes, k: 0, base: new THREE.Vector3(), dir: new THREE.Vector3(...p.explode) }];
           });
-          const blueprint = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.1, depthWrite: false });
+          const blueprint = new THREE.MeshBasicMaterial({ color: 0x39ff14, transparent: true, opacity: 0.08, depthWrite: false });
           mats.push(blueprint);
           // A machine whose parts are themselves the finished thing has no separate
           // complete model. Without one the parts simply stay on screen when
@@ -1568,25 +1569,25 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
         const isSel = r.part.id === sel;
         const isHover = r.part.id === (hoverId ?? live.current.hoverId);
         r.solids.forEach((sm) => {
-          sm.emissive.set(isSel ? 0x3b82f6 : isHover ? 0x38bdf8 : 0x000000);
+          sm.emissive.set(isSel ? 0x062a01 : isHover ? 0x041c01 : 0x000000);
           sm.emissiveIntensity = isSel ? 0.7 : isHover ? 0.4 : 0;
         });
-        r.ghost.color.set(isSel ? 0x3b82f6 : 0x38bdf8);
+        r.ghost.color.set(isSel ? 0x39ff14 : 0xa8ff8f);
         if (r.dot) {
           // keep the dot the same size on screen however far the camera is
           r.group.getWorldPosition(dotPos);
           const dist = camera.position.distanceTo(dotPos);
           r.group.scale.setScalar((dist * 0.0085 * (isSel ? 1.5 : isHover ? 1.25 : 1)) / unit);
-          r.dot.mat.color.set(isSel ? 0xffffff : 0x7dd3fc);
+          r.dot.mat.color.set(isSel ? 0xffffff : 0x39ff14);
           r.dot.halo.opacity = isSel ? 0.6 : isHover ? 0.45 : 0.24 + 0.1 * Math.sin(clock.elapsedTime * 3 + i);
           const el = labels.current.get(r.part.id);
           if (el) {
             dotPos.project(camera);
             const show = dotPos.z < 1 && (labelW >= 640 || isSel || isHover);
-            el.style.display = show ? "block" : "none";
+            el.style.display = show ? "inline-flex" : "none";
             if (show) {
               tags.push({ el, x: ((dotPos.x + 1) / 2) * labelW + 14, y: ((1 - dotPos.y) / 2) * labelH });
-              el.style.borderColor = isSel ? "#38bdf8" : isHover ? "rgba(125,211,252,0.6)" : "";
+              el.style.borderColor = isSel ? "#39ff14" : isHover ? "rgba(168,255,143,0.6)" : "";
               el.style.color = isSel ? "#ffffff" : "";
               el.style.zIndex = isSel ? "2" : "1";
             }
@@ -1680,7 +1681,7 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
   }, [vehicleId]);
 
   return (
-    <div ref={host} style={{ position: "absolute", inset: 0, overflow: "hidden" }} role="group" aria-label={`Interactive 3D model of ${VEHICLES[vehicleId].name}`}>
+    <div ref={host} className="ws" style={{ position: "absolute", inset: 0, overflow: "hidden" }} role="group" aria-label={`Interactive 3D model of ${VEHICLES[vehicleId].name}`}>
       {!failed && loading === "idle" && VEHICLES[vehicleId].model?.spots &&
         VEHICLES[vehicleId].parts.filter((p) => VEHICLES[vehicleId].model?.spots?.[p.id]).map((p) => (
           <button
@@ -1688,7 +1689,7 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
             ref={(el) => { if (el) labels.current.set(p.id, el); else labels.current.delete(p.id); }}
             onClick={() => live.current.onSelect(p.id)}
             style={{ position: "absolute", left: 0, top: 0, display: "none" }}
-            className="whitespace-nowrap rounded-md border border-white/15 bg-slate-950/85 px-2 py-1 text-xs font-bold uppercase tracking-wide text-slate-200 backdrop-blur"
+            className="studio-hotspot"
           >
             {p.name}
           </button>
@@ -1696,29 +1697,33 @@ function Viewport({ vehicleId, count, explode, selectedId, onSelect, cmd, hoverI
       {!failed && loading !== "idle" && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
           {loading === "loading" ? (
-            <p className="flex items-center gap-2.5 text-sm text-slate-400">
-              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-slate-600 border-t-sky-400" aria-hidden />
+            <p className="flex items-center gap-3 text-[15px] text-ws-text-2" role="status">
+              <span className="studio-spinner" aria-hidden />
               Loading the 3D model…
             </p>
           ) : (
-            <div className="max-w-sm rounded-2xl border border-white/10 bg-slate-950/85 p-5 text-center backdrop-blur">
-              <p className="text-sm font-semibold text-slate-200">No 3D model here</p>
-              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
-                A preview can&rsquo;t load model files. Run the site with the <code className="rounded bg-white/10 px-1 py-0.5 text-xs">.glb</code> files in <code className="rounded bg-white/10 px-1 py-0.5 text-xs">public/models</code> to see it.
+            <div className="ui-card max-w-sm p-5 text-center">
+              <p className="text-[16px] font-semibold text-ink">No 3D model here</p>
+              <p className="t-body mt-2">
+                A preview can&rsquo;t load model files. Run the site with the <code className="num rounded bg-raised px-1 py-0.5 text-[13px]">.glb</code> files in <code className="num rounded bg-raised px-1 py-0.5 text-[13px]">public/models</code> to see it.
               </p>
-              <p className="mt-2.5 text-xs text-slate-500">The part list, tour and guide cards still work.</p>
+              <p className="mt-3 text-[14px] text-ink-3">The part list, tour and guide cards still work.</p>
             </div>
           )}
         </div>
       )}
       {failed && (
-        <p className="flex h-full items-center justify-center px-6 text-center text-sm text-slate-400">
-          Your browser couldn't start WebGL. Turn on hardware acceleration or try another browser. You can still use the parts list and assembly steps below.
-        </p>
+        <div className="flex h-full items-center justify-center p-6">
+          <div className="ui-card max-w-sm p-5 text-center">
+            <p className="text-[16px] font-semibold text-ink">3D isn&rsquo;t available</p>
+            <p className="t-body mt-2">Your browser couldn&rsquo;t start WebGL. Turn on hardware acceleration or try another browser. You can still use the parts list and assembly steps below.</p>
+          </div>
+        </div>
       )}
     </div>
   );
 }
+
 
 type GuideTab = "what" | "fails" | "build";
 const GUIDE_TABS: { id: GuideTab; label: string }[] = [
@@ -1754,28 +1759,24 @@ const splitSentences = (t: string) => t.split(/(?<=[.!?])\s+(?=[A-Z])/).filter(B
 
 /** Assembly notes: step counter, title, then one line per instruction, with previous/next step buttons. */
 function AssemblyNotes({ part, stepNo, total, prevName, nextName, onStep, sized }: Pick<GuideProps, "part" | "stepNo" | "total" | "prevName" | "nextName" | "onStep" | "sized">) {
-  const navBtn = "flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent";
   return (
     <div className={sized ? "flex min-h-0 flex-1 flex-col" : ""}>
-      <div className={`${sized ? "min-h-0 flex-1" : "max-h-40"} overflow-y-auto px-3.5 pb-2 pt-2.5`}>
-        <p className="text-xs font-medium text-sky-300">Step {stepNo} of {total}</p>
-        <p className="mt-0.5 text-sm font-semibold text-white">{part.step.title}</p>
-        <ul className="mt-2 space-y-1.5">
+      <div className={`studio-guide-body ${sized ? "min-h-0 flex-1" : "max-h-44"}`}>
+        <p className="t-label">Step <span className="num">{stepNo} / {total}</span></p>
+        <p className="mt-1 text-[16px] font-semibold text-ink">{part.step.title}</p>
+        <ul className="studio-notes mt-2 grid gap-1.5">
           {splitSentences(part.step.instruction).map((line) => (
-            <li key={line} className="flex gap-2 text-sm leading-snug text-slate-300">
-              <span className="mt-2 h-1 w-1 shrink-0 rounded-full bg-blue-400" aria-hidden />
-              <span>{line}</span>
-            </li>
+            <li key={line}><span>{line}</span></li>
           ))}
         </ul>
       </div>
-      <div className="flex shrink-0 items-center justify-between border-t border-white/10 px-2 py-1.5 pr-6">
-        <button onClick={() => onStep(-1)} disabled={!prevName} title={prevName} className={navBtn}>
-          <ArrowLeft className="h-3 w-3" /> Previous
-        </button>
-        <button onClick={() => onStep(1)} disabled={!nextName} title={nextName} className={navBtn}>
-          Next <ArrowRight className="h-3 w-3" />
-        </button>
+      <div className="flex shrink-0 items-center justify-between border-t border-line px-2 py-1 pr-7">
+        <Button variant="ghost" size="sm" onClick={() => onStep(-1)} disabled={!prevName} title={prevName}>
+          <ArrowLeft /> Previous
+        </Button>
+        <Button variant="ghost" size="sm" onClick={() => onStep(1)} disabled={!nextName} title={nextName}>
+          Next <ArrowRight />
+        </Button>
       </div>
     </div>
   );
@@ -1784,48 +1785,34 @@ function AssemblyNotes({ part, stepNo, total, prevName, nextName, onStep, sized 
 /** Small card: one short section at a time, collapsible, closable. */
 function GuidePanel({ part, installed, tab, onTab, open, onToggle, onClose, stepNo, total, prevName, nextName, onStep, sized, headerProps, grip }: GuideProps) {
   const body = tab === "what" ? part.what : part.failure;
-  const iconBtn = "rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white";
   return (
-    <aside aria-label="AI Guide" className="relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950/85 dx-sh-guide backdrop-blur-xl">
-      <div
-        {...headerProps}
-        title="Drag to move · double-click to reset"
-        className="flex shrink-0 cursor-grab touch-none select-none items-center gap-2.5 px-3.5 py-2.5 active:cursor-grabbing"
-      >
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-sky-500 text-slate-950 dx-sh-green-a">
-          <Bot className="h-3.5 w-3.5" />
-        </span>
+    <aside aria-label="Ziji's tips (preview)" className="ui-sheet studio-guide relative">
+      <div {...headerProps} title="Drag to move · double-click to reset" className="studio-guide-head">
+        <span className="studio-avatar" aria-hidden />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">{part.name}</p>
-          <p className="truncate text-xs text-slate-500">{part.spec}</p>
+          <p className="t-label">Ziji&rsquo;s tips (preview)</p>
+          <p className="truncate text-[15px] font-semibold text-ink">{part.name}</p>
         </div>
-        <span className={`h-2 w-2 shrink-0 rounded-full ${installed ? "bg-sky-400 dx-sh-dot" : "border border-slate-500"}`} title={installed ? "Installed" : "Not installed"} />
-        <button onClick={onToggle} className={iconBtn} aria-label={open ? "Collapse guide" : "Expand guide"}>
-          {open ? <ChevronDown className="h-4 w-4" /> : <ChevronUp className="h-4 w-4" />}
-        </button>
-        <button onClick={onClose} className={iconBtn} aria-label="Close guide">
-          <X className="h-4 w-4" />
-        </button>
+        {installed ? <Check label="Installed" /> : <span className="h-[22px] w-[22px] shrink-0 rounded-full border border-line-strong" role="img" aria-label="Not installed" />}
+        <IconButton label={open ? "Collapse guide" : "Expand guide"} onClick={onToggle}>
+          {open ? <ChevronDown /> : <ChevronUp />}
+        </IconButton>
+        <IconButton label="Close guide" onClick={onClose}>
+          <X />
+        </IconButton>
       </div>
       {open && (
-        <div className={`border-t border-white/10 ${sized ? "flex min-h-0 flex-1 flex-col" : ""}`}>
-          <div className="flex shrink-0 gap-1 px-2.5 pt-2" role="tablist">
-            {GUIDE_TABS.map((t) => (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => onTab(t.id)}
-                className={`rounded-md px-2.5 py-1 text-xs font-medium transition ${tab === t.id ? (t.id === "fails" ? "bg-amber-400/15 text-amber-200" : "bg-blue-500/15 text-blue-200") : "text-slate-500 hover:text-slate-200"}`}
-              >
-                {t.label}
-              </button>
-            ))}
+        <div className={`border-t border-line ${sized ? "flex min-h-0 flex-1 flex-col" : ""}`}>
+          <div className="shrink-0 px-3 pt-3">
+            <Segmented role="tablist" label="Guide sections" options={GUIDE_TABS.map((t) => ({ value: t.id, label: t.label }))} value={tab} onChange={onTab} />
           </div>
           {tab === "build" ? (
             <AssemblyNotes part={part} stepNo={stepNo} total={total} prevName={prevName} nextName={nextName} onStep={onStep} sized={sized} />
           ) : (
-            <p className={`${sized ? "min-h-0 flex-1" : "max-h-36"} overflow-y-auto px-3.5 pb-3.5 pt-2.5 text-sm leading-relaxed text-slate-300`}>{body}</p>
+            <p className={`studio-guide-body t-body ${sized ? "min-h-0 flex-1" : "max-h-40"}`}>
+              <span className="mb-1 block text-[13px] text-ink-3">{part.spec}</span>
+              {body}
+            </p>
           )}
         </div>
       )}
@@ -1841,10 +1828,10 @@ const TOOLBAR_GROUPS: { label: string; ids: VehicleId[] }[] = [
   { label: "Structures", ids: ["house"] },
 ];
 const ASSET_ICON: Record<VehicleId, ReactNode> = {
-  car: <Car className="h-4 w-4" />, moto: <Bike className="h-4 w-4" />, arm: <Bot className="h-4 w-4" />,
-  prosthetic: <Hand className="h-4 w-4" />, house: <Home className="h-4 w-4" />, phone: <Smartphone className="h-4 w-4" />,
-  tablet: <Tablet className="h-4 w-4" />, computer: <Laptop className="h-4 w-4" />, printer: <Printer className="h-4 w-4" />,
-  reactor: <FlaskConical className="h-4 w-4" />,
+  car: <Car />, moto: <Bike />, arm: <Bot />,
+  prosthetic: <Hand />, house: <Home />, phone: <Smartphone />,
+  tablet: <Tablet />, computer: <Laptop />, printer: <Printer />,
+  reactor: <FlaskConical />,
 };
 
 /* ------------------------------------------------------------------ */
@@ -1855,27 +1842,29 @@ const ASSET_ICON: Record<VehicleId, ReactNode> = {
 type RailPanel = "home" | "lessons" | "components" | "player" | "settings";
 
 const RAIL_ITEMS: { id: RailPanel; label: string; icon: ReactNode }[] = [
-  { id: "home", label: "Machines", icon: <Home className="h-5 w-5" /> },
-  { id: "lessons", label: "Lessons", icon: <BookOpen className="h-5 w-5" /> },
-  { id: "components", label: "Components", icon: <Cpu className="h-5 w-5" /> },
-  { id: "player", label: "Player", icon: <Play className="h-5 w-5" /> },
-  { id: "settings", label: "Settings", icon: <Settings className="h-5 w-5" /> },
+  { id: "home", label: "Machines", icon: <Home /> },
+  { id: "lessons", label: "Lessons", icon: <BookOpen /> },
+  { id: "components", label: "Components", icon: <Cpu /> },
+  { id: "player", label: "Player", icon: <Play /> },
+  { id: "settings", label: "Settings", icon: <Settings /> },
 ];
 
-const RAIL_W = { open: 176, closed: 56 }; // px, matches w-44 / w-14 below
+const RAIL_W = { open: 184, closed: 60 }; // px
 
 function SideRail({ expanded, onExpand, panel, onPanel }: { expanded: boolean; onExpand: () => void; panel: RailPanel | null; onPanel: (p: RailPanel | null) => void }) {
   return (
-    <nav aria-label="Workspace tools" className={`absolute bottom-3 left-3 top-3 z-20 flex flex-col gap-1 overflow-y-auto rounded-2xl border border-white/10 bg-slate-950/85 p-1.5 backdrop-blur-xl dx-tw ${expanded ? "w-44" : "w-14"}`}>
+    <nav aria-label="Workspace tools" className="studio-rail" style={{ width: expanded ? RAIL_W.open : RAIL_W.closed }}>
       <button
         onClick={onExpand}
         aria-expanded={expanded}
         aria-label={expanded ? "Collapse rail" : "Expand rail"}
         title={expanded ? "Collapse" : "Expand"}
-        className="mb-1 flex h-11 w-full shrink-0 items-center justify-center rounded-xl border border-white/10 text-slate-400 transition hover:border-blue-500/50 hover:text-white"
+        className={`studio-rail-item ${expanded ? "" : "is-icon"}`}
       >
-        {expanded ? <ChevronsLeft className="h-5 w-5" /> : <ChevronsRight className="h-5 w-5" />}
+        {expanded ? <ChevronsLeft /> : <ChevronsRight />}
+        {expanded && <span className="truncate">Collapse</span>}
       </button>
+      <div className="mx-2 my-1 border-t border-line" aria-hidden />
       {RAIL_ITEMS.map((it) => {
         const on = panel === it.id;
         return (
@@ -1885,10 +1874,10 @@ function SideRail({ expanded, onExpand, panel, onPanel }: { expanded: boolean; o
             aria-pressed={on}
             aria-label={it.label}
             title={it.label}
-            className={`flex h-12 w-full shrink-0 items-center gap-3 rounded-xl transition ${expanded ? "px-3" : "justify-center"} ${on ? "bg-blue-500/20 text-blue-200" : "text-slate-400 hover:bg-white/10 hover:text-white"}`}
+            className={`studio-rail-item ${expanded ? "" : "is-icon"}`}
           >
             {it.icon}
-            {expanded && <span className="truncate text-sm font-semibold">{it.label}</span>}
+            {expanded && <span className="truncate">{it.label}</span>}
           </button>
         );
       })}
@@ -1896,69 +1885,56 @@ function SideRail({ expanded, onExpand, panel, onPanel }: { expanded: boolean; o
   );
 }
 
-/** Shared frame for every flyout: title, small count, close button, scrolling body. */
-function PanelShell({ title, meta, expanded, onClose, children }: { title: string; meta?: string; expanded: boolean; onClose: () => void; children: ReactNode }) {
+/** Shared frame for every flyout: a sheet beside the rail with title, small count, close button, scrolling body. */
+function PanelShell({ title, meta, expanded, onClose, children }: { title: string; meta?: ReactNode; expanded: boolean; onClose: () => void; children: ReactNode }) {
   return (
-    <section
-      aria-label={title}
-      style={{ left: (expanded ? RAIL_W.open : RAIL_W.closed) + 20, width: "21rem", maxWidth: "calc(100% - 6rem)", maxHeight: "calc(100% - 1.5rem)" }}
-      className="absolute top-3 z-20 flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-950/90 backdrop-blur-xl dx-sh-guide"
-    >
-      <div className="flex shrink-0 items-center gap-2 border-b border-white/10 px-4 py-3">
-        <h2 className="flex-1 text-sm font-bold uppercase tracking-wider text-white">{title}</h2>
-        {meta && <span className="text-xs font-semibold text-slate-500">{meta}</span>}
-        <button onClick={onClose} aria-label={`Close ${title}`} className="rounded-md p-1 text-slate-400 transition hover:bg-white/10 hover:text-white">
-          <X className="h-4 w-4" />
-        </button>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto p-2">{children}</div>
-    </section>
+    <Sheet title={title} meta={meta} onClose={onClose} className="studio-flyout" style={{ left: (expanded ? RAIL_W.open : RAIL_W.closed) + 24 }}>
+      <div className="studio-flyout-body">{children}</div>
+    </Sheet>
   );
 }
-
-const rowBase = "flex w-full items-start gap-3 rounded-xl px-2 py-2 text-left transition";
 
 function MachinesPanel({ current, onSwitch, onExit, ...shell }: { current: VehicleId; onSwitch: (v: VehicleId) => void; onExit: () => void; expanded: boolean; onClose: () => void }) {
   return (
     <PanelShell title="Machines" meta={`${Object.keys(VEHICLES).length} available`} {...shell}>
       {TOOLBAR_GROUPS.map((g) => (
         <div key={g.label} className="mb-1">
-          <p className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">{g.label}</p>
+          <p className="t-label studio-group">{g.label}</p>
           {g.ids.map((id) => (
-            <button key={id} onClick={() => onSwitch(id)} aria-current={current === id} className={`${rowBase} items-center ${current === id ? "bg-blue-500/15" : "dx-hover-lift"}`}>
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${current === id ? "border-blue-400/60 text-blue-200" : "border-white/10 text-slate-400"}`}>{ASSET_ICON[id]}</span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-bold text-white">{VEHICLES[id].name}</span>
-                <span className="block truncate text-xs text-slate-400">{VEHICLES[id].tagline}</span>
+            <button key={id} onClick={() => onSwitch(id)} aria-current={current === id} className="ui-row">
+              <span className="ui-row__icon">{ASSET_ICON[id]}</span>
+              <span className="ui-row__text">
+                <span className="ui-row__title">{VEHICLES[id].name}</span>
+                <span className="ui-row__sub">{VEHICLES[id].tagline}</span>
               </span>
-              {current === id && <Check className="h-4 w-4 shrink-0 text-sky-400" />}
+              {current === id && <Check label="Current machine" />}
             </button>
           ))}
         </div>
       ))}
-      <button onClick={onExit} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-blue-500/50 hover:text-white">
-        <ArrowLeft className="h-4 w-4" /> Back to catalog
-      </button>
+      <div className="px-2 pb-2 pt-3">
+        <Button variant="secondary" size="sm" block onClick={onExit}>
+          <ArrowLeft /> Back to catalog
+        </Button>
+      </div>
     </PanelShell>
   );
 }
 
 function LessonsPanel({ parts, count, selectedId, onGo, ...shell }: { parts: Part[]; count: number; selectedId: string | null; onGo: (id: string) => void; expanded: boolean; onClose: () => void }) {
   return (
-    <PanelShell title="Lessons" meta={`${count}/${parts.length} done`} {...shell}>
+    <PanelShell title="Lessons" meta={`${count} / ${parts.length} done`} {...shell}>
       {parts.map((p, i) => {
         const done = i < count;
         const isNext = i === count;
         return (
-          <button key={p.id} onClick={() => onGo(p.id)} className={`${rowBase} ${selectedId === p.id ? "bg-blue-500/15" : "dx-hover-lift"}`}>
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-bold ${done ? "bg-sky-500 text-slate-950" : isNext ? "border border-sky-400 text-sky-300" : "border border-slate-600 text-slate-500"}`}>
-              {done ? <Check className="h-4 w-4" /> : i + 1}
+          <button key={p.id} onClick={() => onGo(p.id)} className={`ui-row ${selectedId === p.id ? "is-selected" : ""}`}>
+            {done ? <span className="grid h-9 w-9 place-items-center"><Check label="Done" /></span> : <span className="ui-row__icon num text-[13px]">{i + 1}</span>}
+            <span className="ui-row__text">
+              <span className="ui-row__title">{p.step.title}</span>
+              <span className="ui-row__sub">{p.name}</span>
             </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-bold text-white">{p.step.title}</span>
-              <span className="block truncate text-xs text-slate-400">{p.name}</span>
-            </span>
-            {isNext && <span className="mt-1 shrink-0 rounded-full bg-sky-500/15 px-2 py-0.5 text-xs font-semibold text-sky-300">Next</span>}
+            {isNext && <Tag>Next</Tag>}
           </button>
         );
       })}
@@ -1980,90 +1956,68 @@ function ComponentsPanel({ parts, count, selectedId, onZoom, onHover, onFit, ...
             onFocus={() => onHover(p.id)}
             onBlur={() => onHover(null)}
             aria-label={`Zoom to ${p.name}`}
-            className={`${rowBase} ${selectedId === p.id ? "bg-blue-500/15" : "dx-hover-lift"}`}
+            className={`ui-row ${selectedId === p.id ? "is-selected" : ""}`}
           >
-            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${selectedId === p.id ? "border-blue-400/60 text-blue-200" : "border-white/10"} ${installed ? "text-sky-300" : "text-slate-500"}`}>
-              <Crosshair className="h-4 w-4" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className={`block text-sm font-bold uppercase tracking-wide ${installed ? "text-white" : "text-slate-400"}`}>{p.name}</span>
-              <span className="block text-xs text-slate-400">{installed ? p.spec : `${p.spec} · not installed`}</span>
+            <span className="ui-row__icon"><Crosshair /></span>
+            <span className="ui-row__text">
+              <span className="ui-row__title" style={installed ? undefined : { color: "var(--text-3)" }}>{p.name}</span>
+              <span className="ui-row__sub">{installed ? p.spec : `${p.spec} · not installed`}</span>
             </span>
           </button>
         );
       })}
-      <button onClick={onFit} className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-blue-500/50 hover:text-white">
-        <RotateCcw className="h-4 w-4" /> Show whole machine
-      </button>
+      <div className="px-2 pb-2 pt-3">
+        <Button variant="secondary" size="sm" block onClick={onFit}>
+          <RotateCcw /> Show whole machine
+        </Button>
+      </div>
     </PanelShell>
   );
 }
 
 function PlayerPanel({ playing, onToggle, onRestart, speed, onSpeed, count, total, stepTitle, tour, ...shell }: { tour?: boolean; playing: boolean; onToggle: () => void; onRestart: () => void; speed: number; onSpeed: (s: number) => void; count: number; total: number; stepTitle?: string; expanded: boolean; onClose: () => void }) {
   return (
-    <PanelShell title="Player" meta={`${count}/${total} ${tour ? "visited" : "placed"}`} {...shell}>
-      <div className="space-y-3 px-2 pb-2 pt-1">
-        <p className="text-sm leading-relaxed text-slate-300">{tour ? "Take the guided tour. The camera visits each part in turn and opens its notes." : "Watch the machine build itself. Each part flies in, the camera follows, and the assembly notes open for that step."}</p>
-        <div className="h-1.5 overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-valuenow={count} aria-valuemin={0} aria-valuemax={total} aria-label="Assembly progress">
-          <div className="h-full rounded-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-500" style={{ width: `${(count / total) * 100}%` }} />
-        </div>
-        <p className="text-xs text-slate-400">{stepTitle ? <>Next: <span className="font-semibold text-sky-300">{stepTitle}</span></> : tour ? "Tour complete." : "Fully assembled."}</p>
+    <PanelShell title="Player" meta={`${count} / ${total} ${tour ? "visited" : "placed"}`} {...shell}>
+      <div className="grid gap-4 px-2 pb-2 pt-1">
+        <p className="t-body">{tour ? "Take the guided tour. The camera visits each part in turn and opens its notes." : "Watch the machine build itself. Each part flies in, the camera follows, and the assembly notes open for that step."}</p>
+        <Progress value={count} max={total} label="Player progress" />
+        <p className="text-[14px] text-ink-2">{stepTitle ? <>Next: <b className="font-semibold text-neon-text">{stepTitle}</b></> : tour ? "Tour complete." : "Fully assembled."}</p>
         <div className="flex gap-2">
-          <button onClick={onToggle} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sky-500 px-4 py-3 text-sm font-semibold text-slate-950 dx-sh-go transition hover:bg-sky-400">
-            {playing ? <><Pause className="h-4 w-4" /> Pause</> : <><Play className="h-4 w-4" /> {count >= total ? "Replay" : count > 0 ? "Resume" : "Play"}</>}
-          </button>
-          <button onClick={onRestart} aria-label="Restart" title="Restart" className="flex w-12 items-center justify-center rounded-xl border border-white/10 text-slate-300 transition hover:border-blue-500/50 hover:text-white">
-            <RotateCcw className="h-4 w-4" />
-          </button>
+          {/* secondary, not neon: the bottom bar already holds this screen's one primary action */}
+          <Button variant="secondary" className="flex-1" onClick={onToggle}>
+            {playing ? <><Pause /> Pause</> : <><Play /> {count >= total ? "Replay" : count > 0 ? "Resume" : "Play"}</>}
+          </Button>
+          <IconButton label="Restart" outline onClick={onRestart} className="h-[52px] w-[52px]">
+            <RotateCcw />
+          </IconButton>
         </div>
-        <div role="group" aria-label="Speed" className="grid grid-cols-3 gap-1 rounded-xl border border-white/10 p-1">
-          {[0.5, 1, 2].map((s) => (
-            <button key={s} onClick={() => onSpeed(s)} aria-pressed={speed === s} className={`rounded-lg py-1.5 text-xs font-semibold transition ${speed === s ? "bg-blue-500/20 text-blue-200" : "text-slate-400 hover:text-white"}`}>
-              {s}×
-            </button>
-          ))}
-        </div>
+        <Segmented label="Speed" options={[0.5, 1, 2].map((s) => ({ value: s, label: <span className="num">{s}×</span> }))} value={speed} onChange={onSpeed} />
       </div>
     </PanelShell>
-  );
-}
-
-function Switch({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
-  return (
-    <button role="switch" aria-checked={on} onClick={() => onChange(!on)} className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition dx-hover-lift">
-      <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold text-white">{label}</span>
-        {hint && <span className="block text-xs text-slate-400">{hint}</span>}
-      </span>
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? "bg-sky-500" : "bg-slate-700"}`}>
-        <span className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${on ? "translate-x-5" : "translate-x-0"}`} />
-      </span>
-    </button>
   );
 }
 
 type ViewSettings = { grid: boolean; autoRotate: boolean };
 
 function SettingsPanel({ view, onView, showGuide, onGuide, onReset, ...shell }: { view: ViewSettings; onView: (v: ViewSettings) => void; showGuide: boolean; onGuide: (v: boolean) => void; onReset: () => void; expanded: boolean; onClose: () => void }) {
-  const kbd = "rounded border border-white/15 px-1.5 py-0.5 text-xs text-slate-300";
   return (
     <PanelShell title="Settings" {...shell}>
       <Switch on={view.grid} onChange={(grid) => onView({ ...view, grid })} label="Floor grid" hint="Shows the reference grid under the machine." />
       <Switch on={view.autoRotate} onChange={(autoRotate) => onView({ ...view, autoRotate })} label="Auto-rotate" hint="Slowly spins the view while you are not touching it." />
       <Switch on={showGuide} onChange={onGuide} label="Guide card" hint="The card that opens when you pick a part." />
       <div className="px-2 py-2">
-        <button onClick={onReset} className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/10 px-3 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-blue-500/50 hover:text-white">
-          <RotateCcw className="h-4 w-4" /> Reset camera
-        </button>
+        <Button variant="secondary" size="sm" block onClick={onReset}>
+          <RotateCcw /> Reset camera
+        </Button>
       </div>
-      <div className="mx-2 mb-1 mt-3 border-t border-white/10 pt-3">
-        <p className="pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Controls</p>
-        <ul className="space-y-1.5 text-xs text-slate-400">
+      <div className="mx-2 mb-1 mt-3 border-t border-line pt-3">
+        <p className="t-label pb-2">Controls</p>
+        <ul className="grid gap-2 text-[14px] text-ink-2">
           <li className="flex items-center justify-between"><span>Orbit</span><span>Drag</span></li>
           <li className="flex items-center justify-between"><span>Zoom</span><span>Scroll or pinch</span></li>
-          <li className="flex items-center justify-between"><span>Move</span><span className="flex gap-1"><kbd className={kbd}>W</kbd><kbd className={kbd}>A</kbd><kbd className={kbd}>S</kbd><kbd className={kbd}>D</kbd></span></li>
-          <li className="flex items-center justify-between"><span>Down / up</span><span className="flex gap-1"><kbd className={kbd}>Q</kbd><kbd className={kbd}>E</kbd></span></li>
-          <li className="flex items-center justify-between"><span>Recentre</span><kbd className={kbd}>R</kbd></li>
+          <li className="flex items-center justify-between"><span>Move</span><span className="flex gap-1"><Kbd>W</Kbd><Kbd>A</Kbd><Kbd>S</Kbd><Kbd>D</Kbd></span></li>
+          <li className="flex items-center justify-between"><span>Down / up</span><span className="flex gap-1"><Kbd>Q</Kbd><Kbd>E</Kbd></span></li>
+          <li className="flex items-center justify-between"><span>Recentre</span><Kbd>R</Kbd></li>
         </ul>
       </div>
     </PanelShell>
@@ -2104,7 +2058,7 @@ function FloatingGuide({ box, setBox, ...guide }: GuideProps & { box: GuideBox |
     if (o.mode === "drag") {
       setBox({ x: clamp(o.x + mx, 0, sw - o.w), y: clamp(o.y + my, 0, sh - 48), w: o.w, h: box?.h ?? null });
     } else {
-      setBox({ x: o.x, y: o.y, w: clamp(o.w + mx, 240, Math.min(560, sw - o.x)), h: clamp(o.h + my, 150, sh - o.y) });
+      setBox({ x: o.x, y: o.y, w: clamp(o.w + mx, 260, Math.min(560, sw - o.x)), h: clamp(o.h + my, 170, sh - o.y) });
     }
   };
   const release = () => {
@@ -2123,7 +2077,7 @@ function FloatingGuide({ box, setBox, ...guide }: GuideProps & { box: GuideBox |
     : undefined;
 
   return (
-    <div ref={ref} style={placed} className={box ? "absolute z-10" : "absolute bottom-3 left-20 right-3 z-10 lg:left-auto lg:right-3 lg:w-80"}>
+    <div ref={ref} style={placed} className={box ? "absolute z-10" : "absolute bottom-3 left-[84px] right-3 z-10 lg:left-auto lg:right-3 lg:w-[22rem]"}>
       <GuidePanel
         {...guide}
         sized={!!box?.h && guide.open}
@@ -2137,9 +2091,9 @@ function FloatingGuide({ box, setBox, ...guide }: GuideProps & { box: GuideBox |
             onDoubleClick={() => setBox(null)}
             title="Drag to resize · double-click to reset"
             aria-label="Resize guide card"
-            className="absolute bottom-0 right-0 flex h-6 w-6 cursor-nwse-resize touch-none items-end justify-end p-1"
+            className="studio-grip"
           >
-            <span className="block h-2.5 w-2.5 border-b-2 border-r-2 border-slate-500" />
+            <span />
           </div>
         }
       />
@@ -2179,7 +2133,7 @@ function Studio({ vehicleId, onSwitch, onExit, toolbarOpen, onToolbar, view, onV
   const selected = selectedIdx >= 0 ? v.parts[selectedIdx] : null;
   const tour = !!v.model && !v.model.parts; // one-piece model: explore hotspots, nothing to assemble
   const next = count < n ? v.parts[count] : null;
-  const pct = Math.round(((tour ? selectedIdx + 1 : count) / n) * 100);
+  const progressValue = tour ? Math.max(0, selectedIdx + 1) : count;
 
   /** picking a part opens its card on the first tab */
   const selectPart = (id: string | null) => {
@@ -2268,32 +2222,32 @@ function Studio({ vehicleId, onSwitch, onExit, toolbarOpen, onToolbar, view, onV
     setCount(count - 1);
   };
 
-  const toggleBtn = (on: boolean) =>
-    `hidden h-9 w-9 items-center justify-center rounded-lg border transition lg:flex ${on ? "border-blue-500/50 bg-blue-500/10 text-blue-300" : "border-white/10 text-slate-500 hover:text-white"}`;
+  // what the bottom-bar buttons would do, and why they cannot when they cannot
+  const backDisabled = tour ? selectedIdx <= 0 : count === 0;
+  const fwdDisabled = tour ? selectedIdx >= n - 1 : !next;
 
   return (
-    // fixed + inline styles: the workspace always fills the screen, whatever the page around it does
-    <div style={{ position: "fixed", inset: 0, zIndex: 60, display: "grid", gridTemplateRows: "auto minmax(0, 1fr) auto", gridTemplateColumns: "minmax(0, 1fr)", background: "#060a14", color: "#eef3fb" }}>
+    <div className="studio">
       {/* top bar */}
-      <header className="flex items-center justify-between gap-3 border-b border-white/10 bg-slate-950 px-3 py-2.5 sm:px-4">
+      <header className="studio-top">
         <div className="flex min-w-0 items-center gap-3">
-          <button onClick={onExit} title="Back to catalog (Esc)" className="flex items-center gap-1.5 rounded-lg border border-white/10 px-3 py-1.5 text-sm text-slate-300 transition hover:border-sky-500/50 hover:text-white">
-            <ArrowLeft className="h-4 w-4" /> Back
-          </button>
+          <Button variant="secondary" size="sm" onClick={onExit} title="Back to catalog (Esc)">
+            <ArrowLeft /> Back
+          </Button>
           <div className="min-w-0">
-            <h1 className="truncate text-base font-bold leading-tight text-white">{v.name}</h1>
-            <p className="hidden text-xs text-slate-500 sm:block">{v.tagline}</p>
+            <h1 className="studio-title">{v.name}</h1>
+            <p className="studio-sub hidden sm:block">{v.tagline}</p>
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <button onClick={() => setShowGuide((x) => !x)} className={toggleBtn(showGuide)} title="Guide card" aria-label="Toggle guide card" aria-pressed={showGuide}>
-            <PanelRight className="h-4 w-4" />
-          </button>
+        <div className="hidden items-center gap-2 lg:flex">
+          <IconButton label="Guide card" outline pressed={showGuide} onClick={() => setShowGuide((x) => !x)}>
+            <PanelRight />
+          </IconButton>
         </div>
       </header>
 
-      {/* stage: the 3D view fills this whole rectangle, panels float over its sides */}
-      <main style={{ position: "relative", minHeight: 0, overflow: "hidden", background: "radial-gradient(ellipse at 50% 45%, #0c1c3a 0%, #060a14 72%)" }}>
+      {/* stage: the Workshop. The 3D view fills it; white panels float over its edges */}
+      <main className="studio-stage ws-stage">
         <Viewport vehicleId={vehicleId} count={count} explode={explode} selectedId={selectedId} onSelect={selectPart} cmd={cmd} hoverId={hoverId} view={view} />
 
         <SideRail expanded={toolbarOpen} onExpand={onToolbar} panel={panel} onPanel={setPanel} />
@@ -2305,92 +2259,96 @@ function Studio({ vehicleId, onSwitch, onExit, toolbarOpen, onToolbar, view, onV
 
         {/* guide card: appears only when a part is selected, small and in the corner */}
         {showGuide && selected && (
-          <>
-            <FloatingGuide
-              box={guideBox}
-              setBox={setGuideBox}
-              part={selected}
-              installed={selectedIdx >= 0 && selectedIdx < count}
-              tab={tab}
-              onTab={setTab}
-              open={guideOpen}
-              onToggle={() => setGuideOpen((o) => !o)}
-              onClose={() => setSelectedId(null)}
-              stepNo={selectedIdx + 1}
-              total={n}
-              prevName={v.parts[selectedIdx - 1]?.step.title}
-              nextName={v.parts[selectedIdx + 1]?.step.title}
-              onStep={goStep}
-            />
-          </>
+          <FloatingGuide
+            box={guideBox}
+            setBox={setGuideBox}
+            part={selected}
+            installed={selectedIdx >= 0 && selectedIdx < count}
+            tab={tab}
+            onTab={setTab}
+            open={guideOpen}
+            onToggle={() => setGuideOpen((o) => !o)}
+            onClose={() => setSelectedId(null)}
+            stepNo={selectedIdx + 1}
+            total={n}
+            prevName={v.parts[selectedIdx - 1]?.step.title}
+            nextName={v.parts[selectedIdx + 1]?.step.title}
+            onStep={goStep}
+          />
         )}
 
-        {/* explode control */}
+        {/* explode control and controls hint */}
         <div className="pointer-events-none absolute inset-x-0 top-3 flex flex-col items-center gap-2 lg:bottom-3 lg:top-auto">
-          {!tour && <div className="pointer-events-auto w-64 rounded-xl border border-white/10 bg-slate-950/75 px-3.5 py-2.5 backdrop-blur-xl">
-            <label htmlFor="explode" className="flex items-center justify-between text-xs font-medium text-slate-300">
-              <span className="flex items-center gap-1.5"><Layers className="h-3.5 w-3.5 text-blue-400" /> Exploded view</span>
-              <span className="text-blue-300">{Math.round(explode * 100)}%</span>
-            </label>
-            <input id="explode" type="range" min={0} max={100} value={Math.round(explode * 100)} onChange={(e) => setExplode(Number(e.target.value) / 100)} className="mt-2.5 w-full accent-blue-400" />
-          </div>}
-          <p className="hidden text-xs text-slate-500 lg:block">Drag to orbit · Scroll to zoom · WASD to move (Shift = faster, Q/E down/up, R recentre) · Click a {tour ? "hotspot" : "part"}</p>
+          {!tour && (
+            <Card className="studio-explode pointer-events-auto">
+              <label htmlFor="explode" className="flex items-center justify-between text-[14px] font-semibold text-ink">
+                <span className="flex items-center gap-2"><Layers className="h-4 w-4 text-ink-3" /> Exploded view</span>
+                <span className="num text-[13px] text-ink-2">{Math.round(explode * 100)}%</span>
+              </label>
+              <div className="mt-2">
+                <Range id="explode" label="Exploded view" value={Math.round(explode * 100)} onChange={(x) => setExplode(x / 100)} />
+              </div>
+            </Card>
+          )}
+          <p className="studio-hint hidden lg:block">Drag to orbit · Scroll to zoom · WASD to move (Shift = faster, Q/E down/up, R recentre) · Click a {tour ? "hotspot" : "part"}</p>
         </div>
       </main>
 
-      {/* bottom: assembly tracker */}
-      <footer className="relative border-t border-white/10 bg-slate-950 px-3 pb-3 pt-4 sm:px-5">
-        <div className="absolute inset-x-0 top-0 h-1 bg-slate-800" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Assembly progress">
-          <div className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 dx-sh-progress transition-all duration-500" style={{ width: `${pct}%` }} />
-        </div>
+      {/* bottom: assembly tracker. Holds the screen's one primary action. */}
+      <footer className="studio-bottom">
+        <Progress value={progressValue} max={n} label={tour ? "Tour progress" : "Assembly progress"} className="studio-progress" />
         <div className="mx-auto flex max-w-screen-2xl flex-col gap-3 xl:flex-row xl:items-center">
           <ol className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-1">
-            {v.parts.map((p, i) => {
-              const done = !tour && i < count;
-              const isNext = !tour && i === count;
-              return (
-                <li key={p.id} className="shrink-0">
-                  <button
-                    onClick={() => selectPart(p.id)}
-                    className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-sm transition ${
-                      selectedId === p.id ? "border-blue-400 bg-blue-500/15 text-white" : isNext ? "border-sky-500/60 text-sky-200 dx-sh-green-b" : "border-white/10 text-slate-400 hover:border-white/30"
-                    }`}
-                  >
-                    <span className={`flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold ${done ? "bg-sky-500 text-slate-950" : "border border-slate-600"}`}>
-                      {done ? <Check className="h-3 w-3" /> : i + 1}
-                    </span>
-                    {p.name}
-                  </button>
-                </li>
-              );
-            })}
+            {v.parts.map((p, i) => (
+              <li key={p.id} className="shrink-0">
+                <Chip
+                  selected={selectedId === p.id}
+                  next={!tour && i === count}
+                  done={!tour && i < count}
+                  n={i + 1}
+                  onClick={() => selectPart(p.id)}
+                >
+                  {p.name}
+                </Chip>
+              </li>
+            ))}
           </ol>
           <div className="flex shrink-0 items-center gap-2">
-            <span className="mr-1 hidden text-sm text-slate-400 sm:block">{tour ? `${n} parts` : `${count}/${n} placed`}</span>
-            <button onClick={tour ? () => { setPlaying(false); goStep(-1); } : disassemble} disabled={tour ? selectedIdx <= 0 : count === 0} className="flex items-center gap-1.5 rounded-lg border border-white/15 px-4 py-2.5 text-sm font-semibold text-slate-200 transition hover:border-blue-500/60 disabled:cursor-not-allowed disabled:opacity-35">
-              {tour ? <><ArrowLeft className="h-4 w-4" /> Previous</> : <><Minus className="h-4 w-4" /> Disassemble</>}
-            </button>
-            <button onClick={tour ? () => { setPlaying(false); selectPart(v.parts[selectedIdx + 1]?.id ?? null); } : assemble} disabled={tour ? selectedIdx >= n - 1 : !next} className="flex items-center gap-1.5 rounded-lg bg-sky-500 px-4 py-2.5 text-sm font-semibold text-slate-950 dx-sh-go transition hover:bg-sky-400 disabled:cursor-not-allowed disabled:opacity-35 disabled:shadow-none">
-              {tour ? <>Next part <ArrowRight className="h-4 w-4" /></> : <><Plus className="h-4 w-4" /> Assemble</>}
-            </button>
+            <span className="mr-1 hidden text-[14px] text-ink-2 sm:block">{tour ? <><span className="num">{n}</span> parts</> : <><span className="num">{count} / {n}</span> placed</>}</span>
+            <Button
+              variant="secondary"
+              onClick={tour ? () => { setPlaying(false); goStep(-1); } : disassemble}
+              disabled={backDisabled}
+              title={backDisabled ? (tour ? "This is the first part" : "Nothing is placed yet") : undefined}
+            >
+              {tour ? <><ArrowLeft /> Previous</> : <><Minus /> Disassemble</>}
+            </Button>
+            <Button
+              variant="primary"
+              onClick={tour ? () => { setPlaying(false); selectPart(v.parts[selectedIdx + 1]?.id ?? null); } : assemble}
+              disabled={fwdDisabled}
+              title={fwdDisabled ? (tour ? "That was the last part" : "Every part is placed") : undefined}
+            >
+              {tour ? <>Next part <ArrowRight /></> : <><Plus /> Assemble</>}
+            </Button>
           </div>
         </div>
-        <div className="mx-auto mt-2 max-w-screen-2xl">
+        <div className="mx-auto max-w-screen-2xl">
           {tour ? (
-            <p className="truncate text-sm text-slate-400">
-              {selected ? <span className="font-semibold text-sky-300">Part {selectedIdx + 1} of {n}: {selected.name}</span> : <span className="font-semibold text-sky-300">Click a glowing dot on the model, or press Next part to start the tour.</span>}
+            <p className="studio-status">
+              {selected ? <b>Part <span className="num">{selectedIdx + 1} / {n}</span>: {selected.name}</b> : <b>Click a glowing dot on the model, or press Next part to start the tour.</b>}
             </p>
           ) : next ? (
             <button
               onClick={() => { setSelectedId(next.id); setTab("build"); setGuideOpen(true); }}
-              className="block max-w-full truncate text-left text-sm text-slate-400 transition hover:text-slate-200"
+              className="studio-status block max-w-full text-left"
               title="Show the instructions for this step"
             >
-              <span className="font-semibold text-sky-300">Step {count + 1} of {n}: {next.step.title}</span>
-              <span className="text-slate-500"> · tap for instructions</span>
+              <b>Step <span className="num">{count + 1} / {n}</span>: {next.step.title}</b>
+              <span className="text-ink-3"> · tap for instructions</span>
             </button>
           ) : (
-            <p className="truncate text-sm font-semibold text-sky-300">Fully assembled. Drag the exploded view slider to inspect it, or disassemble to start over.</p>
+            <p className="studio-status"><b>Fully assembled.</b> Drag the exploded view slider to inspect it, or disassemble to start over.</p>
           )}
         </div>
       </footer>
@@ -2513,12 +2471,12 @@ const BUILDS: Build[] = [
   },
 ];
 
-const STEPS = [
+const STEPS: { n: string; icon: ReactNode; title: string; body: string; soon?: boolean }[] = [
   {
     n: "01",
     icon: <Move3d className="h-5 w-5" />,
     title: "Tear it down",
-    body: "Orbit it. Zoom in. Pull every part loose. Tap one and your mentor says what it does, why it’s there, and what breaks without it.",
+    body: "Orbit it. Zoom in. Pull every part loose. Tap one to see what it does, why it’s there, and what breaks without it.",
   },
   {
     n: "02",
@@ -2531,234 +2489,58 @@ const STEPS = [
     icon: <Hammer className="h-5 w-5" />,
     title: "Make your own",
     body: "Blank canvas. Real goals. Run the sim and see if it holds. This is where you find out what you actually know.",
+    // the free-build sim is not built yet, so this card says so (section 10)
+    soon: true,
   },
 ];
 
 const HARDWARE_FILES = [
   { name: "differential_housing.stl", meta: "3D-print ready, 0.2 mm layers" },
   { name: "arm_base_bracket.step", meta: "Editable in Fusion, SolidWorks, FreeCAD" },
-  { name: "bill_of_materials.csv", meta: "42 parts, links and quantities" },
+  { name: "bill_of_materials.csv", meta: "Parts, links and quantities" },
   { name: "stepper_wiring.svg", meta: "Microcontroller pinout and schematic" },
 ];
 
-/* Landing-page styling lives in THEME_CSS below (plain CSS, no Tailwind custom values), so it renders the same in any setup. */
-const THEME_CSS = String.raw`
-.theme-root {
-  display: contents;
-  --bg: #060a14; --ink: #eef3fb; --mute: #94a3b8; --dim: #64748b;
-  --line: rgba(255, 255, 255, 0.08); --accent: #3b82f6; --coral: #818cf8; --action: #6cb4ff;
-  font-family: 'Schibsted Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-}
-.dx-page *, .dx-page *::before, .dx-page *::after { box-sizing: border-box; }
-.dx-page a { text-decoration: none; color: inherit; }
-.dx-page ul, .dx-page ol { list-style: none; margin: 0; padding: 0; }
-.dx-page h1, .dx-page h2, .dx-page h3, .dx-page p { margin: 0; }
-
-/* ---- page shell: deep navy, faint grid, blue glows ---- */
-.dx-page { position: relative; isolation: isolate; min-height: 100vh; overflow-x: hidden; background: var(--bg); color: var(--ink); scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
-.dx-page::selection { background: rgba(59, 130, 246, 0.35); }
-.dx-bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.dx-bg-grid { background-image: linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px); background-size: 56px 56px; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-.dx-bg-glow { height: 1100px; background: radial-gradient(ellipse 60% 55% at 12% 6%, rgba(37, 99, 235, 0.30), transparent 70%); }
-.dx-bg-ember { inset: auto 0 auto auto; top: 1500px; width: 900px; height: 900px; background: radial-gradient(circle, rgba(99, 102, 241, 0.11), transparent 65%); }
-.dx-wrap { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 clamp(1.25rem, 4vw, 2rem); }
-
-/* ---- buttons ---- */
-.dx-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.55rem; padding: 0.95rem 1.6rem; border: 1px solid transparent; border-radius: 16px; font: 600 1rem/1 inherit; font-family: inherit; cursor: pointer; white-space: nowrap; transition: transform .15s, background .15s, border-color .15s, color .15s, box-shadow .15s; }
-.dx-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
-.dx-btn--solid { background: var(--action); color: #060a14; box-shadow: 0 10px 34px -10px rgba(108, 180, 255, 0.7); }
-.dx-btn--solid:hover { background: #8cc6ff; transform: translateY(-1px); }
-.dx-btn--ghost { background: rgba(255, 255, 255, 0.03); border-color: rgba(255, 255, 255, 0.16); color: #e2e8f0; }
-.dx-btn--ghost:hover { border-color: rgba(59, 130, 246, 0.55); color: #93c5fd; }
-.dx-btn--sm { padding: 0.7rem 1.15rem; font-size: 0.92rem; border-radius: 14px; }
-.dx-btn--block { width: 100%; }
-
-/* ---- header ---- */
-.dx-header { position: sticky; top: 0; z-index: 50; border-bottom: 1px solid var(--line); background: rgba(11, 8, 6, 0.74); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
-.dx-header-in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: 76px; }
-.dx-logo { display: flex; align-items: center; gap: 0.8rem; border-radius: 12px; }
-.dx-logo:focus-visible { outline: 2px solid #93c5fd; outline-offset: 4px; }
-.dx-logo-mark { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--ink); color: #060a14; }
-.dx-logo-mark svg { transition: transform .5s; }
-.dx-logo:hover .dx-logo-mark svg { transform: rotate(90deg); }
-.dx-logo-text { display: grid; line-height: 1.15; }
-.dx-logo-name { font-size: 1.1rem; font-weight: 600; letter-spacing: -0.01em; color: var(--ink); }
-.dx-logo-tag { font-size: 0.66rem; font-weight: 500; letter-spacing: 0.28em; text-transform: uppercase; color: var(--dim); }
-.dx-links { display: none; gap: 2rem; }
-.dx-links a { font-size: 0.92rem; font-weight: 500; color: var(--mute); transition: color .15s; }
-.dx-links a:hover { color: var(--ink); }
-.dx-header-end { display: flex; align-items: center; gap: 1.25rem; }
-.dx-meta { display: none; font-size: 1.05rem; color: var(--mute); }
-.dx-header-cta { display: none; }
-.dx-burger { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: #cbd5e1; cursor: pointer; }
-.dx-mobile { border-top: 1px solid var(--line); background: var(--bg); padding: 0.75rem 0 1.25rem; }
-.dx-mobile a.dx-mlink { display: block; padding: 0.85rem 0.5rem; font-size: 1.1rem; color: #cbd5e1; border-bottom: 1px solid var(--line); }
-.dx-mobile .dx-btn { margin-top: 1.25rem; }
-@media (min-width: 768px) { .dx-header-cta { display: inline-flex; } .dx-burger, .dx-mobile { display: none; } }
-@media (min-width: 1024px) { .dx-links { display: flex; } }
-@media (min-width: 1200px) { .dx-meta { display: block; } }
-
-/* ---- type ---- */
-.dx-eyebrow { display: inline-flex; align-items: center; gap: 0.8rem; padding: 0.55rem 1.1rem; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, 0.03); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.25em; text-transform: uppercase; color: #cbd5e1; }
-.dx-eyebrow i { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px rgba(59, 130, 246, 0.9); }
-.dx-grad { background: linear-gradient(90deg, #7dd3fc, #60a5fa 55%, #818cf8); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #60a5fa; }
-.dx-h1 { max-width: 62rem; margin-top: 2rem; font-size: clamp(2.9rem, 8.2vw, 6.4rem); font-weight: 700; line-height: 0.98; letter-spacing: -0.035em; color: var(--ink); }
-.dx-h1 > span { display: block; }
-.dx-h2 { max-width: 56rem; margin-top: 1.75rem; font-size: clamp(2.2rem, 5.5vw, 4.25rem); font-weight: 700; line-height: 1.02; letter-spacing: -0.03em; color: var(--ink); }
-.dx-lead { max-width: 40rem; margin-top: 1.75rem; font-size: clamp(1.1rem, 2vw, 1.3rem); line-height: 1.6; color: var(--mute); }
-
-/* ---- hero ---- */
-.dx-hero { padding: clamp(3.5rem, 8vw, 6.5rem) 0 6rem; }
-.dx-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.25rem; }
-.dx-steps { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-top: 3.5rem; }
-.dx-steps a { display: flex; align-items: center; gap: 0.8rem; font-size: 1.1rem; color: #cbd5e1; transition: color .15s; }
-.dx-steps a:hover { color: var(--ink); }
-.dx-steps b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(59, 130, 246, 0.15); box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.32); font-size: 0.85rem; font-weight: 600; color: #93c5fd; }
-.dx-rise { animation: dx-rise .75s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes dx-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .dx-rise, .dx-ping { animation: none !important; } }
-
-/* ---- sections ---- */
-.dx-section { padding: 7rem 0; border-top: 1px solid var(--line); scroll-margin-top: 76px; }
-.dx-grid { display: grid; gap: 1.25rem; margin-top: 3.5rem; grid-template-columns: 1fr; }
-@media (min-width: 640px) { .dx-grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1024px) { .dx-grid { grid-template-columns: repeat(6, 1fr); } .dx-span2 { grid-column: span 2; } .dx-span3 { grid-column: span 3; } }
-
-.dx-card { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; padding: 1.75rem; border: 1px solid var(--line); border-radius: 24px; background: rgba(255, 255, 255, 0.025); transition: border-color .2s, background .2s, transform .2s; }
-.dx-card::after { content: ""; position: absolute; top: -70px; right: -70px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, rgba(59, 130, 246, 0.28), transparent 70%); opacity: 0; transition: opacity .3s; pointer-events: none; }
-.dx-card:hover { border-color: rgba(59, 130, 246, 0.42); background: rgba(255, 255, 255, 0.045); transform: translateY(-2px); }
-.dx-card:hover::after { opacity: 1; }
-.dx-card > * { position: relative; z-index: 1; }
-.dx-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
-.dx-ico { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 16px; background: rgba(59, 130, 246, 0.1); box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.3); color: #60a5fa; }
-.dx-num { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; color: #475569; }
-.dx-domain { margin-top: 1.75rem; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(147, 197, 253, 0.85); }
-.dx-card h3 { margin-top: 0.5rem; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.02em; color: var(--ink); }
-.dx-card p.dx-body { flex: 1; margin-top: 0.75rem; font-size: 0.95rem; line-height: 1.6; color: var(--mute); }
-.dx-link { display: inline-flex; align-items: center; gap: 0.5rem; align-self: flex-start; margin-top: 1.75rem; padding: 0; border: 0; background: none; font: 600 0.92rem/1 inherit; font-family: inherit; color: var(--action); cursor: pointer; transition: gap .2s; }
-.dx-card:hover .dx-link { gap: 0.8rem; }
-.dx-link:disabled { opacity: .5; cursor: not-allowed; }
-.dx-link:focus-visible { outline: 2px solid var(--action); outline-offset: 4px; border-radius: 6px; }
-
-.dx-method { display: grid; gap: 1.25rem; margin-top: 3.5rem; grid-template-columns: 1fr; }
-@media (min-width: 1024px) { .dx-method { grid-template-columns: repeat(3, 1fr); } }
-.dx-bignum { position: absolute !important; top: -1.5rem; right: -0.25rem; z-index: 0 !important; font-size: 8rem; font-weight: 800; line-height: 1; letter-spacing: -0.05em; color: rgba(255, 255, 255, 0.04); user-select: none; }
-.dx-method .dx-card { padding: 2rem; }
-.dx-method .dx-card:hover { transform: none; }
-.dx-method h3 { margin-top: 2rem; }
-
-.dx-bridge { display: grid; gap: 3rem; align-items: center; padding: clamp(2rem, 5vw, 3.5rem); border: 1px solid rgba(59, 130, 246, 0.22); border-radius: 32px; background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(255, 255, 255, 0.02) 45%, transparent); }
-@media (min-width: 1024px) { .dx-bridge { grid-template-columns: 1fr 1fr; } }
-.dx-bridge .dx-h2 { font-size: clamp(2.2rem, 5vw, 3.75rem); }
-.dx-ticks { display: grid; gap: 0.8rem; margin-top: 1.75rem; font-size: 1.1rem; color: #cbd5e1; }
-.dx-ticks li { display: flex; gap: 0.75rem; align-items: baseline; }
-.dx-ticks svg { flex: none; align-self: center; color: var(--action); }
-.dx-bridge .dx-btn { margin-top: 2.25rem; }
-.dx-files { padding: 1.5rem; border: 1px solid var(--line); border-radius: 20px; background: rgba(11, 8, 6, 0.85); box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.9); }
-.dx-files-title { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; color: var(--dim); }
-.dx-files li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.95rem 0; border-top: 1px solid var(--line); }
-.dx-files ul { margin-top: 1rem; }
-.dx-files li:first-child { border-top: 0; }
-.dx-files code { display: block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dx-files small { display: block; margin-top: 0.15rem; font-size: 0.75rem; color: var(--dim); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dx-pill { flex: none; padding: 0.25rem 0.7rem; border: 1px solid rgba(108, 180, 255, 0.32); border-radius: 999px; background: rgba(108, 180, 255, 0.1); font-size: 0.75rem; font-weight: 500; color: var(--action); }
-
-.dx-cta { position: relative; overflow: hidden; padding: 8rem 0; border-top: 1px solid var(--line); text-align: center; scroll-margin-top: 76px; }
-.dx-cta::before { content: ""; position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 55% 60% at 50% 110%, rgba(59, 130, 246, 0.24), transparent); }
-.dx-cta .dx-h2 { margin: 0 auto; font-size: clamp(2.4rem, 6.5vw, 5rem); line-height: 1; letter-spacing: -0.035em; }
-.dx-cta .dx-lead { margin-left: auto; margin-right: auto; max-width: 30rem; }
-.dx-form { display: flex; flex-direction: column; gap: 0.75rem; max-width: 30rem; margin: 2.25rem auto 0; }
-@media (min-width: 640px) { .dx-form { flex-direction: row; } }
-.dx-input { flex: 1; min-width: 0; padding: 0.95rem 1.25rem; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; background: rgba(255, 255, 255, 0.04); font: 400 1.05rem/1.2 inherit; font-family: inherit; color: #f1f5f9; }
-.dx-input::placeholder { color: var(--dim); }
-.dx-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.28); }
-.dx-done { display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 2.25rem; padding: 0.85rem 1.25rem; border: 1px solid rgba(108, 180, 255, 0.4); border-radius: 16px; background: rgba(108, 180, 255, 0.1); color: var(--action); }
-
-.dx-footer { padding: 2.5rem 0; border-top: 1px solid var(--line); }
-.dx-footer-in { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1.5rem; }
-.dx-footer small { font-size: 0.85rem; color: var(--dim); }
-.dx-footer ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 1.5rem; font-size: 0.9rem; color: var(--mute); }
-.dx-footer ul a:hover { color: var(--ink); }
-.dx-footer .dx-socials a { padding: 0.4rem 0.9rem; border: 1px solid var(--line); border-radius: 12px; transition: border-color .15s, color .15s; }
-.dx-footer .dx-socials a:hover { border-color: rgba(59, 130, 246, 0.5); color: #93c5fd; }
-.dx-footer-brand { display: flex; align-items: center; gap: 1.25rem; }
-@media (min-width: 768px) { .dx-footer-in { flex-direction: row; } }
-
-.dx-fab { position: fixed; right: 1.25rem; bottom: 1.25rem; z-index: 40; }
-.dx-fab-btn { position: relative; display: grid; place-items: center; width: 64px; height: 64px; border: 0; border-radius: 50%; background: var(--action); color: #060a14; cursor: pointer; box-shadow: 0 12px 40px -6px rgba(108, 180, 255, 0.65); transition: transform .15s, background .15s; }
-.dx-fab-btn:hover { transform: scale(1.06); background: #8cc6ff; }
-.dx-fab-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
-.dx-ping { position: absolute; inset: 0; border-radius: 50%; background: rgba(108, 180, 255, 0.32); animation: dx-ping 2s cubic-bezier(0, 0, .2, 1) infinite; }
-@keyframes dx-ping { 75%, 100% { transform: scale(1.7); opacity: 0; } }
-
-/* ---- sandbox + preview: stand-ins for the custom-value classes ---- */
-.dx-preview-bg { background: radial-gradient(ellipse at center, #0c1c3a 0%, #060a14 70%); aspect-ratio: 16 / 10; min-height: 260px; }
-.dx-split { display: grid; }
-@media (min-width: 768px) { .dx-split { grid-template-columns: 1fr 220px; } }
-.dx-toolbar-max { max-height: calc(100% - 1.5rem); }
-.dx-tw { transition: width .2s; }
-.dx-sh-guide { box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.9); }
-.dx-sh-progress { box-shadow: 0 0 12px rgba(59, 130, 246, 0.9); }
-.dx-sh-tool { box-shadow: 0 0 16px rgba(59, 130, 246, 0.5); }
-.dx-sh-go { box-shadow: 0 0 24px -6px rgba(56, 189, 248, 0.9); }
-.dx-sh-green-a { box-shadow: 0 0 14px rgba(56, 189, 248, 0.6); }
-.dx-sh-green-b { box-shadow: 0 0 16px -4px rgba(56, 189, 248, 0.7); }
-.dx-sh-green-c { box-shadow: 0 0 30px -8px rgba(56, 189, 248, 0.6); }
-.dx-sh-dot { box-shadow: 0 0 8px rgba(56, 189, 248, 0.9); }
-.dx-hover-lift:hover { background: rgba(255, 255, 255, 0.05); }
-`;
-
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
+/** The DIY wordmark, in Geist Medium. */
 function Logo() {
   return (
     <a href="#top" className="dx-logo" aria-label="DIY Sandbox, home">
-      <span className="dx-logo-mark"><Cog size={24} /></span>
-      <span className="dx-logo-text">
-        <span className="dx-logo-name">DIY Sandbox</span>
-        <span className="dx-logo-tag">Build · Break · Learn</span>
-      </span>
+      <span className="dx-logo-name">DIY Sandbox</span>
+      <span className="dx-logo-tag">Build · break · learn</span>
     </a>
   );
 }
 
-/** One button for the whole page: a real <button> when it does something, a link when it goes somewhere. */
-function Btn({ children, href = "#cta", onClick, variant = "solid", small, block, className }: { children: ReactNode; href?: string; onClick?: () => void; variant?: "solid" | "ghost"; small?: boolean; block?: boolean; className?: string }) {
-  const cls = cx("dx-btn", `dx-btn--${variant}`, small && "dx-btn--sm", block && "dx-btn--block", className);
-  return onClick ? (
-    <button type="button" className={cls} onClick={onClick}>{children}</button>
-  ) : (
-    <a className={cls} href={href}>{children}</a>
-  );
-}
-
-/** Tracked-caps pill with an orange dot, used above every big heading. */
-function Eyebrow({ children }: { children: ReactNode }) {
-  return <span className="dx-eyebrow"><i aria-hidden />{children}</span>;
-}
-
-function Nav({ onLaunch }: { onLaunch: (v: VehicleId) => void }) {
+function Nav({ onLaunch, showCta }: { onLaunch: (v: VehicleId) => void; showCta: boolean }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="dx-header">
       <div className="dx-wrap dx-header-in">
         <Logo />
         <nav className="dx-links" aria-label="Main">
-          {NAV_LINKS.map((l) => <a key={l.href} href={l.href}>{l.label}</a>)}
+          {NAV_LINKS.map((l) => <a key={l.href} className="ui-nav__link" href={l.href}>{l.label}</a>)}
         </nav>
         <div className="dx-header-end">
-          <p className="dx-meta">10 machines · free to try</p>
-          <Btn small className="dx-header-cta" onClick={() => onLaunch("car")}><Hammer size={16} /> Start building</Btn>
-          <button className="dx-burger" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open}>
-            {open ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          <p className="dx-meta"><span className="num">10</span> machines · free to try</p>
+          <span className={cx("dx-header-cta", showCta && "is-on")} aria-hidden={!showCta}>
+            <Button variant="primary" size="sm" onClick={() => onLaunch("car")} tabIndex={showCta ? 0 : -1}>
+              <Hammer /> Start building
+            </Button>
+          </span>
+          <IconButton className="dx-burger" outline label={open ? "Close menu" : "Open menu"} aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+            {open ? <X /> : <Menu />}
+          </IconButton>
         </div>
       </div>
       {open && (
         <div className="dx-mobile">
           <nav className="dx-wrap" aria-label="Mobile">
             {NAV_LINKS.map((l) => <a key={l.href} className="dx-mlink" href={l.href} onClick={() => setOpen(false)}>{l.label}</a>)}
-            <Btn block onClick={() => { setOpen(false); onLaunch("car"); }}><Hammer size={18} /> Start building</Btn>
+            <Button variant="primary" block onClick={() => { setOpen(false); onLaunch("car"); }}>
+              <Hammer /> Start building
+            </Button>
           </nav>
         </div>
       )}
@@ -2766,48 +2548,51 @@ function Nav({ onLaunch }: { onLaunch: (v: VehicleId) => void }) {
   );
 }
 
-/** Exploded differential. Toggle slides the parts apart along the axle. */
+/** Exploded differential, drawn for the Workshop stage. Toggle slides the parts apart along the axle. */
 function DifferentialView({ exploded }: { exploded: boolean }) {
   const t = (x: number, y = 0) => ({
     transform: `translate(${exploded ? x : 0}px, ${exploded ? y : 0}px)`,
-    transition: "transform 700ms cubic-bezier(0.22, 1, 0.36, 1)",
+    transition: "transform 900ms cubic-bezier(0.2, 0, 0, 1)",
   });
   return (
     <svg viewBox="0 0 520 300" className="h-full w-full" role="img" aria-label="Exploded view of a differential: ring gear, carrier, spider gears and side gears">
       <defs>
-        <pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse">
-          <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#27272a" strokeWidth="1" />
+        <pattern id="dx-grid" width="26" height="26" patternUnits="userSpaceOnUse">
+          <path d="M 26 0 L 0 0 0 26" fill="none" stroke="#241D2C" strokeWidth="1" />
         </pattern>
+        <filter id="dx-glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="b" />
+          <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+        </filter>
       </defs>
-      <rect width="520" height="300" fill="url(#grid)" opacity="0.6" />
+      <rect width="520" height="300" fill="url(#dx-grid)" opacity="0.8" />
       {/* axle */}
-      <line x1="20" y1="150" x2="500" y2="150" stroke="#3f3f46" strokeWidth="2" strokeDasharray="4 6" />
+      <line x1="20" y1="150" x2="500" y2="150" stroke="#3a3242" strokeWidth="2" strokeDasharray="4 6" />
       {/* left axle shaft + side gear */}
       <g style={t(-95)}>
-        <rect x="70" y="140" width="80" height="20" rx="3" fill="#18181b" stroke="#52525b" />
-        <polygon points="150,118 190,132 190,168 150,182" fill="#052e2b" stroke="#3b82f6" strokeWidth="1.5" />
+        <rect x="70" y="140" width="80" height="20" rx="4" fill="#1B1621" stroke="#4a4252" />
+        <polygon points="150,118 190,132 190,168 150,182" fill="#241D2C" stroke="#A8FF8F" strokeWidth="1.5" />
       </g>
       {/* right axle shaft + side gear */}
       <g style={t(95)}>
-        <rect x="370" y="140" width="80" height="20" rx="3" fill="#18181b" stroke="#52525b" />
-        <polygon points="370,118 330,132 330,168 370,182" fill="#052e2b" stroke="#3b82f6" strokeWidth="1.5" />
+        <rect x="370" y="140" width="80" height="20" rx="4" fill="#1B1621" stroke="#4a4252" />
+        <polygon points="370,118 330,132 330,168 370,182" fill="#241D2C" stroke="#A8FF8F" strokeWidth="1.5" />
       </g>
       {/* ring gear + carrier */}
       <g style={t(0, 0)}>
-        <circle cx="260" cy="150" r="82" fill="#0c1f1a" stroke="#38bdf8" strokeWidth="2" strokeDasharray="7 4" />
-        <circle cx="260" cy="150" r="60" fill="#060a14" stroke="#3f3f46" strokeWidth="1.5" />
+        <circle cx="260" cy="150" r="82" fill="#1B1621" stroke="#A8FF8F" strokeWidth="2" strokeDasharray="7 4" opacity="0.9" />
+        <circle cx="260" cy="150" r="60" fill="#0B0B0F" stroke="#4a4252" strokeWidth="1.5" />
       </g>
-      {/* spider gears */}
-      <g style={t(0, -52)}>
-        <circle cx="260" cy="150" r="16" fill="#064e3b" stroke="#34d399" strokeWidth="1.5" />
+      {/* spider gears: the part being explained, so the one place neon glows */}
+      <g style={t(0, -52)} filter="url(#dx-glow)">
+        <circle cx="260" cy="150" r="16" fill="#0F6B03" stroke="#39FF14" strokeWidth="1.5" />
       </g>
-      <g style={t(0, 52)}>
-        <circle cx="260" cy="150" r="16" fill="#064e3b" stroke="#34d399" strokeWidth="1.5" />
+      <g style={t(0, 52)} filter="url(#dx-glow)">
+        <circle cx="260" cy="150" r="16" fill="#0F6B03" stroke="#39FF14" strokeWidth="1.5" />
       </g>
-      <line x1="260" y1="100" x2="260" y2="200" stroke="#34d399" strokeWidth="2" opacity="0.7" />
-      {/* callout on spider gear */}
+      <line x1="260" y1="100" x2="260" y2="200" stroke="#39FF14" strokeWidth="2" opacity="0.7" />
       <g style={t(0, -52)} className="pointer-events-none">
-        <circle cx="260" cy="150" r="26" fill="none" stroke="#34d399" strokeWidth="1" opacity="0.7">
+        <circle cx="260" cy="150" r="26" fill="none" stroke="#39FF14" strokeWidth="1" opacity="0.7">
           <animate attributeName="r" values="22;30;22" dur="2.4s" repeatCount="indefinite" />
           <animate attributeName="opacity" values="0.8;0;0.8" dur="2.4s" repeatCount="indefinite" />
         </circle>
@@ -2816,63 +2601,40 @@ function DifferentialView({ exploded }: { exploded: boolean }) {
   );
 }
 
+/** The product shot: a Workshop window sitting on the light page. */
 function HeroPreview() {
   const [exploded, setExploded] = useState(true);
   return (
-    <div className="relative mx-auto mt-14 w-full max-w-4xl">
-      <div className="absolute -inset-x-10 -inset-y-8 -z-10 rounded-3xl bg-blue-500/10 blur-3xl" aria-hidden />
-      <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-950 shadow-2xl shadow-black/60">
-        {/* window chrome */}
-        <div className="flex items-center justify-between border-b border-slate-800 bg-slate-900/60 px-4 py-2.5">
-          <div className="flex items-center gap-1.5" aria-hidden>
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-700" />
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-700" />
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-700" />
-          </div>
-          <p className="text-xs text-slate-500">The Automobile / Teardown / Differential</p>
-          <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-xs font-medium text-sky-400">
-            Live preview
-          </span>
+    <div className="dx-preview">
+      <div className="dx-preview-frame ws">
+        <div className="dx-preview-bar">
+          <div className="dx-preview-dots" aria-hidden><span /><span /><span /></div>
+          <p className="t-label truncate">The Automobile / Teardown / Differential</p>
+          <Tag>Live preview</Tag>
         </div>
-
-        <div className="dx-split">
-          {/* canvas */}
-          <div className="relative dx-preview-bg">
+        <div className="dx-preview-split">
+          <div className="dx-preview-stage ws-stage">
             <DifferentialView exploded={exploded} />
-            <button
-              onClick={() => setExploded((v) => !v)}
-              className="absolute left-4 top-4 inline-flex items-center gap-2 rounded-md border border-slate-700 bg-slate-900/90 px-3 py-1.5 text-xs font-medium text-slate-200 transition hover:border-sky-500/60 hover:text-sky-300"
-              aria-pressed={exploded}
-            >
-              <Layers className="h-3.5 w-3.5" />
-              {exploded ? "Reassemble" : "Explode view"}
-            </button>
-
-            {/* AI guide bubble */}
-            <div className="absolute bottom-4 left-4 right-4 sm:right-auto sm:max-w-sm">
-              <div className="rounded-xl border border-sky-500/40 bg-slate-900/95 p-4 dx-sh-green-c backdrop-blur">
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="flex h-6 w-6 items-center justify-center rounded-full bg-sky-500 text-slate-950">
-                    <Bot className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="text-xs font-semibold text-sky-300">DIY Guide</span>
-                </div>
-                <p className="text-sm leading-relaxed text-slate-200">
-                  This is the differential. It lets your inside wheels spin slower than your outside wheels when taking a curve. Strip it down to see the spider gears inside.
-                </p>
+            <div className="dx-explode">
+              <Button variant="secondary" size="sm" aria-pressed={exploded} onClick={() => setExploded((v) => !v)}>
+                <Layers /> {exploded ? "Reassemble" : "Explode view"}
+              </Button>
+            </div>
+            <div className="dx-tip">
+              <div className="dx-tip-head">
+                <span className="dx-tip-dot" aria-hidden />
+                <span className="t-label">Ziji&rsquo;s tips (preview)</span>
               </div>
+              <p className="t-body">
+                This is the differential. It lets your inside wheels spin slower than your outside wheels when taking a curve. Strip it down to see the spider gears inside.
+              </p>
             </div>
           </div>
-
-          {/* parts panel */}
-          <aside className="hidden border-l border-slate-800 bg-slate-900/40 p-4 md:block" aria-label="Parts list">
-            <p className="mb-3 text-xs font-medium text-slate-500">Parts in this view</p>
-            <ul className="space-y-2 text-sm">
+          <aside className="dx-preview-parts" aria-label="Parts list">
+            <p className="t-label">Parts in this view</p>
+            <ul>
               {["Ring gear", "Carrier", "Spider gears (2)", "Side gears (2)", "Axle shafts (2)"].map((p, i) => (
-                <li key={p} className={`flex items-center gap-2 rounded-md border px-2.5 py-2 ${i === 2 ? "border-sky-500/50 bg-sky-500/10 text-sky-200" : "border-slate-800 text-slate-400"}`}>
-                  <span className={`h-1.5 w-1.5 rounded-full ${i === 2 ? "bg-sky-400" : "bg-slate-600"}`} />
-                  {p}
-                </li>
+                <li key={p} className={i === 2 ? "is-on" : undefined}><i aria-hidden />{p}</li>
               ))}
             </ul>
           </aside>
@@ -2888,25 +2650,24 @@ const HERO_STEPS = [
   { n: 3, label: "Build it back", href: "#method" },
 ];
 
-function Hero({ onLaunch }: { onLaunch: (v: VehicleId) => void }) {
+function Hero({ onLaunch, ctaRef }: { onLaunch: (v: VehicleId) => void; ctaRef: React.RefObject<HTMLDivElement> }) {
   const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
   return (
     <section id="top" className="dx-hero" aria-labelledby="hero-title">
       <div className="dx-wrap">
-        <div className="dx-rise"><Eyebrow>3D Sandbox</Eyebrow></div>
-        <h1 id="hero-title" className="dx-h1 dx-rise" style={delay(80)}>
+        <h1 id="hero-title" className="t-h1 dx-rise">
           <span>Learn the trade,</span>
-          <span><b className="dx-grad" style={{ fontWeight: "inherit" }}>bolt by bolt</b>,</span>
+          <span>bolt by bolt,</span>
           <span>before day one.</span>
         </h1>
-        <p className="dx-lead dx-rise" style={delay(180)}>
-          Pick a machine. Tear it down in 3D. Rebuild it step by step while an AI mentor explains every part. No lectures. No guesswork.
+        <p className="t-lead dx-rise" style={delay(120)}>
+          Pick a machine. Tear it down in 3D. Rebuild it step by step, with a tip for every part. No lectures. No guesswork.
         </p>
-        <div className="dx-actions dx-rise" style={delay(260)}>
-          <Btn onClick={() => onLaunch("car")}><Hammer size={18} /> Start building</Btn>
-          <Btn variant="ghost" href="#masterclasses">See the 10 machines <ArrowRight size={16} /></Btn>
+        <div ref={ctaRef} className="dx-actions dx-rise" style={delay(200)}>
+          <Button variant="primary" onClick={() => onLaunch("car")}><Hammer /> Start building</Button>
+          <Button variant="secondary" href="#masterclasses">See the <span className="num">10</span> machines <ArrowRight /></Button>
         </div>
-        <ol className="dx-steps dx-rise" style={delay(340)} aria-label="How it works">
+        <ol className="dx-steps dx-rise" style={delay(280)} aria-label="How it works">
           {HERO_STEPS.map((s) => (
             <li key={s.n}><a href={s.href}><b>{s.n}</b>{s.label}</a></li>
           ))}
@@ -2919,18 +2680,18 @@ function Hero({ onLaunch }: { onLaunch: (v: VehicleId) => void }) {
 
 function BuildCard({ b, n, onLaunch }: { b: Build; n: number; onLaunch: (v: VehicleId) => void }) {
   return (
-    <article className="dx-card">
+    <Card as="article" className="dx-card">
       <div className="dx-card-top">
-        <span className="dx-ico">{b.icon}</span>
-        <span className="dx-num">{String(n).padStart(2, "0")}</span>
+        <span className="dx-ico" aria-hidden>{b.icon}</span>
+        <span className="dx-num num">{String(n).padStart(2, "0")}</span>
       </div>
       <p className="dx-domain">{b.domain}</p>
       <h3>{b.name}</h3>
-      <p className="dx-body">{b.description}</p>
-      <button className="dx-link" onClick={() => b.vehicle && onLaunch(b.vehicle)} disabled={!b.vehicle}>
-        {b.vehicle ? "Open in sandbox" : "Coming soon"} <ArrowRight size={16} />
-      </button>
-    </article>
+      <p className="t-body">{b.description}</p>
+      <Button variant="ghost" onClick={() => b.vehicle && onLaunch(b.vehicle)} disabled={!b.vehicle} reason={b.vehicle ? undefined : "This machine isn’t built yet."}>
+        {b.vehicle ? "Open in sandbox" : "Coming soon"} <ArrowRight />
+      </Button>
+    </Card>
   );
 }
 
@@ -2938,9 +2699,10 @@ function Catalog({ onLaunch }: { onLaunch: (v: VehicleId) => void }) {
   return (
     <section id="masterclasses" className="dx-section" aria-labelledby="catalog-title">
       <div className="dx-wrap">
-        <Eyebrow>Masterclasses</Eyebrow>
-        <h2 id="catalog-title" className="dx-h2">Ten machines.<br /><span className="dx-grad">Zero lectures.</span></h2>
-        <p className="dx-lead">Pick one. Pull it apart. Find out why it works.</p>
+        <div className="dx-head">
+          <h2 id="catalog-title" className="t-h2">Ten machines.<br />Zero lectures.</h2>
+          <p className="t-lead">Pick one. Pull it apart. Find out why it works.</p>
+        </div>
         <div className="dx-grid">
           {BUILDS.map((b, i) => (
             <div key={b.name} className={i < 3 || i > 6 ? "dx-span2" : "dx-span3"}>
@@ -2957,17 +2719,18 @@ function Method() {
   return (
     <section id="method" className="dx-section" aria-labelledby="method-title">
       <div className="dx-wrap">
-        <Eyebrow>The Method</Eyebrow>
-        <h2 id="method-title" className="dx-h2">Take it apart. Put it back.<br /><span className="dx-grad">Then prove it.</span></h2>
-        <p className="dx-lead">The same three moves run through every machine, so you always know what’s next.</p>
+        <div className="dx-head">
+          <h2 id="method-title" className="t-h2">Take it apart. Put it back.<br />Then prove it.</h2>
+          <p className="t-lead">The same three moves run through every machine, so you always know what’s next.</p>
+        </div>
         <ol className="dx-method">
           {STEPS.map((s) => (
-            <li key={s.n} className="dx-card">
+            <Card as="li" key={s.n} className="dx-card">
               <span className="dx-bignum" aria-hidden>{s.n}</span>
-              <span className="dx-ico">{s.icon}</span>
-              <h3>{s.title}</h3>
-              <p className="dx-body">{s.body}</p>
-            </li>
+              <span className="dx-ico" aria-hidden>{s.icon}</span>
+              <h3>{s.title}{s.soon && <Tag>Coming soon</Tag>}</h3>
+              <p className="t-body">{s.body}</p>
+            </Card>
           ))}
         </ol>
       </div>
@@ -2975,63 +2738,66 @@ function Method() {
   );
 }
 
+/* Exports are planned, not built. Nothing here may look downloadable (section 10). */
 function HardwareBridge() {
   return (
     <section id="hardware" className="dx-section" aria-labelledby="hardware-title">
       <div className="dx-wrap">
-        <div className="dx-bridge">
+        <Card className="dx-bridge">
           <div>
-            <Eyebrow>Hardware Bridge</Eyebrow>
-            <h2 id="hardware-title" className="dx-h2">From screen<br /><span className="dx-grad">to workbench.</span></h2>
-            <p className="dx-lead">Finished a build on screen? Make the real one. Print the parts, buy the rest, wire it up.</p>
-            <ul className="dx-ticks">
+            <Tag>Preview: export coming soon</Tag>
+            <h2 id="hardware-title" className="t-h2">From screen<br />to workbench.</h2>
+            <p className="t-lead">Finished a build on screen? Make the real one. Print the parts, buy the rest, wire it up.</p>
+            <ul className="dx-ticks" aria-label="Planned for each export">
               {["Print-ready STL and STEP files", "A parts list with sizes and quantities", "Wiring diagrams, pin by pin"].map((t) => (
-                <li key={t}><Check size={16} /><span>{t}</span></li>
+                <li key={t}><Circle aria-hidden /><span>{t}</span></li>
               ))}
             </ul>
-            <Btn>See a sample export</Btn>
+            <div className="dx-bridge-action">
+              <Button variant="secondary" disabled reason="Exports aren’t built yet. This shows what one will contain.">
+                See a sample export
+              </Button>
+            </div>
           </div>
-          <div className="dx-files">
-            <p className="dx-files-title">Export · Robotic Arm · v1</p>
+          <div className="ui-card dx-files" style={{ boxShadow: "none", background: "var(--raised)" }}>
+            <p className="t-label">Export · Robotic arm · planned</p>
             <ul>
               {HARDWARE_FILES.map((f) => (
                 <li key={f.name}>
                   <div style={{ minWidth: 0 }}><code>{f.name}</code><small>{f.meta}</small></div>
-                  <span className="dx-pill">Ready</span>
+                  <Tag>Coming soon</Tag>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
+        </Card>
       </div>
     </section>
   );
 }
 
+/*
+ * The waitlist is not connected to anything yet. A form that looks live but drops
+ * signups loses real people, so the field and button stay disabled, with the reason
+ * shown, until there is a real destination.
+ */
 function CTAAndFooter() {
-  const [email, setEmail] = useState("");
-  const [done, setDone] = useState(false);
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email.includes("@")) return;
-    // TODO: connect to your waitlist API route
-    setDone(true);
-  };
   return (
     <>
       <section id="cta" className="dx-cta" aria-labelledby="cta-title">
         <div className="dx-wrap">
-          <h2 id="cta-title" className="dx-h2">Don’t make your first try<br /><span className="dx-grad">your first day.</span></h2>
-          <p className="dx-lead">Join the waitlist. Get in first when the next machines drop.</p>
-          {done ? (
-            <p className="dx-done" role="status"><Check size={16} /> You’re on the list. Watch your inbox.</p>
-          ) : (
-            <form className="dx-form" onSubmit={submit}>
-              <label htmlFor="email" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)" }}>Email address</label>
-              <input id="email" className="dx-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@email.com" />
-              <button type="submit" className="dx-btn dx-btn--solid">Get early access</button>
-            </form>
-          )}
+          <h2 id="cta-title" className="t-h2">Don’t make your first try<br />your first day.</h2>
+          <p className="t-lead">The waitlist opens soon. Get in first when the next machines drop.</p>
+          <form className="dx-form" onSubmit={(e) => e.preventDefault()} aria-describedby="waitlist-reason">
+            <Input label="Email address" hideLabel type="email" placeholder="you@email.com" disabled aria-describedby="waitlist-reason" />
+            <Button variant="primary" disabled aria-describedby="waitlist-reason">
+              Waitlist opening soon
+            </Button>
+          </form>
+          {/* the reason sits under the whole row, so it never squeezes the field */}
+          <p id="waitlist-reason" className="ui-reason" style={{ marginTop: "var(--s-3)" }}>
+            Signups aren’t connected yet, so nothing entered here would be saved.
+          </p>
         </div>
       </section>
 
@@ -3039,9 +2805,9 @@ function CTAAndFooter() {
         <div className="dx-wrap dx-footer-in">
           <div className="dx-footer-brand">
             <Logo />
-            <small>© {new Date().getFullYear()} DIY Sandbox</small>
+            <small>© <span className="num">{new Date().getFullYear()}</span> DIY Sandbox</small>
           </div>
-          <ul>{["Masterclasses", "Privacy", "Terms", "Contact"].map((l) => <li key={l}><a href="#">{l}</a></li>)}</ul>
+          <ul>{[["Masterclasses", "#masterclasses"], ["Privacy", "#"], ["Terms", "#"], ["Contact", "#"]].map(([l, href]) => <li key={l}><a href={href}>{l}</a></li>)}</ul>
           <ul className="dx-socials">{["X", "YouTube", "Discord"].map((s) => <li key={s}><a href="#" aria-label={s}>{s}</a></li>)}</ul>
         </div>
       </footer>
@@ -3049,12 +2815,11 @@ function CTAAndFooter() {
   );
 }
 
-/* The display font is a nicety, not a dependency: it is attached after mount so a slow
-   or unreachable Google Fonts never delays the page. The CSS stack falls back cleanly. */
-function useDisplayFont() {
+/* Newsreader is only for Ziji's big moments, so it loads after mount and never delays
+   the page. Geist is self-hosted through next/font in the layout. */
+function useSerifFont() {
   useEffect(() => {
-    const href =
-      "https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap";
+    const href = "https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@1,6..72,400&display=swap";
     if (document.querySelector(`link[href="${href}"]`)) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
@@ -3065,29 +2830,31 @@ function useDisplayFont() {
 
 export default function LandingPage() {
   const [active, setActive] = useState<VehicleId | null>(null);
-  useDisplayFont();
+  const [heroCtaGone, setHeroCtaGone] = useState(false);
+  const ctaRef = useRef<HTMLDivElement>(null);
+  useSerifFont();
+
+  // one neon primary on screen: the nav pill appears only once the hero's pill has scrolled away
+  useEffect(() => {
+    const el = ctaRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(([e]) => setHeroCtaGone(!e.isIntersecting), { rootMargin: "-64px 0px 0px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [active]);
+
+  if (active) return <InteractiveWorkspace vehicleId={active} onExit={() => setActive(null)} />;
+
   return (
-    <div className="theme-root">
-      <style dangerouslySetInnerHTML={{ __html: THEME_CSS }} />
-      {active ? (
-        <InteractiveWorkspace vehicleId={active} onExit={() => setActive(null)} />
-      ) : (
-        <main className="dx-page">
-          <div className="dx-bg dx-bg-grid" aria-hidden />
-          <div className="dx-bg dx-bg-glow" aria-hidden />
-          <div className="dx-bg dx-bg-ember" aria-hidden />
-          <Nav onLaunch={setActive} />
-          <Hero onLaunch={setActive} />
-          <Catalog onLaunch={setActive} />
-          <Method />
-          <HardwareBridge />
-          <CTAAndFooter />
-          <div className="dx-fab">
-            <span className="dx-ping" aria-hidden />
-            <button className="dx-fab-btn" onClick={() => setActive("car")} aria-label="Open the sandbox" title="Open the sandbox"><Hammer size={28} /></button>
-          </div>
-        </main>
-      )}
-    </div>
+    <main className="dx-page">
+      <Nav onLaunch={setActive} showCta={heroCtaGone} />
+      <Hero onLaunch={setActive} ctaRef={ctaRef} />
+      <Catalog onLaunch={setActive} />
+      <Method />
+      <HardwareBridge />
+      <CTAAndFooter />
+      {/* decorative: never a button (section 6). Becomes the neon 3D wrench in Task D. */}
+      <Deco className="dx-fab"><Wrench /></Deco>
+    </main>
   );
 }

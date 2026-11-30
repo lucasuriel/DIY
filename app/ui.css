@@ -1,0 +1,957 @@
+/*
+ * DIY design system: tokens and shared components.
+ *
+ * Everything visual comes from the variables in :root. Components read them, so
+ * changing a token changes every instance. The Workshop (the dark stage) is not a
+ * second set of components: wrapping anything in .ws remaps the same variables, so
+ * a card, chip or button inside the stage restyles itself.
+ *
+ * Contrast rules that the tokens are built around (see the master prompt, section 3):
+ *   - --neon (#39FF14) is 1.2:1 on light. It is never text or a thin line on light.
+ *   - White on neon is 1.4:1. Never used. The primary button is neon with black text.
+ *   - Green text on light is --neon-text (#147A05, 5:1).
+ */
+
+:root {
+  /* ---- colour: light ---- */
+  --canvas: #e6e6ea;
+  --page: #f3f3f5;
+  --surface: #ffffff;
+  --raised: #fafafb;
+  --line: #e4e4e8;
+  --line-strong: #d4d4da;
+  --text: #0b0b0f;
+  --text-2: #4a4a55;
+  --text-3: #6b6b76;
+  --text-disabled: rgb(11 11 15 / 0.4);
+
+  --neon: #39ff14;
+  --neon-light: #a8ff8f;
+  --neon-deep: #0f6b03;
+  --neon-text: #147a05;
+  --neon-subtle: #e9ffe3;
+  --neon-glow: rgb(57 255 20 / 0.32);
+
+  --danger: #d23f3f;
+
+  /* ---- colour: workshop (dark stage) ---- */
+  --ws-0: #140e1c;
+  --ws-1: #0b0b0f;
+  --ws-surface: #1b1621;
+  --ws-surface-2: #241d2c;
+  --ws-line: rgb(255 255 255 / 0.09);
+  --ws-text: #f6f6f8;
+  --ws-text-2: #b4b4bc;
+  --ws-stage: radial-gradient(ellipse 80% 70% at 50% 42%, var(--ws-0) 0%, var(--ws-1) 72%);
+
+  /* ---- type ---- */
+  --font-sans: var(--font-geist-sans), "Geist", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+
+  --h1: 72px;
+  --h2: 56px;
+  --h3: 40px;
+  --ui-20: 20px;
+  --ui-18: 18px;
+  --ui-16: 16px;
+  --ui-15: 15px;
+  --ui-14: 14px;
+  --label: 12px;
+
+  /* ---- space (8-pt) ---- */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* ---- radius ---- */
+  --r-chip: 12px;
+  --r-input: 14px;
+  --r-card: 20px;
+  --r-sheet: 24px;
+  --r-frame: 28px;
+  --r-pill: 999px;
+
+  /* ---- depth ---- */
+  --shadow: 0 1px 2px rgb(11 11 15 / 0.04), 0 12px 32px rgb(11 11 15 / 0.06);
+  --shadow-lift: 0 1px 2px rgb(11 11 15 / 0.05), 0 18px 40px rgb(11 11 15 / 0.09);
+  --scrim: rgb(11 11 15 / 0.48);
+
+  /* ---- motion ---- */
+  --d-press: 80ms;
+  --d-hover: 140ms;
+  --d-swap: 220ms;
+  --d-enter: 360ms;
+  --d-glide: 900ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+/* The Workshop: the same tokens, remapped. Anything inside .ws restyles itself. */
+.ws {
+  --surface: var(--ws-surface);
+  --raised: var(--ws-surface-2);
+  --line: var(--ws-line);
+  --line-strong: rgb(255 255 255 / 0.16);
+  --text: var(--ws-text);
+  --text-2: var(--ws-text-2);
+  --text-3: #8a8a94;
+  --text-disabled: rgb(246 246 248 / 0.4);
+  --neon-text: var(--neon); /* neon text is 14.5:1 on the stage */
+  --neon-subtle: rgb(57 255 20 / 0.12);
+  --shadow: none;
+  --shadow-lift: none;
+  color: var(--text);
+}
+.ws-stage {
+  background: var(--ws-stage);
+}
+
+/* ---- base ---- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--ui-15);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::selection {
+  background: var(--neon-subtle);
+  color: var(--text);
+}
+:focus-visible {
+  outline: 2px solid var(--neon-text);
+  outline-offset: 3px;
+}
+/* Icons: 1.75px rounded outline everywhere (lucide draws 2px by default). */
+svg.lucide {
+  stroke-width: 1.75;
+}
+/* Every number, measurement, step count, timer and price. */
+.num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---- type styles ---- */
+.t-h1,
+.t-h2,
+.t-h3 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.t-h1 { font-size: clamp(44px, 8vw, var(--h1)); }
+.t-h2 { font-size: clamp(34px, 6vw, var(--h2)); }
+.t-h3 { font-size: clamp(28px, 4.5vw, var(--h3)); }
+.t-lead {
+  margin: 0;
+  font-size: var(--ui-18);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.t-body {
+  margin: 0;
+  font-size: var(--ui-15);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.t-label {
+  margin: 0;
+  font-size: var(--label);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+.t-ziji {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+/* ---------------------------------------------------------------- */
+/* Buttons                                                           */
+/* ---------------------------------------------------------------- */
+
+.ui-btn {
+  --btn-h: 52px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  height: var(--btn-h);
+  padding: 0 var(--s-5);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--d-press) var(--ease),
+    box-shadow var(--d-hover) var(--ease),
+    background-color var(--d-hover) var(--ease),
+    border-color var(--d-hover) var(--ease),
+    color var(--d-hover) var(--ease);
+}
+.ui-btn svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.ui-btn--sm {
+  --btn-h: 44px;
+  padding: 0 var(--s-4);
+  font-size: var(--ui-15);
+}
+.ui-btn--block {
+  width: 100%;
+}
+
+/* Primary: neon pill, black text, a 3px deep-green edge that collapses on press. */
+.ui-btn--primary {
+  background: var(--neon);
+  color: #0b0b0f;
+  box-shadow: 0 3px 0 var(--neon-deep);
+  margin-bottom: 3px; /* room for the edge, so pressing does not shift the layout */
+}
+.ui-btn--primary:hover {
+  box-shadow: 0 3px 0 var(--neon-deep), 0 0 32px var(--neon-glow);
+}
+.ui-btn--primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 0 0 var(--neon-deep);
+}
+
+/* Secondary: white pill with a Line border. */
+.ui-btn--secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.ui-btn--secondary:hover {
+  border-color: var(--text-3);
+}
+.ui-btn--secondary:active {
+  transform: scale(0.98);
+}
+
+/* Ghost: text only, in Neon Text. */
+.ui-btn--ghost {
+  --btn-h: 44px;
+  padding: 0 var(--s-2);
+  background: transparent;
+  color: var(--neon-text);
+  font-weight: 600;
+}
+.ui-btn--ghost:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Disabled: never silently. The reason sits beside it (see Button in ui.tsx). */
+.ui-btn:disabled,
+.ui-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  transform: none;
+}
+.ui-btn--primary:disabled,
+.ui-btn--primary[aria-disabled="true"] {
+  background: var(--line);
+  color: var(--text-disabled);
+  box-shadow: 0 3px 0 var(--line-strong);
+}
+.ui-btn--secondary:disabled,
+.ui-btn--secondary[aria-disabled="true"],
+.ui-btn--ghost:disabled,
+.ui-btn--ghost[aria-disabled="true"] {
+  color: var(--text-disabled);
+  border-color: var(--line);
+  text-decoration: none;
+}
+.ui-reason {
+  display: block;
+  margin-top: var(--s-2);
+  font-size: var(--ui-14);
+  color: var(--text-3);
+}
+
+/* Icon-only button, 44px target. */
+.ui-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background-color var(--d-hover) var(--ease), color var(--d-hover) var(--ease), transform var(--d-press) var(--ease);
+}
+.ui-icon-btn:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+.ui-icon-btn:active {
+  transform: scale(0.94);
+}
+.ui-icon-btn[aria-pressed="true"] {
+  background: var(--neon-subtle);
+  border-color: var(--neon-text);
+  color: var(--neon-text);
+}
+.ui-icon-btn--outline {
+  border-color: var(--line);
+}
+.ui-icon-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---------------------------------------------------------------- */
+/* Cards                                                             */
+/* ---------------------------------------------------------------- */
+
+.ui-card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: transform var(--d-hover) var(--ease), box-shadow var(--d-hover) var(--ease), border-color var(--d-hover) var(--ease),
+    background-color var(--d-hover) var(--ease);
+}
+.ui-card--interactive {
+  cursor: pointer;
+}
+.ui-card--interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+.ui-card--interactive:active {
+  transform: scale(0.98);
+}
+.ui-card.is-selected {
+  background: var(--neon-subtle);
+  border: 1.5px solid var(--neon-text);
+}
+
+/* The check that marks something selected or done. Draws in over 220ms. */
+.ui-check {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--r-pill);
+  background: var(--neon-text);
+  color: var(--surface);
+}
+.ws .ui-check {
+  color: #0b0b0f;
+}
+.ui-check svg {
+  width: 14px;
+  height: 14px;
+  stroke-width: 2.5;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: ui-draw var(--d-swap) var(--ease) both;
+}
+@keyframes ui-draw {
+  from { stroke-dashoffset: 24; }
+}
+
+/* ---------------------------------------------------------------- */
+/* Inputs                                                            */
+/* ---------------------------------------------------------------- */
+
+.ui-input {
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  padding: 0 var(--s-4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-input);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--ui-16);
+  transition: border-color var(--d-hover) var(--ease);
+}
+.ui-input::placeholder {
+  color: var(--text-3);
+}
+.ui-input:focus {
+  outline: 2px solid var(--neon-text);
+  outline-offset: 3px;
+  border-color: var(--neon-text);
+}
+.ui-input:disabled {
+  background: var(--raised);
+  color: var(--text-disabled);
+  cursor: not-allowed;
+}
+
+/* ---------------------------------------------------------------- */
+/* Chips                                                             */
+/* ---------------------------------------------------------------- */
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-chip);
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: var(--ui-14);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--d-hover) var(--ease), background-color var(--d-hover) var(--ease), color var(--d-hover) var(--ease),
+    transform var(--d-press) var(--ease);
+}
+.ui-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+}
+.ui-chip:active {
+  transform: scale(0.97);
+}
+.ui-chip.is-selected,
+.ui-chip[aria-pressed="true"],
+.ui-chip[aria-current="true"] {
+  background: var(--neon-subtle);
+  border: 1.5px solid var(--neon-text);
+  color: var(--neon-text);
+}
+.ui-chip.is-next {
+  border-color: var(--neon-text);
+  color: var(--text);
+}
+.ui-chip--static {
+  min-height: 28px;
+  padding: 0 var(--s-2);
+  cursor: default;
+  font-size: var(--label);
+  font-weight: 600;
+}
+.ui-chip--static:hover {
+  border-color: var(--line);
+  color: var(--text-2);
+}
+.ui-chip--static:active {
+  transform: none;
+}
+.ui-chip__n {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3);
+}
+
+/* ---------------------------------------------------------------- */
+/* Tabs and segmented controls: black label on a sliding neon pill   */
+/* ---------------------------------------------------------------- */
+
+.ui-seg {
+  position: relative;
+  display: grid;
+  /* minmax(0, …) lets columns shrink below their label; plain 1fr would not, and
+     three options overflowed a 320px screen. */
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: var(--s-1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--raised);
+}
+.ui-seg__pill {
+  position: absolute;
+  top: var(--s-1);
+  bottom: var(--s-1);
+  left: var(--s-1);
+  border-radius: var(--r-pill);
+  background: var(--neon);
+  transition: transform var(--d-swap) var(--ease);
+  pointer-events: none;
+}
+.ui-seg__opt {
+  position: relative;
+  z-index: 1;
+  min-height: 44px; /* section 10: 44px targets */
+  padding: 0 var(--s-3);
+  border: 0;
+  border-radius: var(--r-pill);
+  background: transparent;
+  color: var(--text-2);
+  font-family: var(--font-sans);
+  font-size: var(--ui-14);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: center;
+  /* labels stay on one line until there is truly no room, then wrap rather than
+     push the control off the screen */
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: color var(--d-swap) var(--ease);
+}
+.ui-seg__opt[aria-selected="true"],
+.ui-seg__opt[aria-pressed="true"] {
+  color: #0b0b0f; /* black on neon, always */
+}
+
+/* ---------------------------------------------------------------- */
+/* Progress                                                          */
+/* ---------------------------------------------------------------- */
+
+.ui-progress {
+  position: relative;
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+.ui-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--neon);
+  transition: width var(--d-swap) var(--ease);
+}
+
+/* Range input styled as a progress track with a thumb (exploded view). */
+.ui-range {
+  --pct: 0%;
+  width: 100%;
+  /* 44px of grab area (section 10). The visible track is still 6px: it is drawn by
+     the track pseudo-elements below, centred in this box. */
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+.ui-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: linear-gradient(90deg, var(--neon) var(--pct), var(--line) var(--pct));
+}
+.ui-range::-moz-range-track {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--line);
+}
+.ui-range::-moz-range-progress {
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--neon);
+}
+.ui-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border: 2px solid var(--neon-text);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.ui-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--neon-text);
+  border-radius: 50%;
+  background: var(--surface);
+}
+.ui-range:focus-visible {
+  outline: 2px solid var(--neon-text);
+  outline-offset: 3px;
+  border-radius: var(--r-pill);
+}
+
+/* ---------------------------------------------------------------- */
+/* Switch                                                            */
+/* ---------------------------------------------------------------- */
+
+.ui-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: var(--r-pill);
+  background: var(--line-strong);
+  transition: background-color var(--d-swap) var(--ease);
+}
+.ui-switch::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(11 11 15 / 0.2);
+  transition: transform var(--d-swap) var(--ease);
+}
+[aria-checked="true"] > .ui-switch {
+  background: var(--neon);
+}
+[aria-checked="true"] > .ui-switch::after {
+  transform: translateX(18px);
+}
+
+/* ---------------------------------------------------------------- */
+/* Sheets, modals, toasts                                            */
+/* ---------------------------------------------------------------- */
+
+.ui-sheet {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sheet);
+  background: var(--surface);
+  box-shadow: var(--shadow-lift);
+  animation: ui-rise var(--d-enter) var(--ease) both;
+}
+.ui-sheet__head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 56px;
+  padding: var(--s-1) var(--s-2) var(--s-1) var(--s-4);
+  border-bottom: 1px solid var(--line);
+}
+.ui-sheet__title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--ui-16);
+  font-weight: 600;
+  color: var(--text);
+}
+.ui-scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--scrim);
+  animation: ui-fade var(--d-swap) var(--ease) both;
+}
+@keyframes ui-rise {
+  from { opacity: 0; transform: translateY(24px); }
+}
+@keyframes ui-fade {
+  from { opacity: 0; }
+}
+
+.ui-toast {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 48px;
+  padding: 0 var(--s-5) 0 var(--s-4);
+  border-radius: var(--r-pill);
+  background: #0b0b0f;
+  color: #fff;
+  font-size: var(--ui-15);
+  font-weight: 500;
+  box-shadow: 0 12px 32px rgb(11 11 15 / 0.24);
+  animation: ui-rise var(--d-enter) var(--ease) both;
+}
+.ui-toast::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon);
+}
+
+/* List row inside a sheet (machines, lessons, components). */
+.ui-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--s-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-chip);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--d-hover) var(--ease), border-color var(--d-hover) var(--ease), transform var(--d-press) var(--ease);
+}
+.ui-row:hover {
+  background: var(--raised);
+}
+.ui-row:active {
+  transform: scale(0.99);
+}
+.ui-row.is-selected,
+.ui-row[aria-current="true"] {
+  background: var(--neon-subtle);
+  border-color: var(--neon-text);
+}
+.ui-row__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-chip);
+  background: var(--surface);
+  color: var(--text-2);
+}
+.ui-row__icon svg {
+  width: 18px;
+  height: 18px;
+}
+.ui-row__text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+.ui-row__title {
+  overflow: hidden;
+  font-size: var(--ui-15);
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text);
+}
+.ui-row__sub {
+  overflow: hidden;
+  font-size: var(--ui-14);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-3);
+}
+
+.ui-kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 var(--s-1);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  color: var(--text-2);
+}
+
+/* A decorative object: never a button. Tapping squishes it; nothing else. */
+.ui-deco {
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-deco.is-squish {
+  animation: ui-squish 420ms var(--ease);
+}
+@keyframes ui-squish {
+  0% { transform: scale(1); }
+  30% { transform: scale(0.9); }
+  70% { transform: scale(1.04); }
+  100% { transform: scale(1); }
+}
+
+/* Reduced motion: everything becomes a short fade. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 140ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 140ms !important;
+  }
+  .ui-btn--primary:active,
+  .ui-card--interactive:hover,
+  .ui-card--interactive:active {
+    transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Navigation                                                          */
+/* ------------------------------------------------------------------ */
+
+.ui-nav {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.ui-nav__in {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+  max-width: 1200px;
+  min-height: 64px;
+  margin: 0 auto;
+  padding: 0 var(--s-6);
+}
+.ui-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  min-width: 44px; /* three letters is narrower than a fingertip */
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  color: var(--text);
+  text-decoration: none;
+}
+.ui-nav__links {
+  display: flex;
+  gap: var(--s-1);
+  margin: 0 auto;
+}
+.ui-nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* reads as plain text, behaves as a 44px target */
+  padding: 0 var(--s-3);
+  border-radius: var(--r-pill);
+  color: var(--text-2);
+  font-size: var(--ui-15);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color var(--d-hover) var(--ease), background-color var(--d-hover) var(--ease);
+}
+.ui-nav__link:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+.ui-nav__link:focus-visible,
+.ui-nav__brand:focus-visible,
+.ui-tabbar__tab:focus-visible {
+  outline: 2px solid var(--neon-text);
+  outline-offset: 3px;
+}
+.ui-nav__cta {
+  margin-left: auto;
+}
+.ui-nav__links + .ui-nav__cta {
+  margin-left: 0;
+}
+
+.ui-tabbar {
+  display: none;
+}
+
+@media (max-width: 809px) {
+  .ui-nav__in {
+    padding: 0 var(--s-4);
+  }
+  .ui-nav__links {
+    display: none;
+  }
+  .ui-tabbar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    padding: var(--s-1) var(--s-2) calc(var(--s-1) + env(safe-area-inset-bottom));
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+  }
+}
+.ui-tabbar__tab {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--s-2) var(--s-1) var(--s-3);
+  border: 0;
+  background: transparent;
+  color: var(--text-3);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ui-tabbar__tab svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.75;
+}
+.ui-tabbar__tab[aria-current="page"] {
+  color: var(--text);
+}
+.ui-tabbar__tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 10px var(--neon-glow);
+}
+
+/* The board shows the tab bar in place rather than pinned to the screen. */
+.board-tabbar .ui-tabbar {
+  position: static;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: var(--s-1) var(--s-2);
+  background: var(--surface);
+}

@@ -1,0 +1,602 @@
+/*
+ * Landing page. Layout only; colour, type and components come from ui.css tokens.
+ * Section structure is unchanged from the dark version (Task E reworks it).
+ */
+
+.dx-page {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  overflow-x: hidden;
+  background: var(--page);
+  color: var(--text);
+  scroll-behavior: smooth;
+}
+.dx-page a {
+  color: inherit;
+  text-decoration: none;
+}
+.dx-page ul,
+.dx-page ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dx-page h1,
+.dx-page h2,
+.dx-page h3,
+.dx-page p {
+  margin: 0;
+}
+.dx-wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 4vw, 32px);
+}
+
+/* ---- header: white bar, 1px line, wordmark, links in Text 2, one small neon pill ---- */
+.dx-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--line);
+  background: rgb(255 255 255 / 0.86);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+.dx-header-in {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  height: 64px;
+}
+.dx-logo {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  padding-block: 7px; /* 30px of text, 44px of target */
+  border-radius: var(--r-chip);
+}
+.dx-logo-name {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+.dx-logo-tag {
+  font-size: var(--label);
+  color: var(--text-3);
+}
+.dx-links {
+  display: none;
+  gap: var(--s-6);
+}
+.dx-links a {
+  font-size: var(--ui-15);
+  font-weight: 500;
+  color: var(--text-2);
+  transition: color var(--d-hover) var(--ease);
+}
+.dx-links a:hover {
+  color: var(--text);
+}
+.dx-header-end {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+.dx-meta {
+  display: none;
+  font-size: var(--ui-14);
+  color: var(--text-3);
+}
+/* The nav pill only shows once the hero's own pill has scrolled away, so there is
+   one neon primary on screen at a time. */
+.dx-header-cta {
+  display: none;
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity var(--d-swap) var(--ease), transform var(--d-swap) var(--ease);
+}
+.dx-header-cta.is-on {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+.dx-burger {
+  display: grid;
+}
+.dx-mobile {
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+  padding: var(--s-2) 0 var(--s-5);
+}
+.dx-mobile a.dx-mlink {
+  display: flex;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 var(--s-2);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--ui-18);
+  color: var(--text);
+}
+.dx-mobile .ui-btn {
+  margin-top: var(--s-5);
+}
+@media (min-width: 768px) {
+  .dx-header-cta { display: inline-flex; }
+  .dx-burger, .dx-mobile { display: none; }
+}
+@media (min-width: 1024px) {
+  .dx-links { display: flex; }
+}
+@media (min-width: 1200px) {
+  .dx-meta { display: block; }
+}
+
+/* ---- hero ---- */
+.dx-hero {
+  padding: clamp(48px, 9vw, 96px) 0 var(--s-8);
+  text-align: center;
+}
+.dx-hero .t-h1 {
+  max-width: 14ch;
+  margin: 0 auto;
+}
+.dx-hero .t-h1 > span {
+  display: block;
+}
+.dx-hero .t-lead {
+  max-width: 36rem;
+  margin: var(--s-5) auto 0;
+}
+.dx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
+}
+.dx-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2) var(--s-5);
+  margin-top: var(--s-6);
+}
+.dx-steps a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 44px;
+  font-size: var(--ui-15);
+  color: var(--text-2);
+  transition: color var(--d-hover) var(--ease);
+}
+.dx-steps a:hover {
+  color: var(--text);
+}
+.dx-steps b {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-family: var(--font-mono);
+  font-size: var(--label);
+  font-weight: 500;
+  color: var(--text-2);
+}
+.dx-rise {
+  animation: dx-rise var(--d-enter) var(--ease) both;
+}
+@keyframes dx-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- sections ---- */
+.dx-section {
+  padding: clamp(64px, 10vw, 112px) 0;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: 64px;
+}
+.dx-head {
+  text-align: center;
+}
+.dx-head .t-h2 {
+  max-width: 18ch;
+  margin: 0 auto;
+}
+.dx-head .t-lead {
+  max-width: 34rem;
+  margin: var(--s-4) auto 0;
+}
+.dx-grid {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-7);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 640px) {
+  .dx-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (min-width: 1024px) {
+  .dx-grid { grid-template-columns: repeat(6, 1fr); }
+  .dx-span2 { grid-column: span 2; }
+  .dx-span3 { grid-column: span 3; }
+}
+
+/* machine card */
+.dx-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: var(--s-5);
+}
+.dx-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.dx-ico {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-chip);
+  background: var(--raised);
+  color: var(--text);
+}
+.dx-ico svg {
+  width: 20px;
+  height: 20px;
+}
+.dx-num {
+  font-size: var(--label);
+  color: var(--text-3);
+}
+.dx-domain {
+  margin-top: var(--s-5);
+  font-size: var(--ui-14);
+  color: var(--text-3);
+}
+.dx-card h3 {
+  margin-top: var(--s-1);
+  font-size: var(--ui-20);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.dx-card .t-body {
+  flex: 1;
+  margin-top: var(--s-2);
+}
+.dx-card .ui-btn--ghost {
+  align-self: flex-start;
+  margin: var(--s-4) 0 0 calc(var(--s-2) * -1);
+}
+
+/* method */
+.dx-method {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-7);
+  grid-template-columns: 1fr;
+}
+@media (min-width: 1024px) {
+  .dx-method { grid-template-columns: repeat(3, 1fr); }
+}
+.dx-method .dx-card {
+  overflow: hidden;
+  padding: var(--s-6) var(--s-5);
+}
+.dx-method h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-top: var(--s-5);
+}
+.dx-bignum {
+  position: absolute;
+  top: -12px;
+  right: 8px;
+  z-index: 0;
+  font-family: var(--font-mono);
+  font-size: 104px;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: rgb(11 11 15 / 0.045);
+  user-select: none;
+}
+.dx-method .dx-card > :not(.dx-bignum) {
+  position: relative;
+  z-index: 1;
+}
+
+/* hardware bridge */
+.dx-bridge {
+  display: grid;
+  gap: var(--s-7);
+  align-items: center;
+  padding: clamp(24px, 5vw, 56px);
+}
+@media (min-width: 1024px) {
+  .dx-bridge { grid-template-columns: 1fr 1fr; }
+}
+.dx-bridge .t-h2 {
+  margin-top: var(--s-3);
+}
+.dx-bridge .t-lead {
+  margin-top: var(--s-4);
+}
+.dx-ticks {
+  display: grid;
+  gap: var(--s-3);
+  margin-top: var(--s-5);
+  font-size: var(--ui-16);
+  color: var(--text-2);
+}
+.dx-ticks li {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+}
+.dx-ticks svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-3);
+}
+.dx-bridge-action {
+  margin-top: var(--s-6);
+}
+.dx-files {
+  padding: var(--s-5);
+  border-radius: var(--r-card);
+}
+.dx-files ul {
+  margin-top: var(--s-3);
+}
+.dx-files li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  border-top: 1px solid var(--line);
+}
+.dx-files li:first-child {
+  border-top: 0;
+}
+.dx-files code {
+  display: block;
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: var(--ui-14);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-2);
+}
+.dx-files small {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: var(--label);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-3);
+}
+
+/* waitlist */
+.dx-cta {
+  padding: clamp(72px, 12vw, 128px) 0;
+  border-top: 1px solid var(--line);
+  text-align: center;
+  scroll-margin-top: 64px;
+}
+.dx-cta .t-h2 {
+  max-width: 16ch;
+  margin: 0 auto;
+}
+.dx-cta .t-lead {
+  max-width: 30rem;
+  margin: var(--s-4) auto 0;
+}
+.dx-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  max-width: 30rem;
+  margin: var(--s-6) auto 0;
+  text-align: left;
+}
+@media (min-width: 640px) {
+  .dx-form { flex-direction: row; align-items: flex-start; }
+}
+
+/* footer */
+.dx-footer {
+  padding: var(--s-6) 0;
+  border-top: 1px solid var(--line);
+  background: var(--surface);
+}
+.dx-footer-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-5);
+}
+.dx-footer small {
+  font-size: var(--ui-14);
+  color: var(--text-3);
+}
+.dx-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s-2) var(--s-5);
+  font-size: var(--ui-14);
+  color: var(--text-2);
+}
+.dx-footer ul a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px; /* "X" is one letter wide; the target still has to be 44px */
+}
+.dx-footer ul a:hover {
+  color: var(--text);
+}
+.dx-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-4);
+}
+@media (min-width: 768px) {
+  .dx-footer-in { flex-direction: row; }
+}
+
+/* decorative wrench (becomes the neon 3D wrench in Task D) */
+.dx-fab {
+  position: fixed;
+  right: var(--s-5);
+  bottom: var(--s-5);
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--neon-light), var(--neon) 45%, var(--neon-deep));
+  color: #0b0b0f;
+  box-shadow: 0 0 32px var(--neon-glow);
+}
+.dx-fab svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* hero preview: a Workshop window sitting on the light page */
+.dx-preview {
+  position: relative;
+  max-width: 900px;
+  margin: var(--s-7) auto 0;
+  text-align: left;
+}
+.dx-preview-frame {
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sheet);
+  box-shadow: var(--shadow-lift);
+}
+.dx-preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-3);
+  min-height: 44px;
+  padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--ws-line);
+  background: var(--ws-1);
+}
+.dx-preview-dots {
+  display: flex;
+  gap: 6px;
+}
+.dx-preview-dots span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ws-surface-2);
+}
+.dx-preview-split {
+  display: grid;
+}
+@media (min-width: 768px) {
+  .dx-preview-split { grid-template-columns: 1fr 220px; }
+}
+.dx-preview-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  min-height: 260px;
+}
+.dx-preview-parts {
+  display: none;
+  padding: var(--s-4);
+  border-left: 1px solid var(--ws-line);
+  background: var(--ws-1);
+}
+@media (min-width: 768px) {
+  .dx-preview-parts { display: block; }
+}
+.dx-preview-parts ul {
+  display: grid;
+  gap: var(--s-2);
+  margin-top: var(--s-3);
+}
+.dx-preview-parts li {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  min-height: 36px;
+  padding: 0 var(--s-3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-chip);
+  font-size: var(--ui-14);
+  color: var(--text-2);
+}
+.dx-preview-parts li.is-on {
+  border-color: var(--neon);
+  background: var(--neon-subtle);
+  color: var(--text);
+}
+.dx-preview-parts li i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+.dx-preview-parts li.is-on i {
+  background: var(--neon);
+  box-shadow: 0 0 8px var(--neon);
+}
+.dx-tip {
+  position: absolute;
+  left: var(--s-4);
+  right: var(--s-4);
+  bottom: var(--s-4);
+  padding: var(--s-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-card);
+  background: var(--surface);
+}
+@media (min-width: 640px) {
+  .dx-tip { right: auto; max-width: 24rem; }
+}
+.dx-tip-head {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  margin-bottom: var(--s-2);
+}
+.dx-tip-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--neon);
+  box-shadow: 0 0 10px var(--neon);
+}
+.dx-explode {
+  position: absolute;
+  left: var(--s-4);
+  top: var(--s-4);
+}
