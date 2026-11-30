@@ -1,0 +1,12 @@
+{
+  "name": "diy-cad-pipeline",
+  "private": true,
+  "description": "STEP / FreeCAD -> teardown GLBs for the DIY sandbox. See README.md.",
+  "type": "module",
+  "dependencies": {
+    "@gltf-transform/core": "4.1.1",
+    "@gltf-transform/functions": "4.1.1",
+    "meshoptimizer": "0.22.0",
+    "occt-import-js": "0.0.23"
+  }
+}

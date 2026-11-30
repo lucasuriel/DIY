@@ -26,10 +26,14 @@ const BASE = process.env.QA_URL || "http://localhost:3300";
 const OUT = process.argv[2] || "out/qa";
 
 // Machine name as the rail lists it, short tag for filenames, expected label count.
-// The arm is a step-by-step teardown, so it shows no hotspot labels.
+// Teardown machines (arm, engine, EV, Pi, display, prosthetic) show no hotspot labels.
 const MACHINES = [
   ["The Motorcycle", "moto", 5],
   ["The Robotic Arm", "arm", 0],
+  ["The Engine Core", "engine", 0],
+  ["The EV Front Corner", "ev", 0],
+  ["The Raspberry Pi 4", "pi", 0],
+  ["The 7-inch Touchscreen", "display", 0],
   ["The Prosthetic", "prosthetic", 0],
   ["The Tablet", "tablet", 4],
   ["The Laptop", "computer", 7],
@@ -120,6 +124,8 @@ async function measure(browser, file) {
   });
 
   await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+  // a click before React hydrates does nothing, so wait for the page to settle first
+  await page.waitForLoadState("networkidle").catch(() => {});
   await page
     .locator("article", { hasText: "The Motorcycle" })
     .getByRole("button", { name: /Open in sandbox/ })

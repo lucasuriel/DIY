@@ -126,6 +126,11 @@ loader.load("/model.glb", (gltf) => {
   scene.add(root);
 
   const dist = span * 2.1;
+  // Clip planes follow the model: CAD files arrive in millimetres, hundreds of units
+  // across, and a fixed far plane of 200 rendered them as an empty frame.
+  camera.near = span / 1000;
+  camera.far = span * 20;
+  camera.updateProjectionMatrix();
   const views = {
     front: [0, span * 0.25, dist],
     side: [dist, span * 0.25, 0],

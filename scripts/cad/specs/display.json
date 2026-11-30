@@ -1,0 +1,59 @@
+{
+ "inputs": [
+  "../out/display.glb"
+ ],
+ "output": "../out/final/display-parts.glb",
+ "up": "y",
+ "turn": 0,
+ "ratio": 0.4,
+ "error": 0.003,
+ "dedupe": true,
+ "metal": 0.2,
+ "groups": [
+  {
+   "id": "screen",
+   "match": "TFT 屏",
+   "colour": [
+    0.05,
+    0.06,
+    0.08
+   ]
+  },
+  {
+   "id": "driver-board",
+   "match": "PCBA Board|12X4_IC|拨动开关",
+   "colour": [
+    0.09,
+    0.33,
+    0.2
+   ]
+  },
+  {
+   "id": "lcd-connector",
+   "match": "ZIF Connector_50P",
+   "colour": [
+    0.13,
+    0.13,
+    0.15
+   ]
+  },
+  {
+   "id": "touch-connector",
+   "match": "ZIF Connector_6P",
+   "colour": [
+    0.9,
+    0.89,
+    0.84
+   ]
+  },
+  {
+   "id": "dsi-connector",
+   "match": "15P",
+   "colour": [
+    0.86,
+    0.8,
+    0.66
+   ]
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "source": "ER-TFTV070A3-1.STEP",
+ "sourceMB": 25.2,
+ "outputMB": 1.7,
+ "solidBodies": 164,
+ "hierarchyDepth": 2,
+ "trianglesTessellated": 44732,
+ "trianglesKept": 44732,
+ "materials": 2,
+ "boundsMM": [
+  165.2,
+  103.1,
+  15
+ ],
+ "settings": {
+  "deflection": 0.002,
+  "angle": 0.6,
+  "ratio": 1
+ },
+ "seconds": 16.2
+}

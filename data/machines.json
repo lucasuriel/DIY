@@ -31,9 +31,24 @@
     }
   },
   "arm": {
-    "parts": "/models/robot-arm-parts.glb",
-    "complete": "/models/robot-arm-complete.glb",
-    "scale": 1.9
+    "parts": "/models/stepper-arm-parts.glb",
+    "scale": 3.4
+  },
+  "engine": {
+    "parts": "/models/engine-parts.glb",
+    "scale": 3.2
+  },
+  "ev": {
+    "parts": "/models/ev-suspension-parts.glb",
+    "scale": 3.0
+  },
+  "pi": {
+    "parts": "/models/pi-parts.glb",
+    "scale": 3.2
+  },
+  "display": {
+    "parts": "/models/display-parts.glb",
+    "scale": 3.2
   },
   "prosthetic": {
     "parts": "/models/prosthetic-parts.glb",

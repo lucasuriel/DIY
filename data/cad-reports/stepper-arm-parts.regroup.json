@@ -1,0 +1,70 @@
+{
+ "output": "../out/final/stepper-arm-parts.glb",
+ "bodiesIn": 264,
+ "droppedUnmatched": 0,
+ "droppedDuplicates": 92,
+ "trianglesBefore": 77016,
+ "trianglesAfter": 77016,
+ "sizeSourceUnits": [
+  316.8,
+  291,
+  307.5
+ ],
+ "normalised": [
+  1,
+  0.919,
+  0.971
+ ],
+ "groups": [
+  {
+   "id": "base",
+   "bodies": 5,
+   "triangles": 2192
+  },
+  {
+   "id": "electronics",
+   "bodies": 182,
+   "triangles": 6688
+  },
+  {
+   "id": "motors",
+   "bodies": 6,
+   "triangles": 1352
+  },
+  {
+   "id": "turntable",
+   "bodies": 14,
+   "triangles": 4130
+  },
+  {
+   "id": "main-arm",
+   "bodies": 2,
+   "triangles": 16432
+  },
+  {
+   "id": "links",
+   "bodies": 5,
+   "triangles": 18564
+  },
+  {
+   "id": "forearm",
+   "bodies": 2,
+   "triangles": 14610
+  },
+  {
+   "id": "gripper",
+   "bodies": 8,
+   "triangles": 5840
+  },
+  {
+   "id": "limit-switches",
+   "bodies": 5,
+   "triangles": 794
+  },
+  {
+   "id": "hardware",
+   "bodies": 35,
+   "triangles": 6414
+  }
+ ]
+}

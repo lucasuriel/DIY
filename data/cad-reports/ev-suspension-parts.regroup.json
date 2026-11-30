@@ -1,0 +1,55 @@
+{
+ "output": "../out/final/ev-suspension-parts.glb",
+ "bodiesIn": 147,
+ "droppedUnmatched": 74,
+ "droppedDuplicates": 0,
+ "trianglesBefore": 47798,
+ "trianglesAfter": 47798,
+ "sizeSourceUnits": [
+  345.3,
+  668.1,
+  396.6
+ ],
+ "normalised": [
+  0.517,
+  1,
+  0.594
+ ],
+ "groups": [
+  {
+   "id": "damper",
+   "bodies": 9,
+   "triangles": 7524
+  },
+  {
+   "id": "spring",
+   "bodies": 3,
+   "triangles": 2690
+  },
+  {
+   "id": "strut-cap",
+   "bodies": 6,
+   "triangles": 3628
+  },
+  {
+   "id": "tower-mount",
+   "bodies": 2,
+   "triangles": 10354
+  },
+  {
+   "id": "upper-arm",
+   "bodies": 24,
+   "triangles": 16364
+  },
+  {
+   "id": "lower-arm",
+   "bodies": 14,
+   "triangles": 5134
+  },
+  {
+   "id": "bolts",
+   "bodies": 15,
+   "triangles": 2104
+  }
+ ]
+}

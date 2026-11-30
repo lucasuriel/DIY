@@ -1,0 +1,21 @@
+{
+ "source": "Raspberry Pi 4 Model B.stp",
+ "sourceMB": 37.7,
+ "outputMB": 5.79,
+ "solidBodies": 5,
+ "hierarchyDepth": 1,
+ "trianglesTessellated": 164955,
+ "trianglesKept": 164955,
+ "materials": 26,
+ "boundsMM": [
+  58,
+  19.6,
+  88.5
+ ],
+ "settings": {
+  "deflection": 0.002,
+  "angle": 0.6,
+  "ratio": 1
+ },
+ "seconds": 227.8
+}

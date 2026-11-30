@@ -1,0 +1,21 @@
+{
+ "source": "Robot Arm with New Base and Limit Switches(GrabCAD).step",
+ "sourceMB": 25.1,
+ "outputMB": 2.75,
+ "solidBodies": 242,
+ "hierarchyDepth": 2,
+ "trianglesTessellated": 107505,
+ "trianglesKept": 107071,
+ "materials": 20,
+ "boundsMM": [
+  184.9,
+  372.3,
+  288.4
+ ],
+ "settings": {
+  "deflection": 0.002,
+  "angle": 0.6,
+  "ratio": 1
+ },
+ "seconds": 21.1
+}

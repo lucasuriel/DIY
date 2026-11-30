@@ -1,0 +1,17 @@
+{
+  "inputs": ["../out/arm.glb", "../out/arm-fc.glb"],
+  "output": "../out/final/stepper-arm-parts.glb",
+  "up": "z", "turn": 130, "ratio": 0.15, "error": 0.006, "dedupe": true, "metal": 0.15,
+  "groups": [
+    { "id": "base",       "match": "Robot Arm Base|Base Brace|Robot_Base_Low|Spacer", "not": "Gear" },
+    { "id": "electronics","match": "Arduino|CNC Shield|driver_|elko|pins_|pin\\b|blackpin|twinpin|bluepin|whitepin|firstpin|input__|fuse|reset_|/House|/Plate|Resistor|LRS-35|power supply" },
+    { "id": "motors",     "match": "Stepper Motor|17HS19|Stepper_Gear" },
+    { "id": "turntable",  "match": "Base_Arm|Robot_Base_Low_Gear|Bearing|cage" },
+    { "id": "main-arm",   "match": "(^|/)mainarm" },
+    { "id": "links",      "match": "(^|/)(varm|link|trialink$|link135|link147)", "not": "trialinkfront" },
+    { "id": "forearm",    "match": "(^|/)(horarm|trialinkfront)" },
+    { "id": "gripper",    "match": "claw|Left_gear|Right_gear|Servo" },
+    { "id": "limit-switches", "match": "Micro Switch|Limit Switch Bracket" },
+    { "id": "hardware",   "match": "Screw|Bolt|Nut|Washer" }
+  ]
+}

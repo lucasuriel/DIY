@@ -1,0 +1,216 @@
+{
+ "_README": "What came in from GrabCAD, what was done with it, and why. Reports per model are in data/cad-reports/. Pipeline: scripts/cad/.",
+ "ingestedOn": "2026-11-30",
+ "replaced": [
+  {
+   "slot": "arm",
+   "old": "FANUC R-2000iC/210L",
+   "oldSource": "fanuc-r2000ic-210l-1.snapshot.2.zip (SLDASM only, no STEP)",
+   "new": "EEZYbotARM Mk2 stepper arm",
+   "newSource": "stepper_motor_robotic-arm-1.snapshot.1.zip",
+   "note": "The FANUC definition is kept in app/page.tsx as RETIRED_FANUC_ARM and its GLBs stay in public/models; nothing was deleted."
+  }
+ ],
+ "quarantined": [
+  {
+   "archive": "electric-car-6.snapshot.4.zip",
+   "flag": "MISSING_FULL_STEP_ASSEMBLY",
+   "contents": "jant.SLDPRT (one wheel rim, SolidWorks only) + 18 screenshots",
+   "action": "Not built. Screenshots kept for a reference gallery (gallery UI not built yet)."
+  },
+  {
+   "archive": "bionic arm (51 SolidWorks files)",
+   "flag": "NATIVE_SOLIDWORKS_ONLY",
+   "contents": "SLDASM/SLDPRT; only 'Arduino NANO Expansion board.stp' (CATIA) converts",
+   "action": "Not built. Needs a STEP export of the whole assembly."
+  }
+ ],
+ "builds": [
+  {
+   "id": "arm",
+   "name": "EEZYbotARM Mk2 stepper arm",
+   "model": "/models/stepper-arm-parts.glb",
+   "sources": [
+    "Robot Arm with New Base and Limit Switches(GrabCAD).step (electronics, motors, hardware)",
+    "Robot Arm ... .FCStd (the printed arm links: STEP export left them out)"
+   ],
+   "images": {
+    "cover": "Stepper_Motor-Robotic_Arm(GrabCAD).jpg",
+    "steps": [
+     "Pinky(GrabCAD).jpeg"
+    ]
+   },
+   "report": "stepper-arm-parts.regroup.json",
+   "partRip": {
+    "bodiesIn": 264,
+    "droppedUnmatched": 0,
+    "droppedDuplicates": 92,
+    "triangles": 77016,
+    "sizeMM": [
+     316.8,
+     291,
+     307.5
+    ],
+    "parts": [
+     "base",
+     "electronics",
+     "motors",
+     "turntable",
+     "main-arm",
+     "links",
+     "forearm",
+     "gripper",
+     "limit-switches",
+     "hardware"
+    ]
+   }
+  },
+  {
+   "id": "engine",
+   "name": "Inline-4 crankshaft and pistons",
+   "model": "/models/engine-parts.glb",
+   "sources": [
+    "Assem.STEP, cross-checked against Part1-6.STEP: Part1 pistons x4, Part2 crankshaft, Part3 rods x4, Part4 caps x4, Part5 rings x12, Part6 pins x4"
+   ],
+   "images": {
+    "cover": "1.png",
+    "steps": [
+     "2.png",
+     "4.png",
+     "5.png",
+     "6.png",
+     "7.png",
+     "8.png",
+     "9.png"
+    ],
+    "motion": "3.gif"
+   },
+   "report": "engine-parts.regroup.json",
+   "partRip": {
+    "bodiesIn": 29,
+    "droppedUnmatched": 0,
+    "droppedDuplicates": 0,
+    "triangles": 33254,
+    "sizeMM": [
+     589,
+     410,
+     156.5
+    ],
+    "parts": [
+     "crankshaft",
+     "conrods",
+     "rod-caps",
+     "pistons",
+     "wrist-pins",
+     "rings"
+    ]
+   }
+  },
+  {
+   "id": "pi",
+   "name": "Raspberry Pi 4 Model B",
+   "model": "/models/pi-parts.glb",
+   "sources": [
+    "Raspberry Pi 4 Model B.stp: fused into 4 solids; split into 1977 pieces by face colour + connectivity, then named by position on the board"
+   ],
+   "images": {
+    "cover": "Raspberry Pi 4 Model B_render.png"
+   },
+   "pairsWith": "display",
+   "report": "pi-parts.regroup.json",
+   "partRip": {
+    "bodiesIn": 1977,
+    "droppedUnmatched": 0,
+    "droppedDuplicates": 0,
+    "triangles": 59096,
+    "sizeMM": [
+     88.5,
+     19.6,
+     58
+    ],
+    "parts": [
+     "ethernet",
+     "usb-ports",
+     "audio-jack",
+     "camera-port",
+     "power-hdmi",
+     "display-port",
+     "gpio",
+     "soc",
+     "ram",
+     "wireless",
+     "microsd",
+     "board"
+    ]
+   }
+  },
+  {
+   "id": "display",
+   "name": "ER-TFTV070A3-1 7-inch MIPI DSI touchscreen",
+   "model": "/models/display-parts.glb",
+   "sources": [
+    "ER-TFTV070A3-1.STEP (no colours in the file; colours assigned)"
+   ],
+   "images": {
+    "cover": "ER-TFTV070A3-1_3D Drawing.jpg",
+    "steps": [
+     "ER-TFTV070A3-1_4.jpg",
+     "ER-TFTV070A3-1_6.jpg"
+    ]
+   },
+   "pairsWith": "pi",
+   "report": "display-parts.regroup.json",
+   "partRip": {
+    "bodiesIn": 164,
+    "droppedUnmatched": 0,
+    "droppedDuplicates": 0,
+    "triangles": 19670,
+    "sizeMM": [
+     165.2,
+     103.1,
+     15
+    ],
+    "parts": [
+     "screen",
+     "driver-board",
+     "lcd-connector",
+     "touch-connector",
+     "dsi-connector"
+    ]
+   }
+  },
+  {
+   "id": "ev",
+   "name": "Tesla Model 3 front suspension corner",
+   "model": "/models/ev-suspension-parts.glb",
+   "section": "EV",
+   "sources": [
+    "A0070800100_AllCATPart.stp (CATIA V5, 237 MB). Despite the full-car images, the file holds only the two front suspension corners: 146 solids. One corner is used; the other is its mirror."
+   ],
+   "images": {
+    "reference": "6 renders of the full car from the source model (they show more than the file contains)"
+   },
+   "report": "ev-suspension-parts.regroup.json",
+   "partRip": {
+    "bodiesIn": 147,
+    "droppedUnmatched": 74,
+    "droppedDuplicates": 0,
+    "triangles": 47798,
+    "sizeMM": [
+     345.3,
+     668.1,
+     396.6
+    ],
+    "parts": [
+     "damper",
+     "spring",
+     "strut-cap",
+     "tower-mount",
+     "upper-arm",
+     "lower-arm",
+     "bolts"
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "output": "../out/final/display-parts.glb",
+ "bodiesIn": 164,
+ "droppedUnmatched": 0,
+ "droppedDuplicates": 0,
+ "trianglesBefore": 19670,
+ "trianglesAfter": 19670,
+ "sizeSourceUnits": [
+  165.2,
+  103.1,
+  15
+ ],
+ "normalised": [
+  1,
+  0.624,
+  0.091
+ ],
+ "groups": [
+  {
+   "id": "screen",
+   "bodies": 9,
+   "triangles": 710
+  },
+  {
+   "id": "driver-board",
+   "bodies": 111,
+   "triangles": 8114
+  },
+  {
+   "id": "lcd-connector",
+   "bodies": 17,
+   "triangles": 6802
+  },
+  {
+   "id": "touch-connector",
+   "bodies": 10,
+   "triangles": 888
+  },
+  {
+   "id": "dsi-connector",
+   "bodies": 17,
+   "triangles": 3156
+  }
+ ]
+}

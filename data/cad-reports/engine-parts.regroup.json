@@ -1,0 +1,50 @@
+{
+ "output": "../out/final/engine-parts.glb",
+ "bodiesIn": 29,
+ "droppedUnmatched": 0,
+ "droppedDuplicates": 0,
+ "trianglesBefore": 33254,
+ "trianglesAfter": 33254,
+ "sizeSourceUnits": [
+  589,
+  410,
+  156.5
+ ],
+ "normalised": [
+  1,
+  0.696,
+  0.266
+ ],
+ "groups": [
+  {
+   "id": "crankshaft",
+   "bodies": 1,
+   "triangles": 10068
+  },
+  {
+   "id": "conrods",
+   "bodies": 4,
+   "triangles": 11124
+  },
+  {
+   "id": "rod-caps",
+   "bodies": 4,
+   "triangles": 3872
+  },
+  {
+   "id": "pistons",
+   "bodies": 4,
+   "triangles": 5558
+  },
+  {
+   "id": "wrist-pins",
+   "bodies": 4,
+   "triangles": 568
+  },
+  {
+   "id": "rings",
+   "bodies": 12,
+   "triangles": 2064
+  }
+ ]
+}

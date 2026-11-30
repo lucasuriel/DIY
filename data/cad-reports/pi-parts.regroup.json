@@ -1,0 +1,80 @@
+{
+ "output": "../out/final/pi-parts.glb",
+ "bodiesIn": 1977,
+ "droppedUnmatched": 0,
+ "droppedDuplicates": 0,
+ "trianglesBefore": 59097,
+ "trianglesAfter": 59096,
+ "sizeSourceUnits": [
+  88.5,
+  19.6,
+  58
+ ],
+ "normalised": [
+  1,
+  0.221,
+  0.655
+ ],
+ "groups": [
+  {
+   "id": "ethernet",
+   "bodies": 22,
+   "triangles": 1333
+  },
+  {
+   "id": "usb-ports",
+   "bodies": 35,
+   "triangles": 8764
+  },
+  {
+   "id": "audio-jack",
+   "bodies": 22,
+   "triangles": 2235
+  },
+  {
+   "id": "camera-port",
+   "bodies": 92,
+   "triangles": 2523
+  },
+  {
+   "id": "power-hdmi",
+   "bodies": 128,
+   "triangles": 9319
+  },
+  {
+   "id": "display-port",
+   "bodies": 93,
+   "triangles": 2783
+  },
+  {
+   "id": "gpio",
+   "bodies": 42,
+   "triangles": 2670
+  },
+  {
+   "id": "soc",
+   "bodies": 61,
+   "triangles": 2622
+  },
+  {
+   "id": "ram",
+   "bodies": 40,
+   "triangles": 2078
+  },
+  {
+   "id": "wireless",
+   "bodies": 1,
+   "triangles": 175
+  },
+  {
+   "id": "microsd",
+   "bodies": 11,
+   "triangles": 2376
+  },
+  {
+   "id": "board",
+   "bodies": 1430,
+   "triangles": 22218
+  }
+ ]
+}

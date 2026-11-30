@@ -1,0 +1,21 @@
+{
+ "source": "Assem.STEP",
+ "sourceMB": 0.9,
+ "outputMB": 1.44,
+ "solidBodies": 29,
+ "hierarchyDepth": 2,
+ "trianglesTessellated": 66508,
+ "trianglesKept": 66508,
+ "materials": 1,
+ "boundsMM": [
+  156.5,
+  410,
+  589
+ ],
+ "settings": {
+  "deflection": 0.0006,
+  "angle": 0.35,
+  "ratio": 1
+ },
+ "seconds": 3.1
+}

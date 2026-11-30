@@ -1,0 +1,14 @@
+{
+  "inputs": ["../out/tesla.glb"],
+  "output": "../out/final/ev-suspension-parts.glb",
+  "up": "z", "turn": 0, "ratio": 0.12, "error": 0.01, "dedupe": true, "metal": 0.45,
+  "groups": [
+    { "id": "damper",       "match": "^A0070800400.1/A0070800028.1/A00708001(57|64|65|72)", "colour": [0.20, 0.21, 0.24] },
+    { "id": "spring",       "match": "^A0070800400.1/A0070800028.1/A00708001(66|67|68)",    "colour": [0.86, 0.16, 0.18] },
+    { "id": "strut-cap",    "match": "^A0070800400.1/A0070800028.1/(A0070800169|A007S)",     "colour": [0.55, 0.57, 0.60] },
+    { "id": "tower-mount",  "match": "^A0070800400.1/A00708000(29|30)",                      "colour": [0.74, 0.76, 0.79] },
+    { "id": "upper-arm",    "match": "^A0070800400.1/A0070800027",                           "colour": [0.62, 0.64, 0.68] },
+    { "id": "lower-arm",    "match": "^A0070800400.1/A0070800025",                           "colour": [0.48, 0.50, 0.54] },
+    { "id": "bolts",        "match": "^A0070800400.1/A007S",                                 "colour": [0.82, 0.70, 0.36] }
+  ]
+}
