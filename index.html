@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Set lang to the game's language and <title> to its name: the panel's tab shows it. Both are
+     also page.title and page.loading in text/<lang>.json, which fill them in other languages. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>DIY</title>
+    <!-- The runtime's rules: keep this block. #loading covers the page until the first frame is
+         drawn with the models the start waits for in place. What is inside it appears only after
+         0.3 s, so a quick load shows just its background. The runtime sets --progress on
+         #loading, from 0 to 1, as the models load. -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #101318;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      /* The game's own screens and HUD. Clicks pass through to the game except on .hit elements. */
+      #ui {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        user-select: none;
+      }
+      #ui .hit {
+        pointer-events: auto;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        z-index: 1;
+        background: #101318;
+      }
+      #loading:not(.shown) > * {
+        visibility: hidden !important;
+      }
+    </style>
+    <!-- The loading screen's look: replace it, and what is inside #loading, with this game's own. -->
+    <style>
+      canvas {
+        image-rendering: pixelated;
+      }
+      #loading {
+        display: grid;
+        place-items: center;
+        background: #0c0c11;
+      }
+      #loading .logo {
+        font: bold 72px monospace;
+        color: #39ff14;
+        text-shadow: 5px 5px 0 #0b4a02, 10px 10px 0 #000;
+        text-align: center;
+        letter-spacing: 8px;
+      }
+      #loading p {
+        margin: 18px 0 12px;
+        font: 20px monospace;
+        color: #b3aa9d;
+        text-align: center;
+      }
+      #loading .bar {
+        width: 220px;
+        height: 12px;
+        border: 3px solid #39ff14;
+        background: linear-gradient(#39ff14, #39ff14) left / calc(var(--progress, 0) * 100%) 100%
+          no-repeat #1a1a22;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ui"></div>
+    <div id="loading">
+      <div>
+        <div class="logo">DIY</div>
+        <p data-text="page.loading">Opening the workshop</p>
+        <div class="bar"></div>
+      </div>
+    </div>
+    <!-- A three.js game (3D or 2.5D). A pure 2D game loads /core/phaser/runtime.js instead. -->
+    <script type="module" src="/core/three/runtime.js"></script>
+  </body>
+</html>

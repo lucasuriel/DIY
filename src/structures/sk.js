@@ -1,0 +1,497 @@
+// Structure kit: builds a Civil Yard structure in code, in metres, the way the machines come out of
+// their model files: one top-level node per layer (named like the parts), meshes merged per layer
+// and material, and an AnimationClip made by sampling plain functions of time.
+import * as THREE from "three";
+import { pixelTexture } from "../ps1.js";
+
+// ---------------------------------------------------------------- materials
+const texCache = new Map();
+/**
+ * A PS1-ready material (converted by convertModel): a small noisy pixel texture in `color`.
+ * glow: emissive color (lamps, lit windows, load arrows). glass: see-through.
+ */
+export function mat(color, { noise = 6, line = null, every = 16, repeat = 1, glow = null, glass = 0, plain = false } = {}) {
+  let map = null;
+  if (!plain) {
+    const key = `${color}|${noise}|${line}|${every}|${repeat}`;
+    map = texCache.get(key);
+    if (!map) {
+      map = pixelTexture(color, { size: 16, noise, line, every, repeat, seed: texCache.size + 3 });
+      texCache.set(key, map);
+    }
+  }
+  const m = new THREE.MeshLambertMaterial({
+    color: plain ? color : "#ffffff",
+    map,
+    emissive: glow ? new THREE.Color(glow) : new THREE.Color(0),
+    transparent: !!glass,
+    opacity: glass ? glass : 1,
+  });
+  return m;
+}
+
+// ---------------------------------------------------------------- nodes and shapes
+export function node(name, parent, x = 0, y = 0, z = 0) {
+  const g = new THREE.Group();
+  g.name = name;
+  g.position.set(x, y, z);
+  parent?.add(g);
+  return g;
+}
+export function box(parent, w, h, d, m, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  mesh.position.set(x, y, z);
+  mesh.rotation.set(rx, ry, rz);
+  parent.add(mesh);
+  return mesh;
+}
+/** A box spanning two corners: [x0,y0,z0] to [x1,y1,z1]. */
+export function span(parent, a, b, m) {
+  return box(parent, Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), Math.abs(b[2] - a[2]), m, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+}
+export function cyl(parent, r, h, m, x = 0, y = 0, z = 0, axis = "y", seg = 8, rTop) {
+  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(rTop ?? r, r, h, seg), m);
+  mesh.position.set(x, y, z);
+  if (axis === "x") mesh.rotation.z = Math.PI / 2;
+  if (axis === "z") mesh.rotation.x = Math.PI / 2;
+  parent.add(mesh);
+  return mesh;
+}
+const UP = new THREE.Vector3(0, 1, 0);
+/** A square beam w x h from point a to point b (h measured in the vertical plane when it can be). */
+export function beam(parent, a, b, w, m, h = w) {
+  const A = new THREE.Vector3(...a);
+  const B = new THREE.Vector3(...b);
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, A.distanceTo(B), h), m);
+  mesh.position.copy(A).add(B).multiplyScalar(0.5);
+  mesh.quaternion.setFromUnitVectors(UP, B.clone().sub(A).normalize());
+  parent.add(mesh);
+  return mesh;
+}
+/** A round pipe from a through each point, with chunky elbows. */
+export function pipe(parent, pts, r, m, seg = 5) {
+  for (let i = 0; i < pts.length - 1; i++) {
+    const A = new THREE.Vector3(...pts[i]);
+    const B = new THREE.Vector3(...pts[i + 1]);
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, A.distanceTo(B), seg), m);
+    mesh.position.copy(A).add(B).multiplyScalar(0.5);
+    mesh.quaternion.setFromUnitVectors(UP, B.clone().sub(A).normalize());
+    parent.add(mesh);
+  }
+  // Rounded elbows where the pipe bends, so joints look like real bends, not boxes.
+  for (let i = 1; i < pts.length - 1; i++) {
+    const e = new THREE.Mesh(new THREE.SphereGeometry(r * 1.06, seg + 1, 4), m);
+    e.position.set(...pts[i]);
+    parent.add(e);
+  }
+}
+/**
+ * A smooth, bendy hose or cable through the given points (a curve through them, not straight
+ * segments). Returns the curve's sampled points, for arrow streams that follow it.
+ */
+export function hose(parent, pts, r, m, seg = 6, n = 0) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)), false, "centripetal");
+  const steps = n || Math.max(8, Math.round(curve.getLength() / 0.06));
+  parent.add(new THREE.Mesh(new THREE.TubeGeometry(curve, steps, r, seg, false), m));
+  return curve.getSpacedPoints(Math.max(4, Math.round(steps / 3))).map((v) => v.toArray());
+}
+/** A flat prism from a 2D outline (in the x-y plane), d thick along z. */
+export function prism(parent, outline, d, m, x = 0, y = 0, z = 0, ry = 0) {
+  const shape = new THREE.Shape(outline.map(([a, b]) => new THREE.Vector2(a, b)));
+  const geo = new THREE.ExtrudeGeometry(shape, { depth: d, bevelEnabled: false });
+  geo.translate(0, 0, -d / 2);
+  const mesh = new THREE.Mesh(geo, m);
+  mesh.position.set(x, y, z);
+  mesh.rotation.y = ry;
+  parent.add(mesh);
+  return mesh;
+}
+
+/**
+ * A flat wall panel along an axis with rectangular holes: runs from a to b along x (axis "x", at
+ * z = c) or along z (axis "z", at x = c), from y0 to y1, t thick. holes: [[from, to, yBottom, yTop]].
+ */
+export function holedPanel(parent, axis, c, a, b, y0, y1, t, m, holes = []) {
+  const cuts = [a, b, ...holes.flatMap((h) => [h[0], h[1]])].sort((p, q) => p - q);
+  const put = (u0, u1, v0, v1) => {
+    if (u1 - u0 < 1e-3 || v1 - v0 < 1e-3) return;
+    if (axis === "x") span(parent, [u0, v0, c - t / 2], [u1, v1, c + t / 2], m);
+    else span(parent, [c - t / 2, v0, u0], [c + t / 2, v1, u1], m);
+  };
+  for (let i = 0; i < cuts.length - 1; i++) {
+    const u0 = cuts[i];
+    const u1 = cuts[i + 1];
+    const mid = (u0 + u1) / 2;
+    const h = holes.find((q) => mid > q[0] && mid < q[1]);
+    if (!h) put(u0, u1, y0, y1);
+    else {
+      put(u0, u1, y0, h[2]);
+      put(u0, u1, h[3], y1);
+    }
+  }
+}
+
+/** Merges each direct child mesh of a layer that shares a material into one mesh (fewer draws). */
+/**
+ * A curved skin turned round the y axis from a profile of [radius, y] points, over the angle
+ * phiStart..phiStart+phiLen (radians; 0 faces +z, PI/2 faces +x). It gets a second, inward-facing
+ * skin so it looks solid from inside too (seen through a cutaway), as materials draw one side only.
+ */
+export function lathe(parent, profile, m, phiStart = 0, phiLen = Math.PI * 2, seg = 16, mInner = m) {
+  const pts = profile.map(([r, y]) => new THREE.Vector2(r, y));
+  const outer = new THREE.Mesh(new THREE.LatheGeometry(pts, seg, phiStart, phiLen), m);
+  const inner = new THREE.Mesh(new THREE.LatheGeometry([...pts].reverse(), seg, phiStart, phiLen), mInner);
+  parent.add(outer, inner);
+  return outer;
+}
+
+export function merge(layer) {
+  layer.updateMatrix();
+  const groups = new Map();
+  for (const c of [...layer.children]) {
+    if (!c.isMesh) continue;
+    c.updateMatrix();
+    const g = c.geometry.index ? c.geometry.toNonIndexed() : c.geometry.clone();
+    g.applyMatrix4(c.matrix);
+    for (const k of Object.keys(g.attributes)) if (!["position", "normal", "uv"].includes(k)) g.deleteAttribute(k);
+    if (!groups.has(c.material)) groups.set(c.material, []);
+    groups.get(c.material).push(g);
+    layer.remove(c);
+    c.geometry.dispose();
+  }
+  // Joins non-indexed geometries by concatenating their position, normal and uv arrays.
+  const join = (list) => {
+    const out = new THREE.BufferGeometry();
+    for (const [k, size] of [["position", 3], ["normal", 3], ["uv", 2]]) {
+      const n = list.reduce((a, g) => a + g.attributes[k].count * size, 0);
+      const arr = new Float32Array(n);
+      let o = 0;
+      for (const g of list) {
+        arr.set(g.attributes[k].array, o);
+        o += g.attributes[k].count * size;
+      }
+      out.setAttribute(k, new THREE.BufferAttribute(arr, size));
+    }
+    return out;
+  };
+  for (const [m, list] of groups) {
+    const mesh = new THREE.Mesh(join(list), m);
+    mesh.name = `${layer.name}_mesh`;
+    layer.add(mesh);
+    list.forEach((g) => g.dispose());
+  }
+  return layer;
+}
+
+// ---------------------------------------------------------------- tiny people
+const SKIN = ["#c89a74", "#8d5f3e", "#e0b896", "#6b4428"];
+/**
+ * A chunky low-poly person, feet at the origin, facing +z. Named pivots: <name>_legL/R (hips),
+ * <name>_armL/R (shoulders), <name>_head. h: height in metres.
+ */
+export function person(name, parent, { shirt = "#3d5a80", pants = "#2b2b35", skin = 0, hair = "#2b2118", h = 1.75, hat = null, book = false, sit = false } = {}) {
+  const s = h / 1.75;
+  const root = node(name, parent);
+  const body = node(`${name}_body`, root);
+  body.scale.setScalar(s);
+  const ms = mat(shirt, { noise: 4 });
+  const mp = mat(pants, { noise: 4 });
+  const mk = mat(SKIN[skin] ?? skin, { noise: 3 });
+  const mh = mat(hair, { noise: 3 });
+  // Seated people sit with their hips at seat height (0.45 m), thighs forward and shins down.
+  const dy = sit ? -0.37 : 0;
+  const upper = node(`${name}_upper`, body, 0, dy, 0);
+  for (const side of [-1, 1]) {
+    const leg = node(`${name}_leg${side < 0 ? "L" : "R"}`, body, side * 0.1, sit ? 0.45 : 0.82, 0);
+    if (sit) {
+      box(leg, 0.15, 0.16, 0.48, mp, 0, 0, 0.2);
+      box(leg, 0.15, 0.42, 0.16, mp, 0, -0.22, 0.4);
+      box(leg, 0.16, 0.08, 0.24, mat("#1c1c22", { plain: true }), 0, -0.41, 0.44);
+    } else {
+      box(leg, 0.15, 0.78, 0.17, mp, 0, -0.39, 0);
+      box(leg, 0.16, 0.08, 0.24, mat("#1c1c22", { plain: true }), 0, -0.78, 0.04);
+    }
+    const arm = node(`${name}_arm${side < 0 ? "L" : "R"}`, upper, side * 0.29, 1.4, 0);
+    box(arm, 0.12, 0.56, 0.13, ms, 0, -0.27, 0);
+    box(arm, 0.11, 0.1, 0.12, mk, 0, -0.58, 0);
+  }
+  box(upper, 0.46, 0.62, 0.26, ms, 0, 1.12, 0);
+  const head = node(`${name}_head`, upper, 0, 1.43, 0);
+  box(head, 0.28, 0.3, 0.28, mk, 0, 0.16, 0);
+  box(head, 0.3, 0.1, 0.3, mh, 0, 0.33, -0.01);
+  box(head, 0.3, 0.16, 0.06, mh, 0, 0.24, -0.13);
+  if (hat) {
+    box(head, 0.36, 0.12, 0.36, mat(hat, { noise: 3 }), 0, 0.37, 0);
+    box(head, 0.44, 0.03, 0.44, mat(hat, { noise: 3 }), 0, 0.31, 0);
+  }
+  if (book) {
+    const b = node(`${name}_book`, root);
+    b.position.set(0, (1.0 + dy) * s, 0.36 * s);
+    box(b, 0.3 * s, 0.03 * s, 0.22 * s, mat("#8a2a1a", { noise: 3 }), 0, 0, 0, -0.9);
+  }
+  return root;
+}
+
+/**
+ * A person at work, built on person(): a hard hat and a hi-vis vest with reflective stripes
+ * (vest: its colour; null for none), and optionally a tablet in hand. ry turns them to face a
+ * machine. Kept still; use wave() for a little life.
+ */
+export function worker(name, parent, x, z, ry = 0, { shirt = "#3d5a80", vest = "#e07a20", hat = "#e0b040", skin = 0, h = 1.75, coat = null, tablet = false, y = 0, sit = false } = {}) {
+  const p = person(name, parent, { shirt: coat ?? shirt, pants: coat ? "#3a3834" : "#2b2b35", skin, h, hat, book: false, sit });
+  p.position.set(x, y, z);
+  p.rotation.y = ry;
+  const s = h / 1.75;
+  const up = p.getObjectByName(`${name}_upper`);
+  if (vest) {
+    const v = mat(vest, { noise: 3 });
+    const st = mat("#E6E0D2", { plain: true, glow: "#8a8a80" });
+    box(up, 0.48, 0.5, 0.28, v, 0, 1.15, 0);
+    for (const yy of [1.0, 1.2]) box(up, 0.49, 0.04, 0.29, st, 0, yy, 0);
+  }
+  if (coat) box(up, 0.48, 0.3, 0.28, mat(coat, { noise: 3 }), 0, 0.72, 0); // lab coat skirt
+  if (tablet) {
+    const arm = p.getObjectByName(`${name}_armR`);
+    arm.rotation.x = -0.9;
+    box(arm, 0.22, 0.02, 0.16, mat("#1c1c22", { plain: true }), -0.04, -0.6, 0.06);
+  }
+  p.userData.scale = s;
+  return p;
+}
+
+/** An astronaut in a white suit with a helmet, gold visor and life-support backpack. */
+export function astronaut(name, parent, x, z, ry = 0, { y = 0, flag = "#3a60c0" } = {}) {
+  const p = person(name, parent, { shirt: "#E6E0D2", pants: "#E6E0D2", skin: 2, hair: "#E6E0D2", h: 1.8 });
+  p.position.set(x, y, z);
+  p.rotation.y = ry;
+  const head = p.getObjectByName(`${name}_head`);
+  const up = p.getObjectByName(`${name}_upper`);
+  const suit = mat("#f2f0e6", { noise: 3 });
+  box(head, 0.38, 0.38, 0.38, suit, 0, 0.17, 0);
+  box(head, 0.3, 0.2, 0.02, mat("#c8a050", { plain: true, glow: "#5a4010" }), 0, 0.18, 0.19);
+  box(up, 0.4, 0.5, 0.18, suit, 0, 1.12, -0.21); // backpack
+  box(up, 0.12, 0.08, 0.02, mat(flag, { plain: true }), -0.14, 1.32, 0.135); // shoulder patch
+  box(up, 0.14, 0.1, 0.02, mat("#5a8aa8", { plain: true }), 0.1, 1.05, 0.135); // chest controls
+  for (const side of ["L", "R"]) box(p.getObjectByName(`${name}_arm${side}`), 0.13, 0.1, 0.14, mat("#3a3834", { noise: 2 }), 0, -0.56, 0); // gloves
+  return p;
+}
+
+/** A slow wave of one arm (for How It Works), over dur seconds, starting at t0. */
+export function wave(name, dur, t0 = 0, side = "R") {
+  return track(`${name}_arm${side}`, "rotation", dur, (t) => {
+    const k = ((t - t0) % 6 + 6) % 6;
+    const up = k < 2 ? Math.sin((k / 2) * Math.PI) : 0;
+    return [0, 0, (side === "R" ? -1 : 1) * up * (2.4 + 0.3 * Math.sin(k * 12))];
+  }, 15);
+}
+
+// ---------------------------------------------------------------- tiny vehicles
+/**
+ * A chunky low-poly vehicle, wheels on the ground at the origin, facing +z. kind: "car" (4.2 m),
+ * "bus" (11 m), "truck" (box truck, 7 m) or "forklift" (2.6 m). Wheels are named <name>_w0.. so
+ * they can spin. Lit head and tail lights.
+ */
+export function vehicle(name, parent, kind = "car", color = "#c8693a") {
+  const root = node(name, parent);
+  const body = mat(color, { noise: 4 });
+  const dark = mat("#1c1c22", { noise: 2 });
+  const glass = mat("#7fa8b8", { noise: 2 });
+  const head = mat("#fff2c8", { plain: true, glow: "#ffe9a8" });
+  const tail = mat("#ff4a2a", { plain: true, glow: "#a01a0a" });
+  const S = {
+    car: { L: 4.2, W: 1.8, H: 0.75, r: 0.32, cab: [1.3, 0.55, -0.2], axles: [1.3, -1.3] },
+    bus: { L: 11, W: 2.5, H: 2.6, r: 0.5, cab: null, axles: [3.8, -3.4] },
+    truck: { L: 7, W: 2.4, H: 1.2, r: 0.5, cab: [1.9, 1.0, 2.2], axles: [2.4, -2.4] },
+    forklift: { L: 2.6, W: 1.2, H: 0.7, r: 0.3, cab: [1.0, 1.2, -0.3], axles: [0.8, -0.8] },
+  }[kind];
+  const y0 = S.r * 0.9;
+  box(root, S.W, S.H, S.L, body, 0, y0 + S.H / 2, 0);
+  if (kind === "car") {
+    box(root, S.W - 0.2, S.cab[1], S.cab[0] * 1.6, glass, 0, y0 + S.H + S.cab[1] / 2, S.cab[2]);
+    box(root, S.W - 0.1, 0.08, S.cab[0] * 1.5, body, 0, y0 + S.H + S.cab[1] + 0.04, S.cab[2]);
+  } else if (kind === "bus") {
+    box(root, S.W + 0.02, 0.8, S.L - 1.0, glass, 0, y0 + S.H - 0.75, -0.3);
+    box(root, S.W - 0.3, 1.0, 0.04, glass, 0, y0 + S.H - 0.8, S.L / 2 + 0.01);
+  } else if (kind === "truck") {
+    box(root, S.W, 2.4, S.L - 2.4, mat("#B3AA9D", { noise: 4 }), 0, y0 + 1.2 + S.H, -1.1);
+    box(root, S.W, S.cab[1], S.cab[2], body, 0, y0 + S.H + S.cab[1] / 2, S.L / 2 - S.cab[2] / 2);
+    box(root, S.W - 0.2, 0.6, 0.04, glass, 0, y0 + S.H + 0.6, S.L / 2 + 0.01);
+  } else if (kind === "forklift") {
+    box(root, 0.08, 2.2, 0.08, dark, -0.4, y0 + 1.1, S.L / 2 + 0.05);
+    box(root, 0.08, 2.2, 0.08, dark, 0.4, y0 + 1.1, S.L / 2 + 0.05);
+    box(root, 1.0, 1.2, 0.06, dark, 0, y0 + S.H + 0.6 + 0.4, S.cab[2]);
+    box(root, 1.0, 0.06, 1.0, dark, 0, y0 + S.H + 1.6, S.cab[2] - 0.3);
+  }
+  for (const s of [-1, 1]) {
+    box(root, 0.3, 0.16, 0.04, head, s * (S.W / 2 - 0.3), y0 + S.H * 0.6, S.L / 2 + 0.01);
+    box(root, 0.3, 0.14, 0.04, tail, s * (S.W / 2 - 0.3), y0 + S.H * 0.6, -S.L / 2 - 0.01);
+  }
+  S.axles.forEach((z, i) => {
+    for (const s of [-1, 1]) {
+      const w = node(`${name}_w${i * 2 + (s > 0 ? 1 : 0)}`, root, s * (S.W / 2 - 0.05), S.r, z);
+      cyl(w, S.r, 0.28, dark, 0, 0, 0, "x", 8);
+    }
+  });
+  root.userData.length = S.L;
+  root.userData.wheel = S.r;
+  return root;
+}
+
+/**
+ * Tracks that drive a vehicle along a route (see route()): position, heading and spinning wheels.
+ * Keep cars apart by giving them routes that never overlap at the same time.
+ */
+export function driver(name, veh, r, dur) {
+  const out = [track(name, "position", dur, r.pos, 20), track(name, "rotation", dur, (t) => [0, r.yaw(t), 0], 20)];
+  // Wheel spin follows distance travelled.
+  const dist = [0];
+  const N = Math.round(dur * 20);
+  let prev = r.pos(0);
+  for (let i = 1; i <= N; i++) {
+    const p = r.pos((i / N) * dur);
+    dist.push(dist[i - 1] + Math.hypot(p[0] - prev[0], p[2] - prev[2]));
+    prev = p;
+  }
+  const n = veh.children.filter((c) => c.name.startsWith(`${name}_w`)).length;
+  for (let k = 0; k < n; k++) out.push(track(`${name}_w${k}`, "rotation", dur, (t) => [dist[Math.round((t / dur) * N)] / veh.userData.wheel, 0, 0], 20));
+  return out;
+}
+
+// ---------------------------------------------------------------- animation
+const q = new THREE.Quaternion();
+const e = new THREE.Euler();
+/**
+ * Samples fn(t) over [0, dur] into a keyframe track on a node property:
+ * position -> [x,y,z]; rotation -> [rx,ry,rz] (Euler, stored as quaternion); scale -> number or
+ * [x,y,z]; visible -> boolean. The last key equals the first when fn loops.
+ */
+export function track(nodeName, prop, dur, fn, fps = 15) {
+  const n = Math.round(dur * fps);
+  const times = [];
+  const values = [];
+  for (let i = 0; i <= n; i++) {
+    const t = (i / n) * dur;
+    times.push(t);
+    const v = fn(t);
+    if (prop === "rotation") {
+      q.setFromEuler(e.set(v[0], v[1], v[2]));
+      values.push(q.x, q.y, q.z, q.w);
+    } else if (prop === "scale") values.push(...(Array.isArray(v) ? v : [v, v, v]));
+    else if (prop === "visible") values.push(!!v);
+    else values.push(...v);
+  }
+  if (prop === "rotation") return new THREE.QuaternionKeyframeTrack(`${nodeName}.quaternion`, times, values);
+  if (prop === "visible") return new THREE.BooleanKeyframeTrack(`${nodeName}.visible`, times, values);
+  return new THREE.VectorKeyframeTrack(`${nodeName}.${prop}`, times, values);
+}
+
+/**
+ * A route through timed keys [t, x, y, z, facing?] (t ascending, first at 0, last at the clip's end
+ * and equal to the first to loop; facing is the yaw kept while standing from that key). pos(t), yaw(t) facing the way it walks (kept while standing),
+ * walking(t) true while it moves.
+ */
+export function route(keys, startYaw = 0) {
+  const at = (t) => {
+    for (let i = 0; i < keys.length - 1; i++) if (t <= keys[i + 1][0]) return i;
+    return keys.length - 2;
+  };
+  // A heading per segment; standing segments keep the previous one.
+  const yaws = [];
+  let last = startYaw;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const dx = keys[i + 1][1] - keys[i][1];
+    const dz = keys[i + 1][3] - keys[i][3];
+    if (Math.hypot(dx, dz) > 1e-3) last = Math.atan2(dx, dz);
+    else if (keys[i][4] !== undefined) last = keys[i][4]; // facing while standing
+    yaws.push(last);
+  }
+  const pos = (t) => {
+    const i = at(t);
+    const [t0, x0, y0, z0] = keys[i];
+    const [t1, x1, y1, z1] = keys[i + 1];
+    const k = t1 > t0 ? Math.min(1, Math.max(0, (t - t0) / (t1 - t0))) : 0;
+    return [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, z0 + (z1 - z0) * k];
+  };
+  const walking = (t) => {
+    const i = at(t);
+    return Math.hypot(keys[i + 1][1] - keys[i][1], keys[i + 1][2] - keys[i][2], keys[i + 1][3] - keys[i][3]) > 1e-3;
+  };
+  // Turns take a quarter second at the start of each segment.
+  const yaw = (t) => {
+    const i = at(t);
+    const prev = i > 0 ? yaws[i - 1] : yaws[yaws.length - 1];
+    let d = yaws[i] - prev;
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    const k = Math.min(1, (t - keys[i][0]) / 0.25);
+    return prev + d * k;
+  };
+  return { pos, yaw, walking };
+}
+
+/** Tracks that walk a person along a route, legs and arms swinging while it moves. */
+export function walker(name, r, dur, { swing = 0.5, rate = 9 } = {}) {
+  const amp = (t) => {
+    // Eases the swing in and out over a fifth of a second around starts and stops.
+    let a = 0;
+    for (const d of [-0.2, -0.1, 0, 0.1, 0.2]) a += r.walking(Math.min(dur, Math.max(0, t + d))) ? 0.2 : 0;
+    return a;
+  };
+  const sw = (t, side) => Math.sin(t * rate) * swing * amp(t) * side;
+  return [
+    track(name, "position", dur, r.pos),
+    track(name, "rotation", dur, (t) => [0, r.yaw(t), 0]),
+    track(name, "scale", dur, () => 1),
+    track(`${name}_legL`, "rotation", dur, (t) => [sw(t, 1), 0, 0]),
+    track(`${name}_legR`, "rotation", dur, (t) => [sw(t, -1), 0, 0]),
+    track(`${name}_armL`, "rotation", dur, (t) => [sw(t, -0.8), 0, 0]),
+    track(`${name}_armR`, "rotation", dur, (t) => [sw(t, 0.8), 0, 0]),
+  ];
+}
+
+/** A smooth 0..1 pulse: rises over `ramp` seconds at t0, falls at t1. */
+export function onBetween(t, t0, t1, ramp = 0.2) {
+  if (t < t0 || t > t1) return 0;
+  return Math.min(1, (t - t0) / ramp, (t1 - t) / ramp);
+}
+
+/**
+ * Arrows streaming along a polyline (load paths, water flow): n arrows, one lap every `period`
+ * seconds (dur must be a whole number of periods). Returns tracks; the arrow nodes are created
+ * under parent at scale 0 (hidden outside How It Works).
+ */
+export function arrowStream(name, parent, pts, n, period, dur, m, size = 0.35) {
+  const P = pts.map((p) => new THREE.Vector3(...p));
+  const lens = [];
+  let L = 0;
+  for (let i = 0; i < P.length - 1; i++) {
+    lens.push(P[i].distanceTo(P[i + 1]));
+    L += lens[lens.length - 1];
+  }
+  const at = (d) => {
+    let i = 0;
+    while (i < lens.length - 1 && d > lens[i]) d -= lens[i++];
+    const dir = P[i + 1].clone().sub(P[i]).normalize();
+    return { p: P[i].clone().addScaledVector(dir, Math.min(d, lens[i])), dir };
+  };
+  const tracks = [];
+  for (let k = 0; k < n; k++) {
+    const id = `${name}_${k}`;
+    const a = node(id, parent, ...pts[0]);
+    a.scale.setScalar(0);
+    cyl(a, size * 0.22, size * 0.6, m, 0, -size * 0.3, 0, "y", 4);
+    cyl(a, size * 0.5, size * 0.55, m, 0, size * 0.2, 0, "y", 4, 0.001);
+    const f = (t) => ((t / period + k / n) % 1) * L;
+    tracks.push(track(id, "position", dur, (t) => at(f(t)).p.toArray(), 20));
+    tracks.push(
+      track(id, "rotation", dur, (t) => {
+        const { dir } = at(f(t));
+        e.setFromQuaternion(q.setFromUnitVectors(UP, dir));
+        return [e.x, e.y, e.z];
+      }, 20),
+    );
+    // Fades in and out at the ends, so the jump back to the start is never seen.
+    tracks.push(track(id, "scale", dur, (t) => { const d = f(t); return Math.min(1, d / (L * 0.08), (L - d) / (L * 0.08)); }, 20));
+  }
+  return tracks;
+}

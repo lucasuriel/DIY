@@ -1,0 +1,37 @@
+// The Scrap Build Guide booklets, by machine or structure id (null until written).
+import distillation from "./distillation.js";
+import electrolyzer from "./electrolyzer.js";
+import fridge from "./fridge.js";
+import maglevheart from "./maglevheart.js";
+import pyrolysis from "./pyrolysis.js";
+import dialysis from "./dialysis.js";
+import ecg from "./ecg.js";
+import infusion from "./infusion.js";
+import ultrasound from "./ultrasound.js";
+import ventilator from "./ventilator.js";
+import generator from "./generator.js";
+import gridbattery from "./gridbattery.js";
+import motor from "./motor.js";
+import pylon from "./pylon.js";
+import solar from "./solar.js";
+import transformer from "./transformer.js";
+import wind from "./wind.js";
+import arm from "./arm.js";
+import bioreactor from "./bioreactor.js";
+import bridge from "./bridge.js";
+import car from "./car.js";
+import dish from "./dish.js";
+import factory from "./factory.js";
+import house from "./house.js";
+import metro from "./metro.js";
+import printer from "./printer.js";
+import prosthetic from "./prosthetic.js";
+import road from "./road.js";
+import rocket from "./rocket.js";
+import rover from "./rover.js";
+import satellite from "./satellite.js";
+import shop from "./shop.js";
+import station from "./station.js";
+import tower from "./tower.js";
+
+export const GUIDES = { car, arm, printer, prosthetic, bioreactor, house, shop, factory, road, bridge, tower, metro, rocket, satellite, rover, dish, station, generator, wind, solar, transformer, pylon, gridbattery, motor, ecg, ventilator, dialysis, infusion, ultrasound, fridge, pyrolysis, maglevheart, distillation, electrolyzer };
