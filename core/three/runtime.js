@@ -104,7 +104,7 @@ resize();
 window.addEventListener("resize", resize);
 
 // The frame rate and resolution adapt to the machine that plays (pace.js).
-const pacer = createPacer(qualitySteps(fullRatio()), kept.pace, pace);
+const pacer = createPacer(qualitySteps(fullRatio(), pace.sharp), kept.pace, pace);
 function applyQuality(step) {
   const { ratio, shadows } = pacer.steps[step];
   if (renderer.shadowMap.enabled !== shadows) {
@@ -351,7 +351,7 @@ import.meta.hot?.accept("../../src/game.js", (next) => {
     stop(current);
     // The new version may declare another pace.
     pace = paceOf(next.pace);
-    pacer.set(qualitySteps(fullRatio()), pace);
+    pacer.set(qualitySteps(fullRatio(), pace.sharp), pace);
     current = start(next, state);
     applyQuality(pacer.state.step);
   }

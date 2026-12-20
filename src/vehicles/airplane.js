@@ -2,7 +2,6 @@
 // the ailerons (roll), then the rudder (yaw), each with its own arrows. Units are metres.
 import * as THREE from "three";
 import { keepLowPoly } from "../clean.js";
-import { movingFloor } from "../robots/kit.js";
 import {
   arrowStream,
   box,
@@ -376,30 +375,6 @@ function buildAirplane() {
   const x = node("life", root);
   x.scale.setScalar(0);
   const S = [track("life", "scale", DUR, () => 1)];
-  const C = node("ground_r", x);
-  C.rotation.y = Math.PI / 2;
-  S.push(
-    movingFloor(
-      C,
-      "ground",
-      {
-        floor: mat("#4a4f56", {
-          noise: 5,
-        }),
-        floor2: mat("#3f444a", {
-          noise: 5,
-        }),
-      },
-      (e) => 2 * Math.PI * 0.3 * 1 * e,
-      DUR,
-      {
-        w: 6.5,
-        z0: -6,
-        z1: 6,
-        p: 1.2,
-      },
-    ),
-  );
   worker("pilot", x, 0.78, 0.25, Math.PI / 2, {
     y: 0.7300000000000001,
     sit: true,
@@ -529,6 +504,10 @@ export const AIRPLANE = {
   id: "airplane",
   build: buildAirplane,
   clip: "how_it_works",
+  xray: ["fuselage"],
+  // How far it has travelled at time t, in metres: the world in the circle slides past by this much.
+  travel: (t) => 2 * Math.PI * 0.3 * t,
+  heading: "x",
   available: true,
   display: 6,
   views: {

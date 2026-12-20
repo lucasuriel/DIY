@@ -2,6 +2,38 @@
 // Each symbol is 12 x 12: "x" main color, "o" accent, "w" light, "." empty.
 
 const S = {
+  motorcycle: [
+    "............", "........xx..", "..xxxx..xo..", "..xxxxxxx...", "....xxoxx...", "..o.xoox.o..",
+    ".oooxxxxooo.", "oowoo..oowoo", "owwwo..owwwo", "oowoo..oowoo", ".ooo....ooo.", "............",
+  ],
+  airplane: [
+    "............", ".....xx.....", ".....xx.....", ".....xx.....", "oxxxxxxxxxxo", "xxxxxxxxxxxx",
+    ".....xx.....", ".....xx.....", ".....xx.....", "...xxxxxx...", "...o.xx.o...", "............",
+  ],
+  tractor: [
+    "............", "..xxxxx.....", "..xwwwx..o..", "..xwwwx..o..", "..xwwxxxxxx.", ".ooooxxxxxx.",
+    "ooooooxxxxx.", "oowwoox.ooo.", "oowwooxoowoo", "oooooo.oowoo", ".oooo...ooo.", "............",
+  ],
+  submarine: [
+    "......xx....", "......x.....", "....xxxx....", "....xxxx....", "o.xxxxxxxxx.", "oxxxxxxxxxxx",
+    "oxwwxwwxwwxx", "oxxxxxxxxxxx", "o.xxxxxxxxx.", "............", "............", "............",
+  ],
+  humanoid: [
+    "....xxxx....", "...xoooox...", "...xwoowx...", "....xxxx....", "..xxxxxxxx..", ".xxxooooxxx.",
+    ".x.xooooxxx.", ".x.xxxxxx.x.", ".o..xxxx..o.", "...xx..xx...", "...xx..xx...", "..ooo..ooo..",
+  ],
+  quadruped: [
+    "............", ".........xx.", "........xxwx", ".xxxxxxxxxx.", "xxxxooxxxxx.", ".xxxxxxxxx..",
+    ".xx.....xx..", "xx.....xx...", ".x......x...", ".xx.....xx..", "..o......o..", "............",
+  ],
+  drone: [
+    "oooo....oooo", ".xx......xx.", ".xx......xx.", "..xx.xx.xx..", "...xxxxxx...", "...xwwwwx...",
+    "...xxxxxx...", "..x......x..", ".....ww.....", "....oooo....", "....oooo....", "............",
+  ],
+  delta: [
+    "xxxxxxxxxxxx", "..xx.xx.xx..", ".xx..xx..xx.", ".x...xx...x.", ".o...oo...o.", "..o..oo..o..",
+    "...o.oo.o...", "....oooo....", ".....xx.....", ".....xx.....", "....wwww....", "xxxxxxxxxxxx",
+  ],
   bolt: [
     "......xxxx..", ".....xxxx...", "....xxxx....", "...xxxx.....", "..xxxxxxxx..", ".....xxxx...",
     "....xxxx....", "...xxx......", "..xxx.......", "..xx........", "..x.........", "............",
@@ -193,7 +225,7 @@ const STYLE = {
   belt: { sym: "belt", ring: LIME, x: "#7a4a24", o: "#b07a3e", w: "#B3AA9D", square: true },
   wrench: { sym: "wrench", ring: GOLD, x: GOLD, square: true },
 };
-for (const id of ["car", "arm", "printer", "prosthetic", "bioreactor", "house", "shop", "factory", "road", "bridge", "tower", "metro", "rocket", "satellite", "rover", "dish", "station", "generator", "wind", "solar", "transformer", "pylon", "gridbattery", "motor", "ecg", "ventilator", "dialysis", "infusion", "ultrasound", "fridge", "pyrolysis", "maglevheart", "distillation", "electrolyzer"]) {
+for (const id of ["car", "arm", "printer", "prosthetic", "bioreactor", "house", "shop", "factory", "road", "bridge", "tower", "metro", "rocket", "satellite", "rover", "dish", "station", "generator", "wind", "solar", "transformer", "pylon", "gridbattery", "motor", "ecg", "ventilator", "dialysis", "infusion", "ultrasound", "fridge", "pyrolysis", "maglevheart", "distillation", "electrolyzer", "motorcycle", "airplane", "tractor", "submarine", "humanoid", "quadruped", "drone", "delta"]) {
   STYLE[`complete_${id}`] = { sym: id, ring: GOLD, x: GOLD, o: "#a87a10", w: "#fff1a6" };
 }
 

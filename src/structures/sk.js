@@ -185,51 +185,114 @@ export function merge(layer) {
 
 // ---------------------------------------------------------------- tiny people
 const SKIN = ["#c89a74", "#8d5f3e", "#e0b896", "#6b4428"];
+const DARK = "#1c1c22";
+/** An eight-sided limb or body piece: rb and rt are the bottom and top radii, sz flattens it front to back. */
+export function limb(parent, rb, rt, h, m, x = 0, y = 0, z = 0, sz = 1) {
+  const mesh = cyl(parent, rb, h, m, x, y, z, "y", 8, rt);
+  mesh.scale.z = sz;
+  return mesh;
+}
+export function ball(parent, r, m, x = 0, y = 0, z = 0, sy = 1) {
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), m);
+  mesh.position.set(x, y, z);
+  mesh.scale.y = sy;
+  parent.add(mesh);
+  return mesh;
+}
+/** Merges the meshes of every node under root, so a person costs a handful of draws. */
+export function tidy(root) {
+  const list = [];
+  root.traverse((o) => o.isGroup && o.children.filter((c) => c.isMesh).length > 1 && list.push(o));
+  list.forEach(merge);
+  return root;
+}
+/** A face and hair on a head node whose neck is at its origin. mk: skin, mh: hair. */
+export function face(head, mk, mh, { eyes = true } = {}) {
+  const dark = mat("#20161a", { plain: true });
+  limb(head, 0.052, 0.052, 0.12, mk, 0, 0.0, 0); // neck
+  limb(head, 0.075, 0.118, 0.12, mk, 0, 0.09, 0.008, 1.05); // jaw
+  limb(head, 0.118, 0.124, 0.13, mk, 0, 0.21, 0.004, 1.08); // cheeks and brow
+  ball(head, 0.135, mh, 0, 0.275, -0.012, 0.72); // hair
+  limb(head, 0.1, 0.128, 0.16, mh, 0, 0.2, -0.032, 0.95); // back of the hair
+  box(head, 0.03, 0.05, 0.035, mk, 0, 0.165, 0.128, -0.25); // nose
+  box(head, 0.06, 0.012, 0.02, mat("#9a4f42", { plain: true }), 0, 0.105, 0.108); // mouth
+  for (const s of [-1, 1]) {
+    box(head, 0.02, 0.05, 0.035, mk, s * 0.122, 0.19, 0.0); // ear
+    if (eyes) {
+      box(head, 0.042, 0.026, 0.012, mat("#f4f0e6", { plain: true }), s * 0.05, 0.203, 0.124);
+      box(head, 0.02, 0.026, 0.014, dark, s * 0.048, 0.203, 0.126);
+    } else box(head, 0.042, 0.01, 0.012, dark, s * 0.05, 0.198, 0.124);
+    box(head, 0.05, 0.012, 0.014, mh, s * 0.052, 0.236, 0.126, 0, 0, -s * 0.12); // eyebrow
+  }
+}
 /**
- * A chunky low-poly person, feet at the origin, facing +z. Named pivots: <name>_legL/R (hips),
- * <name>_armL/R (shoulders), <name>_head. h: height in metres.
+ * A low-poly person, feet at the origin, facing +z, with shoulders, elbows, knees, hands and a face.
+ * Named pivots: <name>_legL/R (hips), _shinL/R (knees), _armL/R (shoulders), _foreL/R (elbows),
+ * _head and _upper (everything above the hips). h: height in metres. coat: long sleeves and a skirt.
  */
-export function person(name, parent, { shirt = "#3d5a80", pants = "#2b2b35", skin = 0, hair = "#2b2118", h = 1.75, hat = null, book = false, sit = false } = {}) {
+export function person(name, parent, { shirt = "#3d5a80", pants = "#2b2b35", skin = 0, hair = "#2b2118", h = 1.75, hat = null, book = false, sit = false, longSleeves = false, eyes = true } = {}) {
   const s = h / 1.75;
   const root = node(name, parent);
   const body = node(`${name}_body`, root);
   body.scale.setScalar(s);
   const ms = mat(shirt, { noise: 4 });
   const mp = mat(pants, { noise: 4 });
-  const mk = mat(SKIN[skin] ?? skin, { noise: 3 });
+  const mk = mat(SKIN[skin] ?? skin, { noise: 2 });
   const mh = mat(hair, { noise: 3 });
+  const shoe = mat(DARK, { plain: true });
+  const sole = mat("#8a857c", { plain: true });
   // Seated people sit with their hips at seat height (0.45 m), thighs forward and shins down.
   const dy = sit ? -0.37 : 0;
   const upper = node(`${name}_upper`, body, 0, dy, 0);
   for (const side of [-1, 1]) {
-    const leg = node(`${name}_leg${side < 0 ? "L" : "R"}`, body, side * 0.1, sit ? 0.45 : 0.82, 0);
+    const k = side < 0 ? "L" : "R";
+    const leg = node(`${name}_leg${k}`, body, side * 0.088, sit ? 0.45 : 0.82, 0);
     if (sit) {
-      box(leg, 0.15, 0.16, 0.48, mp, 0, 0, 0.2);
-      box(leg, 0.15, 0.42, 0.16, mp, 0, -0.22, 0.4);
-      box(leg, 0.16, 0.08, 0.24, mat("#1c1c22", { plain: true }), 0, -0.41, 0.44);
-    } else {
-      box(leg, 0.15, 0.78, 0.17, mp, 0, -0.39, 0);
-      box(leg, 0.16, 0.08, 0.24, mat("#1c1c22", { plain: true }), 0, -0.78, 0.04);
-    }
-    const arm = node(`${name}_arm${side < 0 ? "L" : "R"}`, upper, side * 0.29, 1.4, 0);
-    box(arm, 0.12, 0.56, 0.13, ms, 0, -0.27, 0);
-    box(arm, 0.11, 0.1, 0.12, mk, 0, -0.58, 0);
+      const th = limb(leg, 0.066, 0.086, 0.42, mp, 0, 0.0, 0.19);
+      th.rotation.x = -Math.PI / 2;
+    } else limb(leg, 0.066, 0.092, 0.42, mp, 0, -0.19, 0, 1.08);
+    const shin = node(`${name}_shin${k}`, leg, 0, sit ? -0.01 : -0.39, sit ? 0.39 : 0);
+    ball(shin, 0.067, mp);
+    limb(shin, 0.05, 0.064, 0.36, mp, 0, -0.17, -0.004);
+    box(shin, 0.1, 0.07, 0.2, shoe, 0, -0.37, 0.035);
+    box(shin, 0.09, 0.045, 0.07, shoe, 0, -0.383, 0.155);
+    box(shin, 0.104, 0.02, 0.27, sole, 0, -0.415, 0.058);
+    // Arms: the shoulder is a ball set into the chest, so it never comes away when the arm swings.
+    const arm = node(`${name}_arm${k}`, upper, side * 0.212, 1.365, 0);
+    ball(arm, 0.072, ms, 0, 0, 0);
+    limb(arm, 0.046, 0.062, 0.26, ms, 0, -0.13, 0);
+    const fore = node(`${name}_fore${k}`, arm, 0, -0.265, 0);
+    fore.rotation.x = sit ? -0.45 : -0.16;
+    ball(fore, 0.048, longSleeves ? ms : mk);
+    limb(fore, 0.034, 0.045, 0.23, longSleeves ? ms : mk, 0, -0.115, 0);
+    box(fore, 0.04, 0.085, 0.075, mk, 0, -0.265, 0.004); // hand
+    box(fore, 0.036, 0.05, 0.05, mk, 0, -0.325, 0.012, 0.35); // curled fingers
+    box(fore, 0.026, 0.055, 0.026, mk, -side * 0.02, -0.262, 0.046, -0.5); // thumb
   }
-  box(upper, 0.46, 0.62, 0.26, ms, 0, 1.12, 0);
+  limb(upper, 0.15, 0.142, 0.14, mp, 0, 0.86, 0, 0.78); // hips
+  limb(upper, 0.146, 0.146, 0.035, mat("#3a2c22", { plain: true }), 0, 0.935, 0, 0.8); // belt
+  limb(upper, 0.142, 0.2, 0.36, ms, 0, 1.12, 0, 0.68); // chest
+  limb(upper, 0.2, 0.085, 0.11, ms, 0, 1.355, 0, 0.68); // shoulders
   const head = node(`${name}_head`, upper, 0, 1.43, 0);
-  box(head, 0.28, 0.3, 0.28, mk, 0, 0.16, 0);
-  box(head, 0.3, 0.1, 0.3, mh, 0, 0.33, -0.01);
-  box(head, 0.3, 0.16, 0.06, mh, 0, 0.24, -0.13);
-  if (hat) {
-    box(head, 0.36, 0.12, 0.36, mat(hat, { noise: 3 }), 0, 0.37, 0);
-    box(head, 0.44, 0.03, 0.44, mat(hat, { noise: 3 }), 0, 0.31, 0);
-  }
+  face(head, mk, mh, { eyes });
+  if (hat) hardHat(head, hat);
   if (book) {
     const b = node(`${name}_book`, root);
     b.position.set(0, (1.0 + dy) * s, 0.36 * s);
     box(b, 0.3 * s, 0.03 * s, 0.22 * s, mat("#8a2a1a", { noise: 3 }), 0, 0, 0, -0.9);
+    box(b, 0.27 * s, 0.032 * s, 0.2 * s, mat("#f2ecd8", { noise: 2 }), 0, 0.006 * s, 0.004 * s, -0.9);
   }
-  return root;
+  return tidy(root);
+}
+function hardHat(head, color) {
+  const m = mat(color, { noise: 3 });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(0.158, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2), m);
+  dome.position.set(0, 0.262, -0.005);
+  dome.scale.set(1, 0.95, 1.1);
+  head.add(dome);
+  limb(head, 0.172, 0.16, 0.022, m, 0, 0.262, -0.002, 1.1);
+  box(head, 0.2, 0.018, 0.09, m, 0, 0.256, 0.185, 0.18);
+  box(head, 0.035, 0.025, 0.26, m, 0, 0.405, -0.005);
 }
 
 /**
@@ -237,8 +300,8 @@ export function person(name, parent, { shirt = "#3d5a80", pants = "#2b2b35", ski
  * (vest: its colour; null for none), and optionally a tablet in hand. ry turns them to face a
  * machine. Kept still; use wave() for a little life.
  */
-export function worker(name, parent, x, z, ry = 0, { shirt = "#3d5a80", vest = "#e07a20", hat = "#e0b040", skin = 0, h = 1.75, coat = null, tablet = false, y = 0, sit = false } = {}) {
-  const p = person(name, parent, { shirt: coat ?? shirt, pants: coat ? "#3a3834" : "#2b2b35", skin, h, hat, book: false, sit });
+export function worker(name, parent, x, z, ry = 0, { shirt = "#3d5a80", vest = "#e07a20", hat = "#e0b040", skin = 0, h = 1.75, coat = null, tablet = false, y = 0, sit = false, hair = "#2b2118" } = {}) {
+  const p = person(name, parent, { shirt: coat ?? shirt, pants: coat ? "#3a3834" : "#2b2b35", skin, h, hat, hair, book: false, sit, longSleeves: true });
   p.position.set(x, y, z);
   p.rotation.y = ry;
   const s = h / 1.75;
@@ -246,34 +309,55 @@ export function worker(name, parent, x, z, ry = 0, { shirt = "#3d5a80", vest = "
   if (vest) {
     const v = mat(vest, { noise: 3 });
     const st = mat("#E6E0D2", { plain: true, glow: "#8a8a80" });
-    box(up, 0.48, 0.5, 0.28, v, 0, 1.15, 0);
-    for (const yy of [1.0, 1.2]) box(up, 0.49, 0.04, 0.29, st, 0, yy, 0);
+    limb(up, 0.152, 0.209, 0.36, v, 0, 1.12, 0, 0.71);
+    limb(up, 0.209, 0.095, 0.1, v, 0, 1.35, 0, 0.71);
+    for (const [yy, r] of [[1.02, 0.168], [1.17, 0.19]]) limb(up, r, r + 0.006, 0.035, st, 0, yy, 0, 0.72);
+    for (const sx of [-1, 1]) box(up, 0.03, 0.2, 0.012, st, sx * 0.085, 1.28, 0.137, -0.05);
   }
-  if (coat) box(up, 0.48, 0.3, 0.28, mat(coat, { noise: 3 }), 0, 0.72, 0); // lab coat skirt
+  if (coat) {
+    const c = mat(coat, { noise: 3 });
+    limb(up, 0.205, 0.15, 0.34, c, 0, 0.8, 0, 0.8); // lab coat skirt
+    box(up, 0.07, 0.26, 0.012, mat(shirt, { noise: 3 }), 0, 1.27, 0.134, -0.06); // shirt at the open collar
+    box(up, 0.055, 0.06, 0.012, mat("#7fa8d8", { plain: true }), 0.085, 1.17, 0.136); // badge
+  }
   if (tablet) {
-    const arm = p.getObjectByName(`${name}_armR`);
-    arm.rotation.x = -0.9;
-    box(arm, 0.22, 0.02, 0.16, mat("#1c1c22", { plain: true }), -0.04, -0.6, 0.06);
+    p.getObjectByName(`${name}_armR`).rotation.x = -0.9;
+    const fore = p.getObjectByName(`${name}_foreR`);
+    fore.rotation.x = -0.55;
+    box(fore, 0.2, 0.15, 0.014, mat(DARK, { plain: true }), -0.05, -0.33, 0.06, -0.95);
+    box(fore, 0.17, 0.12, 0.016, mat("#7fd8ff", { plain: true, glow: "#1f4a6e" }), -0.05, -0.328, 0.063, -0.95);
   }
   p.userData.scale = s;
-  return p;
+  return tidy(p);
 }
 
 /** An astronaut in a white suit with a helmet, gold visor and life-support backpack. */
 export function astronaut(name, parent, x, z, ry = 0, { y = 0, flag = "#3a60c0" } = {}) {
-  const p = person(name, parent, { shirt: "#E6E0D2", pants: "#E6E0D2", skin: 2, hair: "#E6E0D2", h: 1.8 });
+  const p = person(name, parent, { shirt: "#f2f0e6", pants: "#f2f0e6", skin: 2, hair: "#2b2118", h: 1.8, longSleeves: true });
   p.position.set(x, y, z);
   p.rotation.y = ry;
   const head = p.getObjectByName(`${name}_head`);
   const up = p.getObjectByName(`${name}_upper`);
   const suit = mat("#f2f0e6", { noise: 3 });
-  box(head, 0.38, 0.38, 0.38, suit, 0, 0.17, 0);
-  box(head, 0.3, 0.2, 0.02, mat("#c8a050", { plain: true, glow: "#5a4010" }), 0, 0.18, 0.19);
-  box(up, 0.4, 0.5, 0.18, suit, 0, 1.12, -0.21); // backpack
-  box(up, 0.12, 0.08, 0.02, mat(flag, { plain: true }), -0.14, 1.32, 0.135); // shoulder patch
-  box(up, 0.14, 0.1, 0.02, mat("#5a8aa8", { plain: true }), 0.1, 1.05, 0.135); // chest controls
-  for (const side of ["L", "R"]) box(p.getObjectByName(`${name}_arm${side}`), 0.13, 0.1, 0.14, mat("#3a3834", { noise: 2 }), 0, -0.56, 0); // gloves
-  return p;
+  const grey = mat("#8a8f94", { noise: 3 });
+  const orange = mat("#e07a20", { noise: 3 });
+  ball(head, 0.2, suit, 0, 0.2, -0.02);
+  const visor = ball(head, 0.17, mat("#d8a840", { plain: true, glow: "#5a4010" }), 0, 0.2, 0.055, 0.8);
+  visor.scale.x = 0.95;
+  limb(head, 0.15, 0.15, 0.05, grey, 0, 0.02, 0);
+  limb(up, 0.18, 0.225, 0.4, suit, 0, 1.12, 0, 0.75);
+  box(up, 0.36, 0.5, 0.17, suit, 0, 1.16, -0.22); // backpack
+  box(up, 0.3, 0.06, 0.175, grey, 0, 1.3, -0.222);
+  box(up, 0.2, 0.12, 0.05, grey, 0, 1.12, 0.17); // chest controls
+  for (const [i, c] of ["#c8402e", "#39FF14", "#7fd8ff"].entries()) box(up, 0.03, 0.03, 0.012, mat(c, { plain: true, glow: c }), -0.055 + i * 0.055, 1.13, 0.2);
+  box(up, 0.09, 0.06, 0.012, mat(flag, { plain: true }), -0.1, 1.27, 0.16);
+  for (const k of ["L", "R"]) {
+    limb(p.getObjectByName(`${name}_arm${k}`), 0.062, 0.066, 0.05, orange, 0, -0.16, 0);
+    limb(p.getObjectByName(`${name}_fore${k}`), 0.052, 0.052, 0.04, grey, 0, -0.205, 0);
+    box(p.getObjectByName(`${name}_fore${k}`), 0.06, 0.13, 0.09, grey, 0, -0.285, 0.004); // gloves
+    limb(p.getObjectByName(`${name}_shin${k}`), 0.075, 0.07, 0.16, grey, 0, -0.32, 0); // boots
+  }
+  return tidy(p);
 }
 
 /** A slow wave of one arm (for How It Works), over dur seconds, starting at t0. */
@@ -444,6 +528,8 @@ export function walker(name, r, dur, { swing = 0.5, rate = 9 } = {}) {
     track(name, "scale", dur, () => 1),
     track(`${name}_legL`, "rotation", dur, (t) => [sw(t, 1), 0, 0]),
     track(`${name}_legR`, "rotation", dur, (t) => [sw(t, -1), 0, 0]),
+    // The knee folds while its leg swings forward.
+    ...[["L", 1], ["R", -1]].map(([k, side]) => track(`${name}_shin${k}`, "rotation", dur, (t) => [Math.max(0, Math.cos(t * rate) * side * -1) * 0.95 * amp(t), 0, 0])),
     track(`${name}_armL`, "rotation", dur, (t) => [sw(t, -0.8), 0, 0]),
     track(`${name}_armR`, "rotation", dur, (t) => [sw(t, 0.8), 0, 0]),
   ];

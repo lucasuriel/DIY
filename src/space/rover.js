@@ -244,17 +244,6 @@ export function buildRover() {
   life.scale.setScalar(0);
   const tracks = [track("life", "scale", DUR, () => 1)];
 
-  // Red Mars ground, with pebbles that slide past while the rover drives (its wheels turn the same).
-  const gd = node("ground", life);
-  span(gd, [-3.2, -0.08, -3.4], [3.2, 0, 4.6], M.mars);
-  for (const [x, z, w] of [[-2.4, -2, 1.2], [2.2, 1.5, 1.0], [-1.6, 3.2, 0.9], [2.6, -2.8, 1.1]]) span(gd, [x - w / 2, 0, z - w / 2], [x + w / 2, 0.01, z + w / 2], M.marsDark);
-  for (let i = 0; i < 6; i++) {
-    const x = (i % 2 ? 1 : -1) * (1.7 + (i % 3) * 0.4);
-    const z0 = 4.2 - i * 1.4;
-    const p = node(`pebble_${i}`, life, x, 0.06, z0);
-    box(p, 0.16, 0.12, 0.14, M.rock);
-    tracks.push(track(`pebble_${i}`, "position", DUR, (t) => { const v = (((z0 - dist(t) + 3.4) % 6) + 6) % 6; return [x, 0.06, v - 3.4]; }, 20));
-  }
   // The bump rock under the left wheels.
   const br = node("bump_rock", life, -WX, 0, 0);
   const rk = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3, 0), M.rock);
@@ -325,6 +314,8 @@ export const ROVER = {
   world: "space",
   build: buildRover,
   clip: "how_it_works",
+  travel: dist, // the Mars ground in the circle slides past by this much
+  heading: "z",
   available: true,
   display: 4.4,
   views: { explore: [4.2, 3.2, 5.2], how: [5.4, 4.6, 7.2], build: [6.5, 8.5, 10.5] },

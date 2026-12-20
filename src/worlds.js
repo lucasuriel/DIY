@@ -8,7 +8,7 @@ export const WORLD_GAP = 44;
 const DUR = 0.8;
 
 const CSS = `
-#diy .warrow{position:absolute;top:50%;width:clamp(46px,4.6vw,64px);height:clamp(64px,7vw,92px);margin-top:calc(clamp(64px,7vw,92px) / -2);padding:0;background:#1A1A22;color:#39FF14;border:3px solid #39FF14;box-shadow:4px 4px 0 #000;cursor:pointer;font-family:'Press Start 2P',monospace;font-size:clamp(16px,1.8vw,24px);line-height:1;animation:wpulse 1.6s steps(4) infinite}
+#diy .warrow{position:absolute;top:50%;width:clamp(46px,4.6vw,64px);height:clamp(64px,7vw,92px);margin-top:calc(clamp(64px,7vw,92px) / -2);padding:0;background:#1A1A22;color:#39FF14;border:3px solid #39FF14;box-shadow:4px 4px 0 #000;cursor:pointer;font-family:'Press Start 2P',monospace;font-size:calc(var(--p)*2);line-height:1.1;animation:wpulse 1.6s steps(4) infinite}
 #diy .warrow.l{left:max(10px,env(safe-area-inset-left))}
 #diy .warrow.r{right:max(10px,env(safe-area-inset-right))}
 #diy .warrow:hover{background:#39FF14;color:#1A1A22;animation:none;box-shadow:4px 4px 0 #000,0 0 18px #39FF14}
@@ -16,7 +16,7 @@ const CSS = `
 @keyframes wpulse{0%,100%{box-shadow:4px 4px 0 #000,0 0 0 #39FF1400}50%{box-shadow:4px 4px 0 #000,0 0 16px #39FF14aa}}
 #diy #wname{margin-top:12px;display:inline-flex;flex-direction:column;align-items:center;gap:8px;transition:opacity .16s steps(3)}
 #diy #wname.fade{opacity:0}
-#diy #wname .wn{display:flex;align-items:center;gap:12px;font-family:'Press Start 2P',monospace;font-size:clamp(11px,1.3vw,16px);color:#39FF14;text-shadow:3px 3px 0 #000}
+#diy #wname .wn{display:flex;align-items:center;gap:12px;font-family:'Press Start 2P',monospace;font-size:var(--p);color:#39FF14;text-shadow:3px 3px 0 #000}
 #diy #wname .wn button{background:none;border:0;padding:4px;color:#39FF14;font:inherit;cursor:pointer;text-shadow:3px 3px 0 #000}
 #diy #wname .wn button:hover{color:#E6E0D2}
 #diy #wname .wd{display:flex;gap:8px}

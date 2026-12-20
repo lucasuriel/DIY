@@ -40,7 +40,7 @@ export function buildPylon() {
   const root = node("pylon", scene);
   const M = {
     concrete: mat("#8f8a80", { noise: 7 }),
-    ground: mat("#4a4a40", { noise: 10 }),
+    ground: mat("#8a6a3a", { noise: 10 }),
     galv: mat("#9aa3a8", { noise: 4 }),
     dark: mat("#6f7a80", { noise: 4 }),
     glass: mat("#5a8a9a", { noise: 3 }),

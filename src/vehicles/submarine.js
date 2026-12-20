@@ -172,7 +172,7 @@ function buildSubmarine() {
   span(l, [0.3, 1.6, -0.16], [1.3, 2.4, 0.16], M.sail);
   cyl(l, 0.16, 0.08, M.sail, 1.3, 2, 0, "y", 16).scale.set(1, 10, 1);
   cyl(l, 0.2, 0.04, M.dark, 0.6, 2.42, 0, "y", 16);
-  const u = node("sail_periscope", l, 1, 2.4, 0);
+  const u = node("sail_periscope", l, 0.5, 2.4, 0);
   cyl(u, 0.04, 0.6, M.dark, 0, 0.3, 0, "y", 10);
   span(u, [0, 0.55, -0.04], [0.12, 0.65, 0.04], M.dark);
   for (const e of [-1, 1]) span(l, [0.75, 2.08, e * 0.16], [1.05, 2.12, e * 0.55], M.sail);
@@ -182,11 +182,11 @@ function buildSubmarine() {
   span(d, [1.3, 0.62, -0.3], [1.45, 1.3, 0.3], M.panel);
   for (const e of [-0.18, 0, 0.18]) cyl(d, 0.05, 0.02, M.screen, 1.29, 1.12, e, "x", 12);
   for (const e of [-0.2, -0.1, 0.1, 0.2]) box(d, 0.02, 0.03, 0.03, M.lamp, 1.29, 0.9, e);
-  for (const e of [-0.2, 0.2]) {
-    span(d, [0.7, 0.62, e - 0.12], [0.95, 0.75, e + 0.12], M.seat);
-    span(d, [0.65, 0.62, e - 0.12], [0.72, 1.05, e + 0.12], M.seat);
+  for (const e of [0, 0.86]) {
+    span(d, [e - 0.1, 0.62, -0.13], [e + 0.12, 0.86, 0.13], M.seat);
+    span(d, [e - 0.15, 0.62, -0.13], [e - 0.1, 1.15, 0.13], M.seat);
   }
-  cyl(d, 0.05, 0.5, M.dark, 1, 1.15, 0, "y", 10);
+  cyl(d, 0.04, 0.5, M.dark, 0.5, 1.2, 0, "y", 10);
   merge(d);
   const f = node("battery", root);
   for (let e = 0; e < 6; e++)
@@ -239,43 +239,9 @@ function buildSubmarine() {
   const b = node("life", root);
   b.scale.setScalar(0);
   const x = [track("life", "scale", DUR, () => 1)];
-  span(
-    b,
-    [-4.2, -0.06, -1.6],
-    [3.8, 0, 1.6],
-    mat("#6a6650", {
-      noise: 8,
-    }),
-  );
-  for (const [e, t, n] of [
-    [-2.6, -0.9, 0.4],
-    [1.8, 1, 0.3],
-    [2.9, -1.1, 0.5],
-    [-1.2, 1.2, 0.25],
-  ])
-    span(
-      b,
-      [e - n / 2, 0, t - n / 2],
-      [e + n / 2, n * 0.5, t + n / 2],
-      mat("#4a4838", {
-        noise: 6,
-      }),
-    );
-  worker("sub_pilot", b, 0.82, 0.2, Math.PI / 2, {
-    y: 0.38,
-    sit: true,
-    vest: null,
-    hat: null,
-    shirt: "#e07a20",
-  }).scale.setScalar(0.8);
-  worker("sub_eng", b, 0.82, -0.2, Math.PI / 2, {
-    y: 0.38,
-    sit: true,
-    vest: null,
-    hat: null,
-    shirt: "#3a60c0",
-    tablet: true,
-  }).scale.setScalar(0.8);
+  // The crew sit one behind the other, in the middle of the hull, so nobody's arms touch the walls.
+  worker("sub_pilot", b, 0.86, 0, Math.PI / 2, { y: 0.63, sit: true, vest: null, hat: null, shirt: "#e07a20", h: 1.02 });
+  worker("sub_eng", b, 0.0, 0, Math.PI / 2, { y: 0.63, sit: true, vest: null, hat: null, shirt: "#3a60c0", skin: 1, tablet: true, h: 1.02 });
   x.push(
     ...breathe("sub_pilot", DUR, {
       look: 0.3,
@@ -394,11 +360,14 @@ export const SUBMARINE = {
   id: "submarine",
   build: buildSubmarine,
   clip: "how_it_works",
+  xray: ["pressure_hull", "outer_hull"],
+  // It floats in the sea of its circle, awash at the surface, and sinks as its tanks flood.
+  float: (t) => 1.2 - 0.7 * flood(t),
   available: true,
   display: 5,
   views: {
-    explore: [1.6, 2.4, 5.2],
-    how: [1, 2.4, 4.8],
+    explore: [1.4, 2.2, 5.6],
+    how: [0.7, 1.7, 5.2],
     build: [7.5, 9.5, 11.5],
   },
   parts: [

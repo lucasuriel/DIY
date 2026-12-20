@@ -1,6 +1,6 @@
 // Shared pieces for the Med Lab machines.
 import * as THREE from "three";
-import { box, cyl, mat, node, span, track } from "../structures/sk.js";
+import { ball, box, cyl, face, limb, mat, node, span, track } from "../structures/sk.js";
 
 export const SKIN = () => mat("#c89a7a", { noise: 3 });
 export const GLASS_SKIN = () => mat("#e8c8b0", { plain: true, glass: 0.32 });
@@ -81,30 +81,30 @@ export function patient(name, parent, { x = 0, y = 0, z = 0, ry = 0, pose = "sit
     const k = side < 0 ? "L" : "R";
     const leg = node(`${name}_leg${k}`, body, side * 0.1, sit ? 0.45 : 0.82, 0);
     if (sit) {
-      box(leg, 0.15, 0.16, 0.48, M.gown, 0, 0, 0.2);
-      box(leg, 0.15, 0.42, 0.16, M.glassSkin, 0, -0.22, 0.4);
-      box(leg, 0.16, 0.08, 0.24, M.dark, 0, -0.41, 0.44);
+      limb(leg, 0.07, 0.088, 0.46, M.gown, 0, 0, 0.2).rotation.x = -Math.PI / 2;
+      limb(leg, 0.05, 0.066, 0.4, M.glassSkin, 0, -0.2, 0.4);
+      box(leg, 0.11, 0.08, 0.26, M.dark, 0, -0.41, 0.46);
       if (skeleton) { box(leg, 0.04, 0.04, 0.44, M.bone, 0, 0, 0.2); box(leg, 0.035, 0.38, 0.035, M.bone, 0, -0.22, 0.4); }
     } else {
-      box(leg, 0.15, 0.4, 0.17, M.gown, 0, -0.2, 0);
-      box(leg, 0.14, 0.38, 0.15, M.glassSkin, 0, -0.59, 0);
-      box(leg, 0.16, 0.08, 0.24, M.dark, 0, -0.78, 0.04);
+      limb(leg, 0.068, 0.092, 0.4, M.gown, 0, -0.2, 0);
+      limb(leg, 0.05, 0.066, 0.38, M.glassSkin, 0, -0.59, 0);
+      box(leg, 0.11, 0.08, 0.26, M.dark, 0, -0.78, 0.06);
       if (skeleton) { box(leg, 0.04, 0.4, 0.04, M.bone, 0, -0.2, 0); box(leg, 0.035, 0.36, 0.035, M.bone, 0, -0.58, 0); box(leg, 0.06, 0.04, 0.06, M.bone, 0, -0.4, 0.04); }
     }
     const arm = node(`${name}_arm${k}`, upper, side * 0.29, 1.4, 0);
     const r = arms[k];
     if (r) arm.rotation.set(r[0], r[1], r[2]);
-    box(arm, 0.12, 0.3, 0.13, M.gown, 0, -0.15, 0);
-    box(arm, 0.11, 0.28, 0.12, M.glassSkin, 0, -0.44, 0);
-    box(arm, 0.11, 0.1, 0.12, M.skin, 0, -0.62, 0);
+    ball(arm, 0.08, M.gown, -side * 0.015, -0.01, 0);
+    limb(arm, 0.056, 0.068, 0.3, M.gown, 0, -0.15, 0);
+    limb(arm, 0.04, 0.054, 0.28, M.glassSkin, 0, -0.44, 0);
+    box(arm, 0.045, 0.1, 0.08, M.skin, 0, -0.62, 0);
+    box(arm, 0.03, 0.055, 0.03, M.skin, -side * 0.025, -0.615, 0.045, -0.5);
     if (skeleton) { box(arm, 0.03, 0.28, 0.03, M.bone, 0, -0.15, 0); box(arm, 0.025, 0.26, 0.025, M.bone, 0, -0.43, 0); }
   }
-  box(upper, 0.46, 0.62, 0.26, M.gown, 0, 1.12, 0);
+  limb(upper, 0.17, 0.235, 0.46, M.gown, 0, 1.07, 0, 0.66);
+  limb(upper, 0.235, 0.1, 0.12, M.gown, 0, 1.36, 0, 0.66);
   const head = node(`${name}_head`, upper, 0, 1.43, 0);
-  box(head, 0.28, 0.3, 0.28, M.skin, 0, 0.16, 0);
-  box(head, 0.3, 0.1, 0.3, M.hair, 0, 0.33, -0.01);
-  box(head, 0.3, 0.16, 0.06, M.hair, 0, 0.24, -0.13);
-  box(head, 0.2, 0.025, 0.01, M.dark, 0, 0.18, 0.141); // eyes closed
+  face(head, M.skin, M.hair, { eyes: false }); // resting, eyes closed
   if (skeleton) {
     box(upper, 0.05, 0.62, 0.05, M.bone, 0, 1.12, -0.08); // spine
     for (let i = 0; i < 6; i++) {
