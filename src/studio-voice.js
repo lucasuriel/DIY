@@ -1,11 +1,29 @@
 // Ziji's studio voice: the same natural man's voice (Liam, ElevenLabs) on every device.
 // Each line goes to a tiny Voiceflow agent that says it back word for word, and the audio
-// comes back as MP3. Nothing here is secret: the project allows public access, so no key
+// comes back as MP3. Most lines are recorded once and ship with the game (public/voice, made by
+// scripts/voice.mjs), so they play at once, offline, for free; any other line is fetched live
+// one time and then kept on the device. Nothing here is secret: the project allows public access, so no key
 // is ever in the browser. If anything fails (offline, slow, out of credits) the caller
 // falls back to the device's own voice.
 const PROJECT = "6b2844e940390a44f43f414d";
 const RUNTIME = "https://general-runtime.voiceflow.com";
 const WAIT_MS = 9000;
+const KEEP = "ziji-voice-v1"; // this device's own copy of every line it has heard
+
+/** The words as spoken: no symbols or colour labels, one space between words. */
+export const cleanLine = (text) => text
+  .replace(/[⚠✔✕✓×·•▶◀❚]/g, " ")
+  .replace(/\s*\((?:lime|blue|orange|amber|grey|gray|yellow|white|red|green|pink|cyan)\)/gi, "")
+  .replace(/\s+/g, " ")
+  .trim()
+  .slice(0, 900);
+
+/** A short name for a line, used for the recorded file and this device's copy. */
+export function lineKey(text) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(16).padStart(8, "0") + text.length.toString(36);
+}
 
 export function createStudioVoice() {
   let socket = null;
@@ -74,8 +92,24 @@ export function createStudioVoice() {
     return ready;
   }
 
+  let recorded = null; // keys of the lines that ship with the game
+  const loadRecorded = () => (recorded ??= fetch("./voice/index.json")
+    .then((r) => (r.ok ? r.json() : []))
+    .then((list) => new Set(list))
+    .catch(() => new Set()));
+  const kept = () => (typeof caches !== "undefined" ? caches.open(KEEP).catch(() => null) : Promise.resolve(null));
+
   async function fetchLine(text) {
     if (cache.has(text)) return cache.get(text);
+    const key = lineKey(text);
+    if ((await loadRecorded()).has(key)) return `./voice/${key}.mp3`;
+    const box = await kept();
+    const old = await box?.match(`./voice-kept/${key}`).catch(() => null);
+    if (old) {
+      const url = URL.createObjectURL(await old.blob());
+      cache.set(text, url);
+      return url;
+    }
     await connect();
     const messageID = `z${++n}`;
     const blob = await new Promise((resolve, reject) => {
@@ -83,6 +117,7 @@ export function createStudioVoice() {
       pending.set(messageID, { chunks: [], resolve, reject, timer });
       socket.emit("action.send", { messageID, action: { type: "text", payload: text } });
     });
+    box?.put(`./voice-kept/${key}`, new Response(blob, { headers: { "content-type": "audio/mpeg" } })).catch(() => {});
     const url = URL.createObjectURL(blob);
     if (cache.size > 80) { const [k, u] = cache.entries().next().value; URL.revokeObjectURL(u); cache.delete(k); }
     cache.set(text, url);
@@ -93,17 +128,19 @@ export function createStudioVoice() {
   return {
     /** Speak one line. Resolves when playback starts; rejects so the caller can use the device voice. */
     async say(text) {
-      if (broken) throw new Error("studio voice off");
       const mine = ++turn;
       audio.pause();
-      const url = await fetchLine(text.slice(0, 900));
+      const line = cleanLine(text);
+      const key = lineKey(line);
+      if (broken && !(await loadRecorded()).has(key)) throw new Error("studio voice off");
+      const url = await fetchLine(line);
       if (mine !== turn) return; // a newer line came in while this one was loading
       audio.src = url;
       await audio.play();
     },
     /** Call from a click so phones allow sound later. */
-    unlock() { audio.play().catch(() => {}); audio.pause(); connect().catch(() => {}); },
+    unlock() { audio.play().catch(() => {}); audio.pause(); loadRecorded(); },
     stop() { turn++; audio.pause(); },
-    get broken() { return broken; },
+    get broken() { return false; }, // recorded lines still play when the live voice is off
   };
 }

@@ -846,7 +846,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     cardP.textContent = t(`game.${current.def.id}.info.${part.id}`);
     card.classList.remove("hidden");
     speech = { full: t(`game.${current.def.id}.info.${part.id}`), shown: 0, key: `game.${current.def.id}.info.${part.id}`, params: null };
-    access.say(`${cardH.textContent}. ${cardP.textContent}`);
+    access.say(t("game.ziji.pick", { name: cardH.textContent, info: cardP.textContent }));
     ziji.talk();
   }
   function showAll(quiet) {

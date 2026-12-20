@@ -2,7 +2,7 @@
 //   read: Ziji's lines are spoken aloud, by the device's voice or the studio voice (voice: "device" | "studio").  easy: plain, larger letters.
 //   calm: no spinning or swaying (starts on when the device asks for less motion).
 import { t } from "../core/text.js";
-import { createStudioVoice } from "./studio-voice.js";
+import { createStudioVoice, cleanLine } from "./studio-voice.js";
 
 export const ACCESS_CSS = `
 #diy :focus-visible,#diy.easy :focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px #1A1A22}
@@ -83,11 +83,7 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
   };
   synth?.addEventListener?.("voiceschanged", pickVoice);
   pickVoice();
-  const clean = (text) => text
-    .replace(/[⚠✔✕✓×·•▶◀❚]/g, " ")
-    .replace(/\s*\((?:lime|blue|orange|amber|grey|gray|yellow|white|red|green|pink|cyan)\)/gi, "")
-    .replace(/\s+/g, " ")
-    .trim();
+  const clean = cleanLine;
   let studio = null;
   const useStudio = () => v.voice === "studio" && !(studio ??= createStudioVoice()).broken;
   function speak(raw) {
