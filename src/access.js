@@ -47,6 +47,19 @@ export const ACCESS_CSS = `
 #diy #list{top:56px;bottom:120px}#diy #card{top:84px;padding:8px 10px}}
 `;
 
+// Higher is nicer: modern neural voices first, then well-known clear ones; robotic ones last.
+function score(x) {
+  const n = x.name.toLowerCase();
+  let s = 0;
+  if (/natural|neural|online|enhanced|premium|siri/.test(n)) s += 40;
+  if (/google/.test(n)) s += 25;
+  if (/aria|jenny|ava|emma|sonia|libby|samantha|serena|karen|moira|tessa|allison|zira/.test(n)) s += 15;
+  if (/en-us|en-gb/i.test(x.lang)) s += 4;
+  if (x.localService) s += 2; // works offline
+  if (/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar/.test(n)) s -= 100;
+  return s;
+}
+
 export function createAccess({ saves, hud, el, modal, sfx }) {
   const calmWanted = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const slot = saves?.slot?.("access", { version: 1, initial: {} });
@@ -55,6 +68,33 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
   live.setAttribute("aria-live", "polite");
   const synth = window.speechSynthesis;
   let last = "";
+  // Ziji's voice: the most natural-sounding voice the device has, a little slower and warmer than
+  // normal, spoken a sentence at a time so long lines are never cut off.
+  let voice = null;
+  const pickVoice = () => {
+    const lang = (document.documentElement.lang || "en").slice(0, 2);
+    const all = synth?.getVoices().filter((x) => x.lang.toLowerCase().startsWith(lang)) ?? [];
+    voice = all.sort((a, b) => score(b) - score(a))[0] ?? null;
+  };
+  synth?.addEventListener?.("voiceschanged", pickVoice);
+  pickVoice();
+  function speak(text) {
+    synth.cancel();
+    const clean = text
+      .replace(/[⚠✔✕✓×·•▶◀❚]/g, " ")
+      .replace(/\s*\((?:lime|blue|orange|amber|grey|gray|yellow|white|red|green|pink|cyan)\)/gi, "")
+      .replace(/\s+/g, " ")
+      .trim();
+    for (const line of clean.match(/[^.!?;:]+[.!?;:]*/g) ?? [clean]) {
+      const u = new SpeechSynthesisUtterance(line.trim());
+      u.lang = voice?.lang ?? (document.documentElement.lang || "en");
+      if (voice) u.voice = voice;
+      u.rate = 0.9; // calm, easy to follow
+      u.pitch = 1.08; // a touch brighter: friendly, not cartoonish
+      u.volume = 0.95;
+      synth.speak(u);
+    }
+  }
   function apply() {
     hud.classList.toggle("easy", v.easy);
     if (!v.read) synth?.cancel();
@@ -65,11 +105,7 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
     last = text;
     live.textContent = text;
     if (!v.read || !synth) return;
-    synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = document.documentElement.lang || "en";
-    u.rate = 0.95;
-    synth.speak(u);
+    speak(text);
   }
   function open() {
     modal.replaceChildren();
