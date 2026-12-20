@@ -37,7 +37,7 @@ You learn how a machine works by opening one. That takes a machine you may take 
 | Keyboard path through the whole lesson | Yes: an automated run using only Tab, Enter and Esc opened a machine, took both checks and completed all 9 motorcycle build steps |
 | Low-data pages | Yes: 42 pages, each 7 KB or less, with no scripts |
 | Easy-read letters and calm motion | Switched on and looked at on desktop and small-screen sizes |
-| Read aloud | Uses the device's own voice. Not yet listened to on real devices |
+| Read aloud | DEVICE voice: the device's own, works offline. STUDIO voice (optional): the same natural ElevenLabs voice ("Liam") on every device, sent through a Voiceflow agent that repeats each line word for word. It needs the internet, takes about 1.5 s per new line, uses Voiceflow trial credits, and falls back to the device voice if it fails. Not yet listened to on real devices |
 | Screen readers | Labels and live announcements are in place. **Not yet tested with a real screen reader** |
 | Students | **Not yet tested with students.** We make no claim about better results |
 

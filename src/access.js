@@ -1,7 +1,8 @@
 // Ways in: settings that make DIY easier to read, hear and use. Kept on this device.
-//   read: Ziji's lines are spoken by the device's own voice.  easy: plain, larger letters.
+//   read: Ziji's lines are spoken aloud, by the device's voice or the studio voice (voice: "device" | "studio").  easy: plain, larger letters.
 //   calm: no spinning or swaying (starts on when the device asks for less motion).
 import { t } from "../core/text.js";
+import { createStudioVoice } from "./studio-voice.js";
 
 export const ACCESS_CSS = `
 #diy :focus-visible,#diy.easy :focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px #1A1A22}
@@ -67,7 +68,7 @@ function score(x) {
 export function createAccess({ saves, hud, el, modal, sfx }) {
   const calmWanted = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const slot = saves?.slot?.("access", { version: 1, initial: {} });
-  let v = { read: false, easy: false, calm: calmWanted, ...(slot?.value ?? {}) };
+  let v = { read: false, voice: "device", easy: false, calm: calmWanted, ...(slot?.value ?? {}) };
   const live = el("div", { className: "sr" });
   live.setAttribute("aria-live", "polite");
   const synth = window.speechSynthesis;
@@ -82,13 +83,28 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
   };
   synth?.addEventListener?.("voiceschanged", pickVoice);
   pickVoice();
-  function speak(text) {
+  const clean = (text) => text
+    .replace(/[⚠✔✕✓×·•▶◀❚]/g, " ")
+    .replace(/\s*\((?:lime|blue|orange|amber|grey|gray|yellow|white|red|green|pink|cyan)\)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  let studio = null;
+  const useStudio = () => v.voice === "studio" && !(studio ??= createStudioVoice()).broken;
+  function speak(raw) {
+    synth?.cancel();
+    studio?.stop();
+    const text = clean(raw);
+    if (!text) return;
+    if (useStudio()) {
+      // Same natural voice everywhere; any problem falls back to the device voice for this line.
+      studio.say(text).catch((e) => { console.warn("Ziji studio voice:", e?.message ?? e); if (v.read && last === raw) speakDevice(text); });
+      return;
+    }
+    speakDevice(text);
+  }
+  function speakDevice(clean) {
+    if (!synth) return;
     synth.cancel();
-    const clean = text
-      .replace(/[⚠✔✕✓×·•▶◀❚]/g, " ")
-      .replace(/\s*\((?:lime|blue|orange|amber|grey|gray|yellow|white|red|green|pink|cyan)\)/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
     // Whole sentences, joined into lines of a few sentences, so it flows like a person talking
     // instead of stopping at every comma or colon.
     const lines = [];
@@ -108,15 +124,36 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
   }
   function apply() {
     hud.classList.toggle("easy", v.easy);
-    if (!v.read) synth?.cancel();
+    if (!v.read) { synth?.cancel(); studio?.stop(); }
   }
   /** Ziji's whole line at once, for screen readers and the read-aloud voice. */
   function say(text) {
     if (!text || text === last) return;
     last = text;
     live.textContent = text;
-    if (!v.read || !synth) return;
+    if (!v.read || (!synth && v.voice !== "studio")) return;
     speak(text);
+  }
+  function voiceRow() {
+    const row = el("div", { className: "opt" }, modal.firstChild);
+    const b = el("button", { className: "btn hit" }, row);
+    const draw = () => {
+      b.textContent = t(v.voice === "studio" ? "game.access.voice_studio" : "game.access.voice_device");
+      b.classList.toggle("on", v.voice === "studio");
+      b.setAttribute("aria-label", `${t("game.access.voice")}: ${b.textContent}`);
+    };
+    draw();
+    b.onclick = () => {
+      v = { ...v, voice: v.voice === "studio" ? "device" : "studio" };
+      slot?.set(v);
+      sfx("click");
+      if (v.voice === "studio") (studio ??= createStudioVoice()).unlock();
+      draw();
+      if (v.read) { last = ""; say(t("game.access.read_test")); }
+    };
+    const d = el("p", {}, row);
+    el("b", { textContent: t("game.access.voice") }, d);
+    d.append(t("game.access.voice_about"));
   }
   function open() {
     modal.replaceChildren();
@@ -142,12 +179,13 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
         sfx("click");
         apply();
         draw();
-        if (k === "read" && v.read) { last = ""; say(t("game.access.read_test")); }
+        if (k === "read" && v.read) { if (v.voice === "studio") (studio ??= createStudioVoice()).unlock(); last = ""; say(t("game.access.read_test")); }
       };
       const d = el("p", {}, row);
       el("b", { textContent: t(`game.access.${k}`) }, d);
       d.append(t(`game.access.${k}_about`));
       first ??= b;
+      if (k === "read") voiceRow();
     }
     const lite = el("p", { className: "big" }, p);
     el("a", { className: "hit", href: "./lite/index.html", textContent: t("game.access.lite") }, lite);
@@ -159,5 +197,5 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
     first.focus();
   }
   apply();
-  return { open, say, calm: () => v.calm, dispose: () => synth?.cancel() };
+  return { open, say, calm: () => v.calm, dispose: () => { synth?.cancel(); studio?.stop(); } };
 }
