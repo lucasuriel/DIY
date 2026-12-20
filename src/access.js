@@ -47,16 +47,20 @@ export const ACCESS_CSS = `
 #diy #list{top:56px;bottom:120px}#diy #card{top:84px;padding:8px 10px}}
 `;
 
-// Higher is nicer: modern neural voices first, then well-known clear ones; robotic ones last.
+// Higher is nicer: a natural man's voice. Modern neural voices first, then well-known clear male
+// voices; women's voices only when a device has no man's voice, and robotic or novelty ones never.
+const MEN = /\b(guy|andrew|brian|christopher|eric|roger|davis|tony|jason|steffan|ryan|thomas|william|liam|daniel|aaron|alex|arthur|oliver|tom|rishi|evan|nathan|lee|gordon|david|mark|james|george|reed|rocko|male|man)\b/;
+const WOMEN = /\b(aria|jenny|ava|emma|sonia|libby|samantha|serena|karen|moira|tessa|allison|zira|susan|hazel|michelle|ana|female|woman|victoria|fiona|kate|catherine|nicky|joanna|salli|kimberly|ivy)\b/;
 function score(x) {
   const n = x.name.toLowerCase();
   let s = 0;
-  if (/natural|neural|online|enhanced|premium|siri/.test(n)) s += 40;
-  if (/google/.test(n)) s += 25;
-  if (/aria|jenny|ava|emma|sonia|libby|samantha|serena|karen|moira|tessa|allison|zira/.test(n)) s += 15;
+  if (/natural|neural|online|enhanced|premium/.test(n)) s += 40;
+  if (MEN.test(n)) s += 30;
+  else if (WOMEN.test(n)) s -= 30;
+  if (/google/.test(n)) s += 10;
   if (/en-us|en-gb/i.test(x.lang)) s += 4;
   if (x.localService) s += 2; // works offline
-  if (/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar/.test(n)) s -= 100;
+  if (/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|fred|ralph|junior|grandpa|wobble|good news/.test(n)) s -= 200;
   return s;
 }
 
@@ -68,8 +72,8 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
   live.setAttribute("aria-live", "polite");
   const synth = window.speechSynthesis;
   let last = "";
-  // Ziji's voice: the most natural-sounding voice the device has, a little slower and warmer than
-  // normal, spoken a sentence at a time so long lines are never cut off.
+  // Ziji's voice: the most natural-sounding man's voice the device has, a little slower than normal,
+  // spoken a few sentences at a time so long lines are never cut off.
   let voice = null;
   const pickVoice = () => {
     const lang = (document.documentElement.lang || "en").slice(0, 2);
@@ -85,12 +89,19 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
       .replace(/\s*\((?:lime|blue|orange|amber|grey|gray|yellow|white|red|green|pink|cyan)\)/gi, "")
       .replace(/\s+/g, " ")
       .trim();
-    for (const line of clean.match(/[^.!?;:]+[.!?;:]*/g) ?? [clean]) {
+    // Whole sentences, joined into lines of a few sentences, so it flows like a person talking
+    // instead of stopping at every comma or colon.
+    const lines = [];
+    for (const part of clean.match(/[^.!?]+[.!?]*/g) ?? [clean]) {
+      if (lines.length && lines.at(-1).length + part.length < 160) lines[lines.length - 1] += part;
+      else lines.push(part);
+    }
+    for (const line of lines) {
       const u = new SpeechSynthesisUtterance(line.trim());
       u.lang = voice?.lang ?? (document.documentElement.lang || "en");
       if (voice) u.voice = voice;
-      u.rate = 0.9; // calm, easy to follow
-      u.pitch = 1.08; // a touch brighter: friendly, not cartoonish
+      u.rate = 0.95; // calm, easy to follow, still natural
+      u.pitch = 1; // the voice's own pitch: shifting it is what makes voices sound synthetic
       u.volume = 0.95;
       synth.speak(u);
     }
