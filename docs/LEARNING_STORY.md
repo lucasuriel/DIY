@@ -37,7 +37,7 @@ You learn how a machine works by opening one. That takes a machine you may take 
 | Keyboard path through the whole lesson | Yes: an automated run using only Tab, Enter and Esc opened a machine, took both checks and completed all 9 motorcycle build steps |
 | Low-data pages | Yes: 42 pages, each 7 KB or less, with no scripts |
 | Easy-read letters and calm motion | Switched on and looked at on desktop and small-screen sizes |
-| Read aloud | DEVICE voice: the device's own, works offline. STUDIO voice (optional): the same natural ElevenLabs voice ("Liam") on every device, sent through a Voiceflow agent that repeats each line word for word. It needs the internet, takes about 1.5 s per new line, uses Voiceflow trial credits, and falls back to the device voice if it fails. Not yet listened to on real devices |
+| Read aloud | DEVICE voice: the device's own, works offline. STUDIO voice (optional): the same natural ElevenLabs voice ("Liam") on every device, sent through a Voiceflow agent that repeats each line word for word. 372 of about 1,190 fixed lines (all of Ziji's own lines, and the parts of the first machines) are recorded once and ship with the game, so they play at once and cost nothing. Other lines are fetched live (about 1.5 s, uses Voiceflow credits) and then kept on the device. The trial credits ran out while recording, so for now those other lines use the device voice. Not yet listened to on real devices |
 | Screen readers | Labels and live announcements are in place. **Not yet tested with a real screen reader** |
 | Students | **Not yet tested with students.** We make no claim about better results |
 

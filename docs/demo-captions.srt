@@ -1,0 +1,211 @@
+1
+00:00:00,250 --> 00:00:04,217
+Hi, I'm Ziji. This is DIY. Open up real machines,
+
+2
+00:00:04,217 --> 00:00:08,832
+see what every part does, then build your own from scrap.
+
+3
+00:00:08,832 --> 00:00:09,966
+No lab needed.
+
+4
+00:00:10,616 --> 00:00:14,899
+Meet our learner. A student of twelve to sixteen who wants to
+
+5
+00:00:14,899 --> 00:00:18,621
+know how machines work, at a school with no workshop,
+
+6
+00:00:18,621 --> 00:00:19,955
+no lab and no kits.
+
+7
+00:00:20,605 --> 00:00:24,173
+The barrier: you learn a machine by opening one,
+
+8
+00:00:24,173 --> 00:00:27,295
+and that takes tools, space and an expert.
+
+9
+00:00:27,295 --> 00:00:30,417
+Without them, students get a flat diagram.
+
+10
+00:00:30,417 --> 00:00:32,795
+And most 3D tools add new walls:
+
+11
+00:00:32,795 --> 00:00:36,958
+a mouse, sharp eyes, a fast computer, a fast connection.
+
+12
+00:00:37,608 --> 00:00:40,396
+DIY puts forty two machines in the browser,
+
+13
+00:00:40,396 --> 00:00:42,600
+from a tractor to a heart monitor.
+
+14
+00:00:42,600 --> 00:00:46,489
+The learning task is simple: explain what the main parts do,
+
+15
+00:00:46,489 --> 00:00:49,212
+and put them together in a sensible order.
+
+16
+00:00:49,862 --> 00:00:54,079
+Before opening anything, TEST ME asks four quick questions.
+
+17
+00:00:54,079 --> 00:00:58,010
+Our example learner, Sam, isn't sure which part has two
+
+18
+00:00:58,010 --> 00:01:01,370
+sliding legs with springs inside, so Sam picks,
+
+19
+00:01:01,370 --> 00:01:04,372
+I'm not sure yet. Nothing is marked wrong.
+
+20
+00:01:05,022 --> 00:01:08,496
+Now Sam opens the motorcycle. The body turns to glass,
+
+21
+00:01:08,496 --> 00:01:11,649
+so the engine shows. The crank pushes the piston,
+
+22
+00:01:11,649 --> 00:01:15,573
+the spark plug fires, and the chain carries the turning force
+
+23
+00:01:15,573 --> 00:01:16,731
+to the back wheel.
+
+24
+00:01:17,381 --> 00:01:21,104
+PARTS LIST names every part. Picking the fork and handlebars
+
+25
+00:01:21,104 --> 00:01:24,579
+lights them up on the model, and I explain what they do.
+
+26
+00:01:25,229 --> 00:01:28,530
+Every machine works in a place that makes sense.
+
+27
+00:01:28,530 --> 00:01:32,587
+The tractor ploughs a field. The submarine floods its tanks
+
+28
+00:01:32,587 --> 00:01:33,275
+and sinks.
+
+29
+00:01:33,925 --> 00:01:37,833
+In BUILD, Sam puts the motorcycle back together in its real
+
+30
+00:01:37,833 --> 00:01:40,681
+order, with a hint whenever Sam gets stuck.
+
+31
+00:01:41,331 --> 00:01:44,774
+Then the same four questions come back, shuffled.
+
+32
+00:01:44,774 --> 00:01:47,585
+This time Sam picks fork and handlebars:
+
+33
+00:01:47,585 --> 00:01:50,044
+from not sure, to four out of four.
+
+34
+00:01:50,044 --> 00:01:54,400
+A worked example made by us, not a result from a real student.
+
+35
+00:01:55,050 --> 00:01:57,549
+EASY ACCESS removes the other walls.
+
+36
+00:01:57,549 --> 00:02:01,714
+Read aloud speaks every line, in your device's voice or this
+
+37
+00:02:01,714 --> 00:02:05,532
+studio voice. Easy read letters replace the pixel font.
+
+38
+00:02:05,532 --> 00:02:07,684
+Calm motion stops the spinning.
+
+39
+00:02:07,684 --> 00:02:11,780
+And the whole lesson works with just Tab, Enter and Escape.
+
+40
+00:02:12,430 --> 00:02:16,574
+On a slow connection, every machine also comes as a small text
+
+41
+00:02:16,574 --> 00:02:19,849
+page of seven kilobytes or less, with no scripts,
+
+42
+00:02:19,849 --> 00:02:20,851
+ready to print.
+
+43
+00:02:21,501 --> 00:02:25,188
+During the event in November we built the first version;
+
+44
+00:02:25,188 --> 00:02:29,006
+this game came after. The engine base is a Meshy template,
+
+45
+00:02:29,006 --> 00:02:31,969
+with three dot js, Vite and Fontsource fonts.
+
+46
+00:02:31,969 --> 00:02:35,458
+Claude, by Anthropic, helped write the code and text.
+
+47
+00:02:35,458 --> 00:02:38,223
+My voice is ElevenLabs, through Voiceflow.
+
+48
+00:02:38,873 --> 00:02:41,423
+Limits, honestly: it's English only.
+
+49
+00:02:41,423 --> 00:02:45,531
+We haven't tested it with students or a real screen reader
+
+50
+00:02:45,531 --> 00:02:49,709
+yet. The 3D needs WebGL two, and the studio voice needs the
+
+51
+00:02:49,709 --> 00:02:50,347
+internet.
+
+52
+00:02:50,997 --> 00:02:55,774
+DIY. Choose a machine, open it up, and see how it works.
+
+53
+00:02:55,774 --> 00:02:59,187
+Try it at diysandbox dot vercel dot app.
