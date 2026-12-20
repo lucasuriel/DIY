@@ -51,7 +51,6 @@ export function buildFridge() {
   // 1. CABINET: a steel box with thick foam walls (the foam stops heat leaking back in). The side
   // facing you is cut away to show the inside; a strip of the cut shows the foam's thickness.
   const cb = node("cabinet", root);
-  span(cb, [X0 - 0.7, -0.02, Z0 - 0.3], [X1 + 0.75, 0.0, Z1 + 0.3], M.floor); // kitchen floor
   span(cb, [X0, 0.05, Z0], [X1, 0.1, Z1], M.shell); // bottom
   span(cb, [X0, H - 0.05, Z0], [X1, H, Z1], M.shell); // top
   span(cb, [X0, 0.4, Z0], [X0 + 0.05, H, Z1], M.shell); // back, above the machine bay

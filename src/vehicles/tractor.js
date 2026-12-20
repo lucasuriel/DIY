@@ -1,10 +1,10 @@
 // TRACTOR: engine, gearbox, power take-off and the hydraulic arms that lift the plough (12 s loop).
 import * as THREE from "three";
 import { keepLowPoly } from "../clean.js";
-import { movingFloor } from "../robots/kit.js";
 import {
   arrowStream,
   box,
+  breathe,
   cyl,
   hose,
   mat,
@@ -14,6 +14,7 @@ import {
   pipe,
   span,
   track,
+  worker,
 } from "../structures/sk.js";
 import { ring, spinTrack, wheel } from "./kit.js";
 const DUR = 12;
@@ -266,35 +267,14 @@ function buildTractor() {
     const r = box(g, 0.35, 0.18, 0.05, M.steel, t - 0.12, -0.3, -0.15 + e * 0.1, 0.4, 0.5, -0.2);
     r.userData.board = true;
   }
-  span(h, [-3.4, -0.02, -0.6], [-1.5, 0.04, 0.6], M.soil);
   merge(g);
   const _ = node("life", root);
   _.scale.setScalar(0);
   const v = [track("life", "scale", DUR, () => 1)];
-  const y = node("ground_r", _);
-  y.rotation.y = Math.PI / 2;
-  v.push(
-    movingFloor(
-      y,
-      "ground",
-      {
-        floor: mat("#6b4a2a", {
-          noise: 5,
-        }),
-        floor2: mat("#5e4024", {
-          noise: 5,
-        }),
-      },
-      (e) => 2 * Math.PI * REAR_R * 0.25 * e,
-      DUR,
-      {
-        w: 2,
-        z0: -4.5,
-        z1: 4.5,
-        p: 0.6,
-      },
-    ),
-  );
+  worker("farmer", _, -0.68, 0, Math.PI / 2, { y: 1.06, sit: true, vest: null, hat: "#d8b050", shirt: "#c8402e", h: 1.7 });
+  _.getObjectByName("farmer_armL").rotation.x = -0.95;
+  _.getObjectByName("farmer_armR").rotation.x = -0.95;
+  v.push(...breathe("farmer", DUR, { look: 0.5 }));
   v.push(spinTrack("engine_fan", DUR, 5, "x"));
   v.push(
     spinTrack("wheels_l", DUR, 0.25),
@@ -383,6 +363,9 @@ export const TRACTOR = {
   id: "tractor",
   build: buildTractor,
   clip: "how_it_works",
+  // How far it has travelled at time t, in metres: the world in the circle slides past by this much.
+  travel: (t) => 2 * Math.PI * REAR_R * 0.25 * t,
+  heading: "x",
   available: true,
   display: 4.6,
   views: {

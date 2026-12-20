@@ -2,7 +2,7 @@
 // in a tote (24 s loop). Feet stay planted: the floor slides by exactly the distance walked.
 import * as THREE from "three";
 import { keepLowPoly } from "../clean.js";
-import { arrowStream, box, cyl, node, span, track } from "../structures/sk.js";
+import { arrowStream, ball, box, cyl, lathe, limb, mat, node, span, track } from "../structures/sk.js";
 import {
   TAU,
   bakePoses,
@@ -11,7 +11,6 @@ import {
   during,
   legAngles,
   motorCan,
-  movingFloor,
   robotMats,
   smooth,
   strut,
@@ -41,10 +40,11 @@ const holding = (e) => smooth((e - 12.4) / 0.4) * (1 - smooth((e - 17) / 0.35));
 function buildHumanoid() {
   const scene = new THREE.Group();
   const root = node("humanoid", scene);
-  const M = robotMats();
+  const M = robotMats({ window: mat("#9fd8e8", { plain: true, glass: 0.16 }), cover: mat("#f0ece0", { noise: 3 }) });
   const r = node("pelvis", root);
   span(r, [-0.16, 0.87, -0.08], [0.16, 0.99, 0.08], M.joint);
-  span(r, [-0.17, 0.9400000000000001, -0.1], [0.17, 1, 0.1], M.cover);
+  limb(r, 0.1, 0.155, 0.1, M.cover, 0, 0.955, 0, 0.72);
+  limb(r, 0.157, 0.157, 0.018, M.motor, 0, 1.0, 0, 0.72);
   for (const e of [-1, 1]) motorCan(r, M, e * HIP_X, HIP_Y, 0, 0.055, 0.07, "x");
   motorCan(r, M, 0, 1.01, 0, 0.065, 0.06, "y");
   for (const e of [-1, 1])
@@ -61,13 +61,9 @@ function buildHumanoid() {
   const i = node("legs", root);
   const a = (e, t, r) => {
     for (const r of [-0.035, 0.035]) strut(e, [r, -0.02, 0], [r, -t + 0.03, 0], 0.022, M.frame, 0.07);
-    span(
-      e,
-      [Math.min(r * 0.045, r * 0.06), -t + 0.08, -0.06],
-      [Math.max(r * 0.045, r * 0.06), -0.06, 0.06],
-      M.cover,
-    );
-    span(e, [-0.045, -t * 0.55, -0.065], [0.045, -0.08, -0.05], M.cover2);
+    // A shaped cover on the front; the back stays open so the actuators can be seen working.
+    lathe(e, [[0.05, -t + 0.06], [0.062, -t * 0.62], [0.079, -t * 0.3], [0.07, -0.05]], M.cover, -Math.PI / 2, Math.PI, 6);
+    span(e, [r * 0.066 - 0.008, -t * 0.62, -0.02], [r * 0.066 + 0.008, -t * 0.26, 0.02], M.motor);
   };
   for (const [e, t] of [
     [-1, "R"],
@@ -75,8 +71,8 @@ function buildHumanoid() {
   ]) {
     const r = node(`legs_hip${t}`, i, e * HIP_X, HIP_Y, 0);
     a(r, THIGH, e);
-    cyl(r, 0.028, 0.12, M.motor, 0, -0.1, 0.06, "y", 8);
-    cyl(r, 0.012, 0.22, M.rod, 0, -0.27, 0.06, "y", 6);
+    cyl(r, 0.028, 0.12, M.motor, 0, -0.1, -0.04, "y", 8);
+    cyl(r, 0.012, 0.22, M.rod, 0, -0.27, -0.04, "y", 6);
     cable(
       r,
       [
@@ -89,6 +85,7 @@ function buildHumanoid() {
     );
     const o = node(`legs_knee${t}`, r, 0, -0.42, 0);
     cyl(o, 0.05, 0.13, M.joint, 0, 0, 0, "x", 8);
+    ball(o, 0.058, M.motor, 0, 0.005, 0.022); // knee cap
     a(o, SHIN, e);
     cyl(o, 0.026, 0.11, M.motor, 0, -0.1, -0.06, "y", 8);
     cyl(o, 0.011, 0.2, M.rod, 0, -0.26, -0.06, "y", 6);
@@ -118,13 +115,16 @@ function buildHumanoid() {
   strut(c, [0, 1.02, -0.07], [0, 1.45, -0.07], 0.05, M.frame);
   for (const e of [1.1, 1.22, 1.34]) span(c, [-0.17, e, -0.09], [0.17, e + 0.02, -0.07], M.frame);
   span(c, [-0.265, 1.4, -0.05], [SHOULDER_X, 1.46, 0.04], M.joint);
-  span(c, [-0.2, 1.03, -0.12], [0.2, SHOULDER_Y, -0.095], M.cover);
-  for (const e of [-1, 1])
-    span(c, [e * 0.2 - 0.012, 1.03, -0.12], [e * 0.2 + 0.012, SHOULDER_Y, 0.1], M.cover);
-  span(c, [-0.2, 1.3699999999999999, 0.08], [0.2, SHOULDER_Y, 0.11], M.cover);
-  span(c, [-0.2, 1.03, 0.08], [0.2, 1.1, 0.11], M.cover);
-  for (const e of [-1, 1])
-    span(c, [e * 0.185 - 0.02, 1.03, 0.08], [e * 0.185 + 0.02, SHOULDER_Y, 0.11], M.cover);
+  // Chest shell: wide at the shoulders, narrow at the waist, with a window over the battery and computer.
+  const shell = node("torso_shell", c);
+  shell.scale.z = 0.66;
+  const CHEST = [[0.145, 1.03], [0.165, 1.1], [0.205, 1.24], [0.222, 1.36], [0.19, 1.43], [0.1, 1.465]];
+  lathe(shell, CHEST, M.cover, 0.72, TAU - 1.44, 12, M.joint);
+  lathe(shell, CHEST.slice(0, 2), M.motor, -0.72, 1.44, 4);
+  lathe(shell, CHEST.slice(4), M.cover, -0.72, 1.44, 4);
+  lathe(shell, CHEST.slice(1, 5).map(([a, b]) => [a - 0.004, b]), M.window, -0.72, 1.44, 4);
+  for (const e of [-1, 1]) { const b = box(shell, 0.014, 0.33, 0.02, M.motor, e * 0.132, 1.25, 0.156); b.rotation.set(0.1, 0, -e * 0.11); }
+  box(c, 0.09, 0.02, 0.01, M.led, 0, 1.418, 0.137); // status light
   const l = s("battery");
   span(l, [-0.15, 1.1, -0.07], [0.15, 1.27, 0.06], M.batt);
   for (let e = 0; e < 5; e++)
@@ -144,12 +144,8 @@ function buildHumanoid() {
     const r = node(`arms_sh${t}`, d, e * SHOULDER_X, SHOULDER_Y, 0);
     motorCan(r, M, 0, 0, 0, 0.055, 0.09, "x");
     for (const e of [-0.03, 0.03]) strut(r, [0, -0.03, e], [0, -0.27, e], 0.04, M.frame, 0.018);
-    span(
-      r,
-      [Math.min(e * 0.035, e * 0.05), -0.25, -0.05],
-      [Math.max(e * 0.035, e * 0.05), -0.05, 0.05],
-      M.cover,
-    );
+    ball(r, 0.078, M.cover, e * 0.018, 0.012, 0); // shoulder cover
+    lathe(r, [[0.04, -0.26], [0.056, -0.16], [0.062, -0.05]], M.cover, e > 0 ? 0 : Math.PI, Math.PI, 6);
     cable(
       r,
       [
@@ -164,12 +160,8 @@ function buildHumanoid() {
     cyl(i, 0.042, 0.1, M.joint, 0, 0, 0, "x", 8);
     for (const e of [-0.025, 0.025]) strut(i, [0, -0.02, e], [0, -0.24, e], 0.035, M.frame, 0.016);
     for (const t of [-0.018, 0.018]) cyl(i, 0.013, 0.08, M.motor, e * 0.03, -0.1, t, "y", 6);
-    span(
-      i,
-      [Math.min(e * 0.03, e * 0.045), -0.24, -0.045],
-      [Math.max(e * 0.03, e * 0.045), -0.04, 0.045],
-      M.cover,
-    );
+    lathe(i, [[0.032, -0.25], [0.048, -0.12], [0.05, -0.03]], M.cover, e > 0 ? 0 : Math.PI, Math.PI, 6);
+    ball(i, 0.045, M.motor, e * 0.022, 0, 0);
     cable(
       i,
       [
@@ -198,10 +190,22 @@ function buildHumanoid() {
   }
   const p = node("head_neck", s("head"), 0, 1.48, 0);
   motorCan(p, M, 0, 0.02, 0, 0.04, 0.05, "y");
-  span(p, [-0.1, 0.06, -0.1], [0.1, 0.3, 0.11], M.cover);
-  span(p, [-0.085, 0.13, 0.105], [0.085, 0.24, 0.125], M.visor);
-  for (const e of [-0.04, 0.04]) cyl(p, 0.017, 0.012, M.lens, e, 0.19, 0.13, "z", 8);
-  for (const e of [-1, 1]) cyl(p, 0.035, 0.03, M.joint, e * 0.105, 0.18, 0, "x", 8);
+  // Head: a rounded helmet with a wide dark face screen; two cameras glow behind it like eyes.
+  limb(p, 0.07, 0.102, 0.09, M.cover, 0, 0.095, 0, 1.1);
+  limb(p, 0.102, 0.108, 0.12, M.cover, 0, 0.195, 0, 1.1);
+  ball(p, 0.108, M.cover, 0, 0.255, 0, 0.62).scale.z = 1.1;
+  const face = node("head_face", p, 0, 0, 0.004);
+  face.scale.z = 1.1;
+  lathe(face, [[0.098, 0.1], [0.112, 0.15], [0.114, 0.23], [0.104, 0.265]], M.visor, -1.05, 2.1, 6);
+  for (const e of [-1, 1]) {
+    cyl(p, 0.024, 0.012, M.led, e * 0.042, 0.195, 0.121, "z", 8);
+    cyl(p, 0.013, 0.016, M.lens, e * 0.042, 0.195, 0.123, "z", 8);
+    cyl(p, 0.04, 0.024, M.motor, e * 0.11, 0.185, 0, "x", 8);
+    cyl(p, 0.022, 0.03, M.joint, e * 0.112, 0.185, 0, "x", 8);
+  }
+  box(p, 0.05, 0.008, 0.01, M.led, 0, 0.135, 0.118); // a small smile
+  box(p, 0.012, 0.09, 0.012, M.joint, 0.112, 0.25, -0.01); // antenna
+  box(p, 0.02, 0.02, 0.02, M.motor, 0.112, 0.3, -0.01);
   const m = s("wiring");
   const h = {
     shR: [
@@ -229,14 +233,6 @@ function buildHumanoid() {
   const g = node("life", root);
   g.scale.setScalar(0);
   const _ = [track("life", "scale", DUR, () => 1)];
-  _.push(
-    movingFloor(g, "floor", M, walked, DUR, {
-      w: 1.3,
-      z0: -2.5,
-      z1: 3.5,
-      p: 0.5,
-    }),
-  );
   const v = node("table", g);
   span(v, [-0.32, 0.7999999999999999, -0.2], [0.32, TABLE_Y, 0.2], M.frame);
   for (const [e, t] of [
@@ -422,6 +418,9 @@ export const HUMANOID = {
   world: "forge",
   build: buildHumanoid,
   clip: "how_it_works",
+  // How far it has travelled at time t, in metres: the world in the circle slides past by this much.
+  travel: walked,
+  heading: "z",
   available: true,
   display: 3.6,
   views: {

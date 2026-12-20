@@ -7,7 +7,6 @@ import "@fontsource/vt323/400.css";
 import { assetUrl } from "../core/paths.js";
 import { onLanguage, t } from "../core/text.js";
 import { MACHINES } from "./machines.js";
-import { CLEAN } from "./clean.js";
 import { convertModel, createPixelPass, ps1Basic, tint } from "./ps1.js";
 import { FANFARE, SFX } from "./sfx.js";
 import { LIME, buildLights, buildWorkshop, makeCrate, makePedestal, makeStage } from "./workshop.js";
@@ -30,6 +29,9 @@ import { MED } from "./med.js";
 import { CHEM_PEDESTALS, CHEM_PED_SCALE, buildChemPlant } from "./chemplant.js";
 import { CHEM } from "./chem.js";
 import { ROBOTS } from "./robots.js";
+import { ACCESS_CSS, createAccess } from "./access.js";
+import { createLearn } from "./learn.js";
+import { DISC, DISC_R, buildDiorama, miniGround } from "./diorama.js";
 import { FORGE_PEDESTALS, FORGE_PED_SCALE, buildForge } from "./forge.js";
 
 const WORLDS = [{ id: "workshop" }, { id: "forge" }, { id: "yard" }, { id: "space" }, { id: "power" }, { id: "med" }, { id: "chem" }];
@@ -96,11 +98,11 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   scene.background = new THREE.Color("#0c0c11");
   const prevTone = renderer.toneMapping;
   renderer.toneMapping = THREE.NoToneMapping;
-  const pixel = createPixelPass(renderer, 270);
+  const pixel = createPixelPass(renderer, 360);
   const lights = buildLights();
   scene.add(lights);
-  // The clean look has real shadows: the main light casts them and follows what the camera looks at.
-  const sun = CLEAN ? lights.children.find((l) => l.isDirectionalLight && l.castShadow === false && l.intensity > 2) : null;
+  // Real shadows: the main light casts them and follows what the camera looks at.
+  const sun = lights.children.find((l) => l.isDirectionalLight && l.intensity > 2);
   if (sun) {
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -147,7 +149,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
 
   // ---------------------------------------------------------------- HUD
   const style = document.createElement("style");
-  style.textContent = CSS;
+  style.textContent = CSS + ACCESS_CSS;
   const hud = document.createElement("div");
   hud.id = "diy";
   ui.append(style, hud);
@@ -165,7 +167,8 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   const tabs = el("div", { id: "tabs" }, top);
   const tabBtn = {};
   for (const m of ["explore", "how", "build"]) tabBtn[m] = el("button", { className: "btn hit" }, tabs);
-  el("div", { style: "width:90px" }, top);
+  const testBtn = el("button", { className: "btn hit" }, tabs);
+  const accessTop = el("button", { className: "btn hit", textContent: "Aa" }, top);
   const mname = el("div", { id: "mname", className: "px hidden" });
   const card = el("div", { id: "card", className: "hidden hit" });
   const cardH = el("h2", {}, card);
@@ -178,6 +181,86 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   const labels = el("div", { style: "position:absolute;inset:0" });
   const modal = el("div", { id: "modal", className: "hidden hit" });
   const daily = createDaily({ saves });
+  const access = createAccess({ saves, hud, el, modal, sfx });
+  accessTop.onclick = () => { sfx("tab"); access.open(); };
+  const learn = createLearn({
+    saves, el, modal, sfx,
+    onGoLearn: () => { if (mode === "how") drawBar(); else setMode("how"); },
+    onShow: (id) => { setMode("explore"); const n = nodeOf(id); if (n) select({ id, node: n }); },
+    onClose: () => testBtn.focus(),
+  });
+  testBtn.onclick = () => { if (!current) return; sfx("tab"); closeList(); learn.open(current.def); };
+  // Everything that can be clicked in 3D can also be picked from a list of buttons.
+  const list = el("div", { id: "list", className: "hidden hit" });
+  const closeList = () => list.classList.add("hidden");
+  const nodeOf = (id) => {
+    let found = null;
+    current.modelRoot.traverse((o) => { if (!found && o !== current.modelRoot && o.name.startsWith(id)) found = o; });
+    return found;
+  };
+  function drawList() {
+    list.replaceChildren();
+    const building = mode === "build" && !buildDone;
+    el("h3", { textContent: t(building ? "game.list.build" : "game.list.parts") }, list);
+    if (building) {
+      const left = steps.map((s, i) => i).filter((i) => !steps[i].placed);
+      for (const i of left.sort((a, b) => ((a * 7 + 3) % 11) - ((b * 7 + 3) % 11))) {
+        const pid = stepPart(steps[i]);
+        const b = el("button", { className: "btn hit", textContent: pid ? partName(pid) : `${i + 1}` }, list);
+        b.onclick = () => { if (i === stepIdx) { place(i); if (stepIdx < steps.length) { drawList(); list.querySelector("button")?.focus(); } else closeList(); } else wrong(i); };
+      }
+    } else
+      for (const id of current.def.parts) {
+        const node = nodeOf(id);
+        if (!node) continue;
+        const b = el("button", { className: "btn hit", textContent: partName(id) }, list);
+        b.onclick = () => { sfx("click"); select({ id, node }); };
+      }
+  }
+  function toggleList() {
+    sfx("click");
+    if (!list.classList.toggle("hidden")) { drawList(); list.querySelector("button")?.focus(); }
+  }
+  function openMachineList() {
+    modal.replaceChildren();
+    const p = el("div", { className: "panel" }, modal);
+    p.setAttribute("role", "dialog");
+    p.setAttribute("aria-modal", "true");
+    p.setAttribute("aria-label", t("game.list.machines"));
+    el("h2", { textContent: t("game.list.machines") }, p);
+    const grid = el("div", { className: "machines" }, p);
+    for (const w of WORLDS) {
+      const c = el("div", {}, grid);
+      el("h3", { textContent: t(`game.world.${w.id}`) }, c);
+      for (const q of peds.filter((x) => x.world === w.id && x.def.available)) {
+        const b = el("button", { className: "btn hit", textContent: t(`game.${q.def.id}.name`) + (isBuilt(q.def.id) ? " ✔" : "") }, c);
+        b.onclick = () => { sfx("click"); modal.classList.add("hidden"); enterMachine(q.def.id); tabBtn.explore.focus(); };
+      }
+    }
+    const c = el("button", { className: "btn hit", textContent: t("game.close"), style: "margin-top:16px" }, p);
+    c.onclick = () => { sfx("click"); modal.classList.add("hidden"); };
+    modal.classList.remove("hidden");
+    grid.querySelector("button").focus();
+  }
+  const listBtn = () => {
+    const b = el("button", { className: "btn hit", textContent: t("game.list.button") }, bar);
+    b.onclick = toggleList;
+  };
+  function onKey(e) {
+    if (guide.isOpen() || builds.isOpen() || rewards.isActive()) return;
+    if (e.key === "Escape") {
+      if (!modal.classList.contains("hidden")) modal.classList.add("hidden");
+      else if (!list.classList.contains("hidden")) closeList();
+      else if (screen === "machine") goHome();
+    } else if (e.key === "Tab" && !modal.classList.contains("hidden")) {
+      // Keep the keyboard inside an open window.
+      const f = [...modal.querySelectorAll("button:not(:disabled),a[href]")];
+      if (!f.length) return;
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey ? i <= 0 : i === f.length - 1) { e.preventDefault(); f[e.shiftKey ? f.length - 1 : 0].focus(); }
+    }
+  }
+  window.addEventListener("keydown", onKey);
   const fanfare = () => FANFARE.forEach((f, i) => later(() => audio?.sfx?.([0.5, 0, f, 0, 0.06, 0.12, 2, 1], { bus: "ui" }), i * 110));
   const rewards = createRewards({ renderer, hud, sfx, fanfare, daily });
   const guide = createGuide({
@@ -193,13 +276,17 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   // Home entry points: MY BUILDS with the streak, and today's task.
   const hcorner = el("div", { id: "hcorner", className: "hit" });
   const buildsBtn = el("button", { className: "btn hit" }, hcorner);
+  const machinesBtn = el("button", { className: "btn hit" }, hcorner);
+  machinesBtn.onclick = () => { sfx("tab"); openMachineList(); };
+  const accessBtn = el("button", { className: "btn hit" }, hcorner);
+  accessBtn.onclick = () => { sfx("tab"); access.open(); };
   const hstreak = el("div", { className: "hstreak" }, hcorner);
   buildsBtn.onclick = () => { sfx("tab"); builds.open(); };
   const todayCard = el("div", { id: "today", className: "hit" });
   const wearGear = () => ziji.setGear(Object.fromEntries(GEAR.map((g) => [g, daily.wearing(g)])));
   wearGear();
   daily.onChange(() => { wearGear(); drawHome(); });
-  if (import.meta.env?.DEV) { window.__openGuide = (id, page) => guide.open(id, { page }); window.__reward = (u) => rewards.push(u); window.__dbg = () => ({ scene, camera, yard, peds, stage, enterMachine, setMode }); } // checks only, never in a build
+  if (import.meta.env?.DEV) { window.__openGuide = (id, page) => guide.open(id, { page }); window.__reward = (u) => rewards.push(u); window.__dbg = () => ({ scene, camera, yard, peds, stage, enterMachine, setMode, target: controls.target, jump: (x) => { current.mixer.setTime(x); paused = true; } }); } // checks only, never in a build
 
   // ---------------------------------------------------------------- worlds
   const worlds = createWorlds({
@@ -312,7 +399,10 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     const ps = 2.1 / maxDim;
     copy.scale.setScalar(ps);
     copy.position.set(-center.x * ps, -box.min.y * ps, -center.z * ps);
-    ped.spin.add(copy);
+    const floor = miniGround(def.id);
+    floor.position.y = 0.012;
+    copy.position.y += 0.015;
+    ped.spin.add(floor, copy);
     // Stage copy.
     const scale = (def.display ?? DISPLAY) / maxDim;
     root.scale.setScalar(scale);
@@ -324,9 +414,59 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     const action = clip ? mixer.clipAction(clip) : null;
     const pickables = [];
     modelRoot.traverse((o) => o.isMesh && pickables.push(o));
-    const m = { def, root, modelRoot, scale, maxDim, size, mixer, action, rest, pickables, offsets: new Map() };
+    const m = { def, root, modelRoot, scale, maxDim, size, mixer, action, rest, pickables, offsets: new Map(), baseY: root.position.y, faded: [] };
     machines[def.id] = m;
     if (pendingEnter === def.id) enterMachine(def.id, pendingMode);
+  }
+  // ---------------------------------------------------------------- the world in the circle
+  let disc = null; // the current machine's world
+  let discD = 0; // how far the machine has travelled, in stage units
+  let discT = 0;
+  function showWorld(m) {
+    if (!m.disc) {
+      const [hx, hz] = [(m.size.x * m.scale) / 2, (m.size.z * m.scale) / 2];
+      m.disc = buildDiorama(m.def.id, [hx, hz], { R: THREE.MathUtils.clamp(Math.max(hx, hz) + 1.1, DISC_R, 4.6), dir: m.def.heading });
+      m.disc.root.position.y = STAGE_TOP + 0.012;
+    }
+    hideWorld();
+    disc = m.disc;
+    discD = discT = 0;
+    stage.add(disc.root);
+    stage.userData.setRadius(disc.R);
+    DISC.center.value.set(stage.position.x, stage.position.z);
+    DISC.radius.value = disc.R;
+    disc.setMoving(0);
+  }
+  function hideWorld() {
+    disc?.root.removeFromParent();
+    disc = null;
+  }
+  /** Follows the machine's own clock: ground slides by as far as it has driven, a boat rides its sea. */
+  function moveWorld(m, dt) {
+    const how = mode === "how" || (mode === "build" && buildDone);
+    const t = how && m.action ? m.action.time : 0;
+    if (m.def.travel) {
+      const dur = m.action?.getClip().duration ?? 1;
+      discD += (t >= discT ? m.def.travel(t) - m.def.travel(discT) : m.def.travel(dur) - m.def.travel(discT) + m.def.travel(t)) * m.scale;
+      discT = t;
+      disc.setMoving(discD);
+    }
+    const dive = m.def.float ? m.def.float(t) : 0;
+    if (m.def.float) m.root.position.y = m.baseY + (mode === "build" && !buildDone ? 0 : dive + (access.calm() ? 0 : Math.sin(time * 1.1) * 0.02));
+    disc.update(access.calm() ? 0 : time);
+  }
+  // See-through bodies: the parts named in def.xray turn to glass, so the people and machinery inside show.
+  let seeThrough = true;
+  function fade(m, on) {
+    for (const f of m.faded) Object.assign(f.mat, f.was, { needsUpdate: true });
+    m.faded = [];
+    if (!on || !m.def.xray) return;
+    for (const top of m.modelRoot.children.filter((n) => m.def.xray.some((p) => n.name.startsWith(p))))
+      top.traverse((o) => {
+        if (!o.isMesh || o.material.transparent) return;
+        m.faded.push({ mat: o.material, was: { transparent: false, opacity: 1, depthWrite: true } });
+        Object.assign(o.material, { transparent: true, opacity: 0.2, depthWrite: false, needsUpdate: true });
+      });
   }
   const restore = (m) => {
     for (const [o, r] of m.rest) {
@@ -371,6 +511,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   function speak(key, params) {
     speech = { full: t(key, params), shown: 0, key, params };
     ziji.talk();
+    access.say(speech.full);
   }
 
   // ---------------------------------------------------------------- state
@@ -402,6 +543,8 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     tabBtn.explore.textContent = t("game.tab.explore");
     tabBtn.how.textContent = t("game.tab.how");
     tabBtn.build.textContent = t("game.tab.build");
+    testBtn.textContent = t("game.learn.tab");
+    accessTop.setAttribute("aria-label", t("game.access.title"));
     hideBtn.textContent = t("game.hide_part");
     if (current) mname.textContent = t(`game.${current.def.id}.name`);
     if (selected && current) {
@@ -426,6 +569,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     bar.classList.toggle("hidden", !mode);
     if (mode === "explore") {
       el("span", { className: "note", textContent: t("game.explore_hint") }, bar);
+      listBtn();
       if (hidden.size) {
         const b = el("button", { className: "btn hit", textContent: t("game.show_all") }, bar);
         b.onclick = () => { sfx("click"); showAll(); };
@@ -445,6 +589,11 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
         if (!paused) speak(slow ? zk("slow") : zk("how"));
         drawBar();
       };
+      if (current.def.xray) {
+        const x = el("button", { className: "btn hit" + (seeThrough ? " on" : ""), textContent: t("game.see_through") }, bar);
+        x.setAttribute("aria-pressed", seeThrough);
+        x.onclick = () => { sfx("click"); seeThrough = !seeThrough; fade(current, seeThrough); drawBar(); };
+      }
       if (hidden.size) {
         const b = el("button", { className: "btn hit", textContent: t("game.show_all") }, bar);
         b.onclick = () => { sfx("click"); showAll(); };
@@ -452,6 +601,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     } else if (mode === "build") {
       if (!buildDone) {
         el("div", { className: "step", textContent: stepLine(stepIdx) }, bar);
+        listBtn();
       } else {
         const g = el("button", { className: "btn hit on", textContent: t("game.tutorial_button") }, bar);
         g.onclick = () => { sfx("tab"); openTutorial(); };
@@ -509,6 +659,8 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     todayCard.classList.toggle("hidden", !onHome);
     if (!onHome) return;
     buildsBtn.textContent = t("game.daily.my_builds");
+    machinesBtn.textContent = t("game.list.machines");
+    accessBtn.textContent = t("game.access.button");
     const s = daily.streak().count;
     hstreak.replaceChildren();
     hstreak.classList.toggle("off", !s);
@@ -555,6 +707,8 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     home.visible = true;
     for (const w of Object.values(worldPeds)) w.visible = true;
     for (const w of Object.values(worldGroup)) w.visible = true;
+    closeList();
+    hideWorld();
     stage.position.x = 0;
     stage.visible = false;
     title.classList.remove("hidden");
@@ -590,6 +744,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     for (const w of Object.values(worldPeds)) w.visible = false;
     for (const [id, w] of Object.entries(worldGroup)) w.visible = id === wid;
     stage.visible = true;
+    showWorld(m);
     title.classList.add("hidden");
     top.classList.remove("hidden");
     mname.classList.remove("hidden");
@@ -614,6 +769,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     drag = null;
     removeGhost();
     m.action?.stop();
+    fade(m, false);
     for (const [, r] of m.offsets) r.set(0, 0, 0);
     restore(m);
     paused = false;
@@ -625,7 +781,11 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   function enterMode(next) {
     mode = next;
     setTabs();
+    closeList();
     const m = current;
+    disc?.setScenery(next !== "build");
+    fade(m, next === "how" && seeThrough);
+    if (m.def.float) m.root.position.y = m.baseY;
     const sx = new THREE.Vector3(stage.position.x, 0, 0);
     controls.maxDistance = 20;
     const look = new THREE.Vector3(0, STAGE_TOP + m.size.y * m.scale * 0.45, 0).add(sx);
@@ -678,6 +838,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     cardP.textContent = t(`game.${current.def.id}.info.${part.id}`);
     card.classList.remove("hidden");
     speech = { full: t(`game.${current.def.id}.info.${part.id}`), shown: 0, key: `game.${current.def.id}.info.${part.id}`, params: null };
+    access.say(`${cardH.textContent}. ${cardP.textContent}`);
     ziji.talk();
   }
   function showAll(quiet) {
@@ -787,6 +948,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
 
   function complete() {
     buildDone = true;
+    disc?.setScenery(true);
     restore(current);
     current.action?.reset().play();
     if (progress) {
@@ -984,12 +1146,13 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
           // Narrow screens pull back to fit the row of pedestals; wide ones keep the 3:2 framing.
           const fit = THREE.MathUtils.clamp(1.25 / camera.aspect, 0.84, 1.15);
           const wx = worlds.camX();
-          camera.position.set(wx + HOME_CAM.x + Math.sin(time * 0.25) * 0.5, HOME_CAM.y * fit + Math.sin(time * 0.33) * 0.12, HOME_CAM.z * fit);
+          const sway = access.calm() ? 0 : 1;
+          camera.position.set(wx + HOME_CAM.x + Math.sin(time * 0.25) * 0.5 * sway, HOME_CAM.y * fit + Math.sin(time * 0.33) * 0.12 * sway, HOME_CAM.z * fit);
           controls.target.copy(HOME_LOOK).setX(HOME_LOOK.x + wx);
         }
         camera.lookAt(controls.target);
         peds.forEach((p, i) => {
-          p.spin.rotation.y += dt * 0.45;
+          if (!access.calm()) p.spin.rotation.y += dt * 0.45;
           p.hover += ((i === hovered ? 1 : 0) - p.hover) * Math.min(1, dt * 10);
           const { ring, glow } = p.group.userData;
           ring.scale.setScalar(1 + p.hover * 0.08);
@@ -1024,6 +1187,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       if (current) {
         const running = (mode === "how" && !paused) || (mode === "build" && buildDone);
         if (running) current.mixer.update(dt * (mode === "how" && slow ? 0.25 : 1));
+        if (disc) moveWorld(current, dt);
       }
 
       // Build tweens and offsets.
@@ -1081,13 +1245,18 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       if (rewards.isActive()) rewards.render();
       else if (guide.isOpen()) guide.render();
       else if (builds.isOpen()) rewards.renderPreview(builds.previewEl());
-      else pixel.render(scene, camera);
+      else {
+        access.steady();
+        pixel.render(scene, camera);
+      }
     },
     save() {
       return { screen, machine: current?.def.id ?? pendingEnter, mode: mode ?? pendingMode, world: worlds.current() };
     },
     dispose() {
       for (const id of timers) clearTimeout(id);
+      window.removeEventListener("keydown", onKey);
+      access.dispose();
       guide.dispose();
       builds.dispose();
       worlds.dispose();

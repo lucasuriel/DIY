@@ -143,11 +143,18 @@ export function makeCrate() {
 /** The machine screen's turntable. */
 export function makeStage() {
   const g = new THREE.Group();
-  cyl(3.6, 3.8, 0.25, 8, ps1Mat({ map: pixelTexture("#22222b", { noise: 5, line: "#2f2f3a", every: 8, seed: 12 }) }), 0, 0.12, 0, g);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.05, 3, 8), ps1Basic({ color: LIME }));
+  g.name = "stage";
+  cyl(3.6, 3.8, 0.25, 24, ps1Mat({ map: pixelTexture("#22222b", { noise: 5, line: "#2f2f3a", every: 8, seed: 12 }) }), 0, 0.12, 0, g);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.05, 4, 24), ps1Basic({ color: LIME }));
   ring.rotation.x = Math.PI / 2;
   ring.rotation.z = Math.PI / 8;
   ring.position.y = 0.26;
   g.add(ring);
+  // A long machine (a runway, a bridge) gets a wider circle.
+  const base = g.children[0];
+  g.userData.setRadius = (R) => {
+    base.scale.set(R / 3.6, 1, R / 3.6);
+    ring.scale.set(R / 3.6, R / 3.6, 1);
+  };
   return g;
 }

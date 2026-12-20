@@ -1,7 +1,8 @@
-// The clean look (the default): full-resolution drawing, round shapes, smooth shading, sharp textures
-// and real shadows. Add ?look=ps1 to the address for the original 1998-console look.
+// Two looks. PS1 (the default, see ps1.js): chunky facets, pixel textures, dithered color. Clean: add
+// ?look=clean to the address for full-resolution drawing, round shapes and smooth shading.
+// Both have real shadows.
 import * as THREE from "three";
-export const CLEAN = typeof location > "u" || !/[?&]look=ps1\b/.test(location.search);
+export const CLEAN = typeof location < "u" && /[?&]look=clean\b/.test(location.search);
 const polished = new WeakSet();
 const LOW_SEG = 8;
 function lowPolyGeometry(e) {
@@ -130,18 +131,22 @@ function roundGeometry(e) {
   return null;
 }
 const rounded = new WeakMap();
+const at = new THREE.Vector3();
+const high = (o) => o.getWorldPosition(at).y > 3 && !inStage(o);
+const inStage = (o) => { for (; o; o = o.parent) if (o.name === "stage") return true; return false; };
 export function polish(e) {
-  if (CLEAN)
     e.traverse((e) => {
-      if (!e.isMesh || polished.has(e) || (polished.add(e), e.userData.lowPoly)) return;
+      if (!e.isMesh || polished.has(e) || (polished.add(e), false)) return;
       if (!(
         e.material?.transparent ||
         e.material?.isMeshBasicMaterial ||
         e.material?.isMeshBasicNodeMaterial
       )) {
-        e.castShadow = true;
+        // Lamps and beams high up in a room would throw odd shapes onto the circle below.
+        e.castShadow = !high(e);
         e.receiveShadow = true;
       }
+      if (!CLEAN || e.userData.lowPoly) return;
       const t = e.geometry;
       if (t && !e.isInstancedMesh && !e.isSkinnedMesh && !e.morphTargetInfluences) {
         let n = rounded.get(t);

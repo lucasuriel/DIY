@@ -26,10 +26,27 @@ PS1-era low-poly, 1998 console. Chunky faceted models, pixelated textures, sligh
 dark charcoal #1A1A22 world, neon lime #39FF14 highlights. Big simple readable menus, chunky pixel
 text. Short snappy sound on every click.
 
-### Clean look (now the default)
-Full-resolution drawing with 4x anti-aliasing, round shapes with smooth shading, flat crisp textures
-and real shadows (src/clean.js). Same menus, colors and pixel lettering. Add ?look=ps1 to the address
-for the original PS1 look.
+### PS1 look (the default)
+Drawn at 360 lines with hard pixels, vertex wobble, flat facets, painted pixel textures and 15-bit
+color with an ordered dither (src/ps1.js), plus real shadows. Add ?look=clean for the smooth look.
+
+### The world in the circle
+Every machine stands in the place it belongs (src/diorama.js, HOME_OF): a painted pixel ground and
+low-poly scenery. Vehicles and walking robots have moving worlds, which slide past by exactly the
+distance travelled (`travel` in the machine's definition). `float` lets a boat ride its sea.
+Scenery stays low in front and is hidden while parts are spread out for the build.
+
+### People and see-through bodies
+People come from person() in src/structures/sk.js: shoulders set into the chest, elbows, knees,
+hands and a face. Parts listed in a machine's `xray` turn to glass in How It Works, so crew and
+machinery inside show; SEE-THROUGH switches it off.
+
+## Learning and access
+- TEST ME (src/learn.js): the same 4 "which part does this job?" questions before and after, made
+  from the part descriptions. "Not sure yet" is always an answer. Kept on the device only.
+- EASY ACCESS (src/access.js): read aloud, easy-read letters, calm motion.
+- ALL MACHINES and PARTS LIST: everything the mouse does to a model, from the keyboard.
+- public/lite (scripts/lite.mjs, made on each build): every lesson as a small page of text.
 
 ## Worlds
 Workshop (car, motorcycle, airplane, tractor, submarine), Bot Forge (robot arm, 3D printer, prosthetic

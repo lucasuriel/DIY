@@ -62,7 +62,7 @@ export function buildDish() {
   const root = node("dish", scene);
   const M = {
     concrete: mat("#8f8a80", { noise: 7 }),
-    dirt: mat("#3a2e22", { noise: 9 }),
+    dirt: mat("#a67c46", { noise: 9 }),
     ped: mat("#c3ccd0", { noise: 5, line: "#a9b3b8", every: 8 }),
     steel: mat("#7f8f9a", { noise: 4 }),
     dark: mat("#2b2b35", { noise: 3 }),

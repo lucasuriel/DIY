@@ -11,7 +11,6 @@ import {
   during,
   legAngles,
   motorCan,
-  movingFloor,
   robotMats,
   smooth,
   strut,
@@ -194,14 +193,6 @@ function buildQuadruped() {
   const _ = [track("life", "scale", DUR, () => 1)];
   const v = node("floor_r", g);
   v.rotation.y = Math.PI / 2;
-  _.push(
-    movingFloor(v, "floor", M, trotted, DUR, {
-      w: 1,
-      z0: -2.4,
-      z1: 3,
-      p: 0.4,
-    }),
-  );
   const y = node("can", g);
   cyl(y, 0.05, CAN_H, M.motor, 0, 0, 0, "y", 8);
   cyl(y, 0.051, 0.03, M.cover, 0, CAN_H * 0.15, 0, "y", 8);
@@ -335,6 +326,9 @@ export const QUADRUPED = {
   world: "forge",
   build: buildQuadruped,
   clip: "how_it_works",
+  // How far it has travelled at time t, in metres: the world in the circle slides past by this much.
+  travel: trotted,
+  heading: "x",
   available: true,
   display: 3.4,
   views: {

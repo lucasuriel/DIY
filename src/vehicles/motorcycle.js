@@ -1,8 +1,7 @@
 // MOTORCYCLE: engine, chain drive, suspension and wheels, with a 12 s How It Works loop. Units are metres.
 import * as THREE from "three";
 import { keepLowPoly } from "../clean.js";
-import { movingFloor } from "../robots/kit.js";
-import { arrowStream, box, cyl, hose, mat, merge, node, pipe, prism, span, track } from "../structures/sk.js";
+import { arrowStream, box, cyl, hose, lathe, mat, merge, node, pipe, prism, span, track } from "../structures/sk.js";
 import { TAU, ring, spinTrack, wheel } from "./kit.js";
 const DUR = 12;
 const WHEEL_R = 0.32;
@@ -145,30 +144,59 @@ function buildMotorcycle() {
   cyl(i, 0.035, 0.16, M.frame, a[0], a[1], 0, "y", 12).rotation.z = 0.42;
   cyl(i, 0.03, 0.22, M.dark, o[0], o[1], 0, "z", 12);
   merge(i);
+  // ENGINE: one cylinder, cut open on your side. Everything lines up on the cylinder's axis, which
+  // leans 0.3 rad forward from the crank. The back half of the barrel stays, with its cooling fins.
   const s = node("engine", root);
-  const c = node("engine_case", s);
-  span(c, [-0.16, 0.26, -0.12], [0.14, 0.52, 0.06], M.engine);
-  span(c, [-0.16, 0.26, 0.06], [0.14, 0.29, 0.1], M.cut);
-  span(c, [-0.16, 0.49, 0.06], [0.14, 0.52, 0.1], M.cut);
-  const l = node("engine_cylinder", s);
-  l.position.set(r[0] + 0.02, r[1] + 0.1, 0);
+  const AX = [Math.sin(0.3), Math.cos(0.3)];
+  const half = (parent, profile, m, seg = 8) => lathe(parent, profile, m, Math.PI / 2, Math.PI, seg);
+  const c = node("engine_case", s, r[0], r[1], 0);
+  cyl(c, 0.15, 0.07, M.engine, 0, 0, -0.075, "z", 12); // crankcase: the back wall and a cut rim
+  ring(c, 0.142, 0.016, M.cut, 0, 0, -0.03, "z", 14);
+  ring(c, 0.15, 0.022, M.engine, 0, 0, -0.045, "z", 14);
+  cyl(c, 0.045, 0.02, M.brass, 0, 0, -0.035, "z", 10); // main bearing
+  for (let e = 0; e < 5; e++) { const a = 0.9 + e * 1.15; cyl(c, 0.012, 0.03, M.chrome, Math.cos(a) * 0.15, Math.sin(a) * 0.15, -0.03, "z", 6); }
+  span(c, [-0.1, -0.175, -0.1], [0.1, -0.13, 0.03], M.dark); // sump
+  const l = node("engine_cylinder", s, r[0] + AX[0] * 0.1, r[1] + AX[1] * 0.1, 0);
   l.rotation.z = -0.3;
-  span(l, [-0.08, 0, -0.08], [-0.06, 0.28, 0.06], M.fin);
-  span(l, [0.06, 0, -0.08], [0.08, 0.28, 0.06], M.fin);
-  span(l, [-0.08, 0, -0.08], [0.08, 0.28, -0.06], M.fin);
-  for (let e = 0; e < 6; e++) span(l, [-0.11, 0.04 + e * 0.04, -0.1], [0.11, 0.055 + e * 0.04, 0.02], M.fin);
-  span(l, [-0.1, 0.28, -0.1], [0.1, 0.36, 0.06], M.engine);
-  cyl(l, 0.012, 0.06, M.chrome, 0, 0.38, -0.01, "y", 8);
-  cyl(l, 0.03, 0.06, M.dark, -0.12, 0.31, -0.02, "x", 10);
+  half(l, [[0.073, 0], [0.073, 0.2]], M.chrome);
+  for (let e = 0; e < 7; e++) half(l, [[0.074, 0.012 + e * 0.027], [0.128 - (e === 0 ? 0.02 : 0), 0.012 + e * 0.027], [0.128 - (e === 0 ? 0.02 : 0), 0.024 + e * 0.027], [0.074, 0.024 + e * 0.027]], e % 2 ? M.fin : M.alu);
+  for (const e of [-1, 1]) span(l, [e * 0.08 - 0.008, 0, -0.01], [e * 0.08 + 0.008, 0.2, 0.004], M.cut); // the cut edge
+  half(l, [[0.001, 0.275], [0.1, 0.275], [0.12, 0.25], [0.12, 0.205], [0.001, 0.205]], M.engine); // cylinder head
+  span(l, [-0.115, 0.205, -0.01], [0.115, 0.22, 0.004], M.cut);
+  for (const e of [-1, 1]) {
+    cyl(l, 0.009, 0.09, M.chrome, e * 0.04, 0.245, 0.008, "y", 6).rotation.z = -e * 0.3; // valves
+    cyl(l, 0.022, 0.008, M.chrome, e * 0.032, 0.204, 0.008, "y", 8);
+    cyl(l, 0.018, 0.03, M.brass, e * 0.055, 0.29, 0.008, "y", 8).rotation.z = -e * 0.3; // valve springs
+  }
+  cyl(l, 0.012, 0.05, M.paint2, 0, 0.295, 0.004, "y", 8); // spark plug: white insulator, steel thread
+  cyl(l, 0.015, 0.03, M.chrome, 0, 0.26, 0.004, "y", 6);
+  cyl(l, 0.005, 0.03, M.brass, 0, 0.212, 0.01, "y", 6);
+  cyl(l, 0.032, 0.09, M.dark, -0.15, 0.24, -0.03, "x", 10); // carburettor
   merge(l);
-  const u = node("engine_crank", s, r[0], r[1], 0.04);
-  cyl(u, 0.07, 0.03, M.chrome, 0, 0, 0, "z", 20);
-  cyl(u, 0.015, 0.05, M.dark, 0.045, 0, 0, "z", 8);
+  // Crank: a disc with its counterweight opposite the pin.
+  const u = node("engine_crank", s, r[0], r[1], 0);
+  cyl(u, 0.062, 0.016, M.chrome, 0, 0, -0.018, "z", 12);
+  const PIN = [0.045 * Math.cos(1.2), 0.045 * Math.sin(1.2)];
+  prism(u, [[-0.05, 0.035], [-0.105, 0.0], [-0.1, -0.06], [-0.06, -0.1], [0, -0.105], [0.035, -0.05]].map(([x, y]) => { const k = 1.2 - Math.PI / 4; return [x * Math.cos(k) - y * Math.sin(k), x * Math.sin(k) + y * Math.cos(k)]; }), 0.014, M.fin, 0, 0, -0.018);
+  cyl(u, 0.016, 0.05, M.dark, PIN[0], PIN[1], 0.004, "z", 8);
+  cyl(u, 0.02, 0.012, M.brass, 0, 0, -0.005, "z", 8);
+  merge(u);
+  // Piston: a crown, three ring grooves and a skirt, with the pin the rod swings on.
   const d = node("engine_piston", s);
-  cyl(d, 0.065, 0.07, M.alu, 0, 0, 0, "y", 16);
-  for (const e of [0.02, 0]) cyl(d, 0.066, 0.008, M.dark, 0, e, 0, "y", 16);
+  cyl(d, 0.07, 0.034, M.alu, 0, 0.012, 0, "y", 12);
+  cyl(d, 0.06, 0.008, M.fin, 0, 0.033, 0, "y", 12);
+  for (const e of [0.022, 0.01, -0.002]) cyl(d, 0.0715, 0.005, M.dark, 0, e, 0, "y", 12);
+  half(d, [[0.069, -0.035], [0.069, -0.004]], M.alu, 8);
+  cyl(d, 0.013, 0.1, M.brass, 0, -0.035, 0, "z", 8);
+  merge(d);
+  // Connecting rod: big end on the crank, small end on the piston's pin.
   const f = node("engine_rod", s);
-  box(f, 0.022, 0.16, 0.02, M.chrome, 0, 0.08, 0);
+  box(f, 0.026, 0.13, 0.014, M.chrome, 0, 0.08, 0);
+  box(f, 0.01, 0.1, 0.018, M.fin, 0, 0.08, 0);
+  cyl(f, 0.029, 0.018, M.chrome, 0, 0, 0, "z", 10);
+  cyl(f, 0.021, 0.018, M.chrome, 0, 0.16, 0, "z", 10);
+  cyl(f, 0.013, 0.022, M.dark, 0, 0.16, 0, "z", 8);
+  merge(f);
   merge(c);
   const p = node("drive", root);
   span(p, [-0.22, 0.28, -0.1], [-0.12, 0.44, 0.05], M.engine);
@@ -343,30 +371,6 @@ function buildMotorcycle() {
   const te = node("life", root);
   te.scale.setScalar(0);
   const ne = [track("life", "scale", DUR, () => 1)];
-  const re = node("ground_r", te);
-  re.rotation.y = Math.PI / 2;
-  ne.push(
-    movingFloor(
-      re,
-      "ground",
-      {
-        floor: mat("#3a3d42", {
-          noise: 5,
-        }),
-        floor2: mat("#34373c", {
-          noise: 5,
-        }),
-      },
-      (e) => 2 * Math.PI * WHEEL_R * 1.5 * e,
-      DUR,
-      {
-        w: 1.6,
-        z0: -4,
-        z1: 4,
-        p: 1,
-      },
-    ),
-  );
   const ie = 1.5;
   ne.push(
     spinTrack("wheel_front", DUR, ie),
@@ -390,13 +394,13 @@ function buildMotorcycle() {
   };
   {
     const [e, t] = le(0);
-    d.position.set(e + ae.x * 0.035, t + ae.y * 0.035, 0.04);
+    d.position.set(e + ae.x * 0.035, t + ae.y * 0.035, 0.012);
     d.rotation.z = -0.3;
   }
   {
     const [e, t] = ce(0);
     const [n, r] = le(0);
-    f.position.set(e, t, 0.065);
+    f.position.set(e, t, 0.024);
     f.rotation.z = Math.atan2(r - t, n - e) - Math.PI / 2;
   }
   ne.push(
@@ -406,13 +410,13 @@ function buildMotorcycle() {
       DUR,
       (e) => {
         const [t, n] = le(e);
-        return [t + ae.x * 0.035, n + ae.y * 0.035, 0.04];
+        return [t + ae.x * 0.035, n + ae.y * 0.035, 0.012];
       },
       30,
     ),
   );
   ne.push(track("engine_piston", "rotation", DUR, () => [0, 0, -0.3]));
-  ne.push(track("engine_rod", "position", DUR, (e) => [...ce(e), 0.065], 30));
+  ne.push(track("engine_rod", "position", DUR, (e) => [...ce(e), 0.024], 30));
   ne.push(
     track(
       "engine_rod",
@@ -426,8 +430,16 @@ function buildMotorcycle() {
       30,
     ),
   );
-  cyl(node("spark", te, O[0] - 0.02, O[1] - 0.07, 0.04), 0.03, 0.01, M.spark, 0, 0, 0, "z", 8);
-  ne.push(track("spark", "scale", DUR, (e) => +(((e * CRANK_TURNS) / 2) % 1 < 0.06), 30));
+  // The burn: a flash at the plug, then fire filling the space above the piston as it is pushed down.
+  const burn = node("burn", te, r[0] + AX[0] * 0.3, r[1] + AX[1] * 0.3, 0.005);
+  burn.rotation.z = -0.3;
+  cyl(burn, 0.064, 1, M.fuel, 0, -0.5, 0, "y", 10);
+  const gap = (e) => { const [x, y] = le(e); return Math.max(0.004, 0.3 - ((x - r[0]) * AX[0] + (y - r[1]) * AX[1]) - 0.075); };
+  const cycle = (e) => ((e * CRANK_TURNS) / 2) % 1;
+  ne.push(track("burn", "scale", DUR, (e) => (cycle(e) < 0.2 ? [1, gap(e), 1] : [0, 0, 0]), 60));
+  const flash = node("spark", te, r[0] + AX[0] * 0.298, r[1] + AX[1] * 0.298, 0.02);
+  for (let e = 0; e < 4; e++) box(flash, 0.07, 0.008, 0.008, M.spark, 0, 0, 0, 0, 0, (e / 4) * Math.PI);
+  ne.push(track("spark", "scale", DUR, (e) => (cycle(e) < 0.05 ? 1.3 : 0), 60));
   const ue = (e) => Math.max(0, Math.sin(((e - 6) / 0.6) * Math.PI)) * +(e > 6 && e < 6.6);
   ne.push(track("fork_legs", "position", DUR, (e) => [FRONT_X, WHEEL_R + 0.03 * ue(e), 0], 30));
   ne.push(track("rear_suspension_arm", "rotation", DUR, (e) => [0, 0, -0.06 * ue(e - 0.4)], 30));
@@ -496,11 +508,14 @@ export const MOTORCYCLE = {
   id: "motorcycle",
   build: buildMotorcycle,
   clip: "how_it_works",
+  // How far it has travelled at time t, in metres: the world in the circle slides past by this much.
+  travel: (t) => 2 * Math.PI * WHEEL_R * 1.5 * t,
+  heading: "x",
   available: true,
   display: 4.2,
   views: {
     explore: [1, 2.2, 5],
-    how: [0.6, 2, 4.4],
+    how: [0.5, 1.9, 3.7],
     build: [7.5, 8.5, 10.5],
   },
   parts: ["frame", "engine", "drive", "rear_suspension", "fork", "wheels", "tank", "exhaust", "electrics"],

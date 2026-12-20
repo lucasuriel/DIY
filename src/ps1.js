@@ -1,9 +1,9 @@
-// The PS1 look: the scene is drawn into a small render target and blown up with hard pixels, and
-// every vertex snaps to that coarse pixel grid (the 1998 "wobble"). Materials are flat-shaded
-// Lambert with nearest-filtered textures. This is now the optional look (?look=ps1); by default the
-// same functions draw the clean look from clean.js.
+// The PS1 look (the default): the scene is drawn into a small render target and blown up with hard
+// pixels, every vertex snaps to that pixel grid (the 1998 "wobble"), and the picture is cut down to
+// 15-bit color with an ordered dither, as the console did. Materials are flat-shaded Lambert with
+// nearest-filtered textures. With ?look=clean the same functions draw the clean look (clean.js).
 import * as THREE from "three";
-import { cameraProjectionMatrix, floor, modelViewMatrix, positionLocal, texture, uniform, vec4 } from "three/tsl";
+import { cameraProjectionMatrix, floor, fract, luminance, mix, modelViewMatrix, positionLocal, positionWorld, texture, uniform, uv, vec3, vec4 } from "three/tsl";
 import { CLEAN, polish } from "./clean.js";
 
 export const SNAP = uniform(new THREE.Vector2(240, 135));
@@ -83,25 +83,45 @@ export function tint(obj, color, strength = 0.5) {
   });
 }
 
+/** Cuts a material off outside a circle on the floor (for ground that slides under a machine). */
+export const DISC = { center: uniform(new THREE.Vector2()), radius: uniform(3.6) };
+const IN_DISC = positionWorld.xz.sub(DISC.center).length().lessThan(DISC.radius);
+export function clipToDisc(m) {
+  m.maskNode = IN_DISC;
+  return m;
+}
+
+// 15-bit color with a 4x4 ordered dither, in display (sRGB-like) space, with a touch more color.
+const PIXELS = uniform(new THREE.Vector2(640, 360));
+function psxColor(tex) {
+  const p = floor(uv().mul(PIXELS));
+  const bayer2 = (a) => { const f = floor(a); return fract(f.x.mul(0.5).add(f.y.mul(f.y).mul(0.75))); };
+  const dither = bayer2(p.mul(0.5)).mul(0.25).add(bayer2(p));
+  const c = tex.rgb.clamp(0, 1);
+  const vivid = mix(vec3(luminance(c)), c, 1.14).clamp(0, 1).pow(vec3(1 / 2.2));
+  return floor(vivid.mul(31).add(dither)).div(31).pow(vec3(2.2));
+}
+
 /** Draws the scene at `rows` pixels high and scales it up with nearest filtering. */
 export function createPixelPass(renderer, rows = 240) {
   const rt = new THREE.RenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true, samples: CLEAN ? 4 : 0 });
   rt.texture.minFilter = CLEAN ? THREE.LinearFilter : THREE.NearestFilter;
   rt.texture.magFilter = CLEAN ? THREE.LinearFilter : THREE.NearestFilter;
   rt.texture.generateMipmaps = false;
-  const material = new THREE.MeshBasicNodeMaterial({ colorNode: texture(rt.texture) });
+  const material = new THREE.MeshBasicNodeMaterial({ colorNode: CLEAN ? texture(rt.texture) : psxColor(texture(rt.texture)) });
   const quad = new THREE.QuadMesh(material);
   let frame = 0;
   return {
     render(scene, camera) {
       // New things join the scene all the time, so look for unpolished ones every tenth frame.
-      if (CLEAN && frame++ % 10 === 0) polish(scene);
+      if (frame++ % 10 === 0) polish(scene);
       const c = renderer.domElement;
       const h = CLEAN ? Math.max(2, c.height) : rows;
       const w = CLEAN ? Math.max(2, c.width) : Math.max(2, Math.round((rows * c.width) / Math.max(c.height, 1)));
       if (rt.width !== w || rt.height !== h) {
         rt.setSize(w, h);
         SNAP.value.set(w / 2, h / 2);
+        PIXELS.value.set(w, h);
       }
       renderer.setRenderTarget(rt);
       renderer.render(scene, camera);
@@ -126,27 +146,30 @@ export function createPixelPass(renderer, rows = 240) {
 /** A tiny nearest-filtered canvas texture: base color with chunky noise and optional grid lines. */
 export function pixelTexture(base, { size = 32, noise = 10, line = null, every = 16, repeat = 1, seed = 1 } = {}) {
   if (CLEAN) return flatTexture(base, { size, line, every, repeat });
+  // Drawn at 32 pixels at least: chunky speckles, a few scuffs, and darker towards the bottom edge,
+  // which reads as painted-on shading, the way console textures faked light.
+  const S = Math.max(32, size);
+  const k = S / size;
   const c = document.createElement("canvas");
-  c.width = c.height = size;
+  c.width = c.height = S;
   const g = c.getContext("2d");
-  const col = new THREE.Color(base);
+  const rgb = new THREE.Color(base).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace);
+  noise *= 0.3 + 0.7 * Math.max(rgb.r, rgb.g, rgb.b); // dark things stay quiet
   let s = seed * 9301 + 49297;
   const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280);
-  for (let y = 0; y < size; y += 2) {
-    for (let x = 0; x < size; x += 2) {
-      const n = (Math.floor(rnd() * 3) - 1) * noise;
-      const r = Math.max(0, Math.min(255, col.r * 255 + n));
-      const gg = Math.max(0, Math.min(255, col.g * 255 + n));
-      const b = Math.max(0, Math.min(255, col.b * 255 + n));
-      g.fillStyle = `rgb(${r | 0},${gg | 0},${b | 0})`;
-      g.fillRect(x, y, 2, 2);
-    }
-  }
+  const dot = (x, y, w, h, n) => {
+    const v = (a) => Math.max(0, Math.min(255, Math.round(a * 255 + n)));
+    g.fillStyle = `rgb(${v(rgb.r)},${v(rgb.g)},${v(rgb.b)})`;
+    g.fillRect(x, y, w, h);
+  };
+  for (let y = 0; y < S; y += 2)
+    for (let x = 0; x < S; x += 2) dot(x, y, 2, 2, (Math.floor(rnd() * 3) - 1) * noise * 1.5 + (6 - (y / S) * 14) * Math.max(rgb.r, rgb.g, rgb.b));
+  for (let i = 0; i < 5; i++) dot(Math.floor(rnd() * S), Math.floor(rnd() * S), 2 + Math.floor(rnd() * 4), 1, -noise * 3);
   if (line) {
     g.fillStyle = line;
     for (let i = 0; i < size; i += every) {
-      g.fillRect(i, 0, 1, size);
-      g.fillRect(0, i, size, 1);
+      g.fillRect(i * k, 0, 1, S);
+      g.fillRect(0, i * k, S, 1);
     }
   }
   const tex = new THREE.CanvasTexture(c);
