@@ -1,0 +1,47 @@
+DIY: demo video transcript (2 min 59 s)
+Narration: Ziji, voiced by ElevenLabs "Liam" through Voiceflow. The before-and-after is a worked example made by the team, not a student's result.
+
+INTRO
+Hi, I'm Ziji. This is DIY. Open up real machines, see what every part does, then build your own from scrap. No lab needed.
+
+THE LEARNER
+Meet our learner. A student of twelve to sixteen who wants to know how machines work, at a school with no workshop, no lab and no kits.
+
+THE BARRIER
+The barrier: you learn a machine by opening one, and that takes tools, space and an expert. Without them, students get a flat diagram. And most 3D tools add new walls: a mouse, sharp eyes, a fast computer, a fast connection.
+
+THE TASK
+DIY puts forty two machines in the browser, from a tractor to a heart monitor. The learning task is simple: explain what the main parts do, and put them together in a sensible order.
+
+BEFORE
+Before opening anything, TEST ME asks four quick questions. Our example learner, Sam, isn't sure which part has two sliding legs with springs inside, so Sam picks, I'm not sure yet. Nothing is marked wrong.
+
+HOW IT WORKS
+Now Sam opens the motorcycle. The body turns to glass, so the engine shows. The crank pushes the piston, the spark plug fires, and the chain carries the turning force to the back wheel.
+
+PARTS LIST
+PARTS LIST names every part. Picking the fork and handlebars lights them up on the model, and I explain what they do.
+
+WORLDS
+Every machine works in a place that makes sense. The tractor ploughs a field. The submarine floods its tanks and sinks.
+
+BUILD
+In BUILD, Sam puts the motorcycle back together in its real order, with a hint whenever Sam gets stuck.
+
+AFTER
+Then the same four questions come back, shuffled. This time Sam picks fork and handlebars: from not sure, to four out of four. A worked example made by us, not a result from a real student.
+
+EASY ACCESS
+EASY ACCESS removes the other walls. Read aloud speaks every line, in your device's voice or this studio voice. Easy read letters replace the pixel font. Calm motion stops the spinning. And the whole lesson works with just Tab, Enter and Escape.
+
+LOW-DATA PAGES
+On a slow connection, every machine also comes as a small text page of seven kilobytes or less, with no scripts, ready to print.
+
+WHAT WE MADE, AND CREDITS
+During the event in November we built the first version; this game came after. The engine base is a Meshy template, with three dot js, Vite and Fontsource fonts. Claude, by Anthropic, helped write the code and text. My voice is ElevenLabs, through Voiceflow.
+
+LIMITS
+Limits, honestly: it's English only. We haven't tested it with students or a real screen reader yet. The 3D needs WebGL two, and the studio voice needs the internet.
+
+CLOSE
+DIY. Choose a machine, open it up, and see how it works. Try it at diysandbox dot vercel dot app.
