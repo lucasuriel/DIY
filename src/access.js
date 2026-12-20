@@ -1,32 +1,31 @@
 // Ways in: settings that make DIY easier to read, hear and use. Kept on this device.
 //   read: Ziji's lines are spoken by the device's own voice.  easy: plain, larger letters.
-//   calm: no spinning, swaying or wobble (starts on when the device asks for less motion).
+//   calm: no spinning or swaying (starts on when the device asks for less motion).
 import { t } from "../core/text.js";
-import { SNAP } from "./ps1.js";
 
 export const ACCESS_CSS = `
 #diy :focus-visible,#diy.easy :focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px #1A1A22}
 #diy .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 #diy #modal{z-index:6;background:#000b}#diy #list{z-index:3}
-#diy .panel .big{font-size:26px;line-height:1.15;margin:0 0 14px}
+#diy .panel .big{font-size:var(--v);line-height:1.15;margin:0 0 14px}
 #diy .panel .clue{background:#0c0c11;border-left:6px solid #39FF14;padding:12px 16px}
-#diy .panel .fine{font-size:19px;color:#B3AA9D;margin:12px 0}
+#diy .panel .fine{font-size:var(--v);color:#B3AA9D;margin:12px 0}
 #diy .lrow{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
-#diy .lcount{font-family:'Press Start 2P',monospace;font-size:11px;color:#B3AA9D;margin-bottom:10px}
+#diy .lcount{font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#B3AA9D;margin-bottom:10px}
 #diy .lopts{display:grid;gap:10px}
-#diy .lopts .btn{white-space:normal;text-align:left;padding:16px;font-size:13px}
+#diy .lopts .btn{white-space:normal;text-align:left;padding:16px;font-size:var(--p)}
 #diy .lopts .btn.unsure{color:#B3AA9D}
 #diy .lopts .btn.miss{border-color:#ffb34a;color:#ffb34a}
 #diy .lopts .btn:disabled{cursor:default}
-#diy .lfeed{margin-top:14px;line-height:1.1}#diy .lfeed b{color:#39FF14;font-weight:normal;font-size:26px}#diy .lfeed p{margin:6px 0}
-#diy .lbar{display:flex;align-items:center;gap:16px;margin:12px 0;font-size:26px}#diy .lbar span{width:5.5em}
+#diy .lfeed{margin-top:14px;line-height:1.1}#diy .lfeed b{color:#39FF14;font-weight:normal;font-size:var(--v)}#diy .lfeed p{margin:6px 0}
+#diy .lbar{display:flex;align-items:center;gap:16px;margin:12px 0;font-size:var(--v)}#diy .lbar span{width:5.5em}
 #diy .lbar .blocks{display:flex;gap:6px}#diy .lbar i{width:34px;height:26px;border:3px solid #4a4a58}#diy .lbar i.full{background:#39FF14;border-color:#39FF14}
 #diy .panel h2:focus{outline:none}
-#diy #list{position:absolute;left:max(14px,env(safe-area-inset-left));top:110px;bottom:190px;width:min(320px,42vw);overflow:auto;background:#1A1A22f4;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;padding:12px;display:flex;flex-direction:column;gap:8px}
-#diy #list h3,#diy .machines h3{font-family:'Press Start 2P',monospace;font-size:11px;color:#39FF14;margin:4px 0;font-weight:normal;line-height:1.5}
-#diy #list .btn{font-size:10px;padding:10px;white-space:normal;text-align:left}
+#diy #list{position:absolute;left:max(14px,env(safe-area-inset-left));top:110px;bottom:190px;width:min(320px,42vw);overflow:auto;background:#1A1A22;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;padding:12px;display:flex;flex-direction:column;gap:8px}
+#diy #list h3,#diy .machines h3{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#39FF14;margin:4px 0;font-weight:normal;line-height:1.5}
+#diy #list .btn{font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);padding:10px;white-space:normal;text-align:left}
 #diy .machines{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
-#diy .machines div{display:flex;flex-direction:column;gap:8px}#diy .machines .btn{font-size:10px;padding:10px;white-space:normal;text-align:left}
+#diy .machines div{display:flex;flex-direction:column;gap:8px}#diy .machines .btn{font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);padding:10px;white-space:normal;text-align:left}
 #diy .opt{display:flex;gap:16px;align-items:center;margin:0 0 14px}#diy .opt .btn{min-width:88px;text-align:center}#diy .opt p{margin:0;line-height:1.1}
 #diy .opt b{display:block;font-weight:normal;color:#39FF14}
 #diy a{color:#39FF14}
@@ -37,13 +36,13 @@ export const ACCESS_CSS = `
 #diy.easy #say{font-size:18px;max-width:min(560px,40vw);max-height:52vh;overflow:auto;pointer-events:auto}
 #diy.easy .panel .big{font-size:21px}
 @media (max-height:520px),(max-width:760px){
-#diy #say{max-width:min(300px,42vw);max-height:38vh;overflow:auto;font-size:19px;pointer-events:auto}
+#diy #say{max-width:min(300px,42vw);max-height:38vh;overflow:auto;font-size:var(--v);pointer-events:auto}
 #diy #today p,#diy #today .tw{display:none}
-#diy #tabs .btn{padding:8px 10px;font-size:9px}#diy #bar .note{display:none}#diy #bar{max-width:46vw;gap:6px}#diy #bar .btn{padding:8px;font-size:9px}
-#diy #title h1{font-size:34px}#diy #title p{font-size:17px;margin-top:6px}#diy #mname{top:60px}
+#diy #tabs .btn{padding:8px 10px;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v)}#diy #bar .note{display:none}#diy #bar{max-width:46vw;gap:6px}#diy #bar .btn{padding:8px;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v)}
+#diy #title h1{font-size:var(--v)}#diy #title p{font-size:var(--v);margin-top:6px}#diy #mname{top:60px}
 #diy.easy #say{max-width:min(300px,38vw);font-size:15px}
-#diy #hcorner{gap:5px}#diy #hcorner .btn,#diy.easy #hcorner .btn{font-size:9px!important;padding:7px 8px}#diy .hstreak{display:none}
-#diy #today{width:min(210px,27vw);padding:8px}#diy #today .btn,#diy.easy #today .btn{font-size:9px!important;padding:8px}
+#diy #hcorner{gap:5px}#diy #hcorner .btn,#diy.easy #hcorner .btn{font-size:var(--p)!important;padding:7px 8px}#diy .hstreak{display:none}
+#diy #today{width:min(210px,27vw);padding:8px}#diy #today .btn,#diy.easy #today .btn{font-size:var(--v)!important;padding:8px}
 #diy.easy #tabs .btn,#diy.easy #bar .btn{font-size:11px!important}
 #diy #list{top:56px;bottom:120px}#diy #card{top:84px;padding:8px 10px}}
 `;
@@ -113,5 +112,5 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
     first.focus();
   }
   apply();
-  return { open, say, calm: () => v.calm, dispose: () => synth?.cancel(), steady: () => { if (v.calm) SNAP.value.set(4096, 4096); } };
+  return { open, say, calm: () => v.calm, dispose: () => synth?.cancel() };
 }

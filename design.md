@@ -27,8 +27,15 @@ dark charcoal #1A1A22 world, neon lime #39FF14 highlights. Big simple readable m
 text. Short snappy sound on every click.
 
 ### PS1 look (the default)
-Drawn at 360 lines with hard pixels, vertex wobble, flat facets, painted pixel textures and 15-bit
-color with an ordered dither (src/ps1.js), plus real shadows. Add ?look=clean for the smooth look.
+Few-sided models, painted pixel textures, 15-bit color with an ordered dither and real shadows, drawn
+sharp the way a modern emulator shows a PS1 game: clean edges, no wobble, and pixel blocks that are
+always a whole number of screen pixels (src/ps1.js). Slow devices get bigger blocks, never a blurry
+stretch. ?look=clean is the smooth, round look.
+
+### Crisp text
+VT323 and Press Start 2P are pixel fonts, sharp only at whole multiples of 16 and 8 screen pixels.
+src/crisp.js works those sizes out for every display as --v (reading) and --p (titles, buttons).
+Never give these fonts a size in px. Icons are shown at multiples of their own 20 px.
 
 ### The world in the circle
 Every machine stands in the place it belongs (src/diorama.js, HOME_OF): a painted pixel ground and

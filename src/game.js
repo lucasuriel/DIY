@@ -31,6 +31,7 @@ import { CHEM } from "./chem.js";
 import { ROBOTS } from "./robots.js";
 import { ACCESS_CSS, createAccess } from "./access.js";
 import { createLearn } from "./learn.js";
+import { fitText } from "./crisp.js";
 import { DISC, DISC_R, buildDiorama, miniGround } from "./diorama.js";
 import { FORGE_PEDESTALS, FORGE_PED_SCALE, buildForge } from "./forge.js";
 
@@ -43,53 +44,57 @@ const HOME_LOOK = new THREE.Vector3(0, 1.8, -0.6);
 const DISPLAY = 4; // machine screen: largest dimension in world units
 const STAGE_TOP = 0.25;
 
+// Draw at the screen's own pixels; ps1.js picks whole-number pixel blocks and bigger ones when slow.
+export const pace = { pixelRatio: 2, sharp: true };
+
 const CSS = `
-#diy{position:absolute;inset:0;font-family:'VT323',monospace;color:#E6E0D2;font-size:24px}
+#diy{position:absolute;inset:0;font-family:'VT323',monospace;color:#E6E0D2;font-size:var(--v)}
 #diy .px{font-family:'Press Start 2P',monospace}
-#diy .btn{font-family:'Press Start 2P',monospace;font-size:clamp(9px,1.05vw,13px);line-height:1.3;padding:12px 14px;background:#1A1A22;color:#E6E0D2;border:3px solid #4a4a58;box-shadow:4px 4px 0 #000;cursor:pointer;white-space:nowrap}
+#diy .btn{font-family:'Press Start 2P',monospace;font-size:var(--p);line-height:1.3;padding:12px 14px;background:#1A1A22;color:#E6E0D2;border:3px solid #4a4a58;box-shadow:4px 4px 0 #000;cursor:pointer;white-space:nowrap}
 #diy .btn:hover{border-color:#39FF14;color:#39FF14}
 #diy .btn.on{background:#39FF14;color:#1A1A22;border-color:#39FF14}
 #diy .btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 #000}
 #diy .hidden{display:none!important}
 #diy #title{position:absolute;top:max(3vh,env(safe-area-inset-top));left:0;right:0;text-align:center}
-#diy #title h1{margin:0;font-family:'Press Start 2P',monospace;font-size:clamp(44px,8vw,104px);color:#39FF14;text-shadow:5px 5px 0 #0b4a02,10px 10px 0 #000;letter-spacing:6px}
-#diy #title p{margin:14px 0 0;font-size:clamp(20px,2.4vw,32px);color:#E6E0D2;text-shadow:3px 3px 0 #000}
+#diy #title h1{margin:0;font-family:'Press Start 2P',monospace;font-size:calc(var(--p)*6);color:#39FF14;text-shadow:5px 5px 0 #0b4a02,10px 10px 0 #000;letter-spacing:6px}
+#diy #title p{margin:14px 0 0;font-size:var(--v);color:#E6E0D2;text-shadow:3px 3px 0 #000}
 #diy #top{position:absolute;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));display:flex;gap:16px;align-items:flex-start}
 #diy #tabs{display:flex;gap:10px;margin:0 auto;flex-wrap:wrap;justify-content:center}
-#diy #tabs .btn{font-size:clamp(10px,1.3vw,16px);padding:14px 18px}
-#diy #mname{position:absolute;top:max(78px,calc(env(safe-area-inset-top) + 70px));left:0;right:0;text-align:center;font-size:clamp(11px,1.2vw,15px);color:#7E766C}
-#diy #card{position:absolute;right:max(18px,env(safe-area-inset-right));top:130px;width:min(340px,38vw);background:#1A1A22f0;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;padding:14px 16px}
-#diy #card h2{margin:0 0 8px;font-family:'Press Start 2P',monospace;font-size:clamp(11px,1.2vw,15px);color:#39FF14;line-height:1.4}
+#diy #tabs .btn{font-size:var(--p);padding:14px 18px}
+#diy #mname{position:absolute;top:max(82px,calc(env(safe-area-inset-top) + 74px));left:0;right:0;text-align:center;font-size:var(--p);color:#B3AA9D}
+#diy #card{position:absolute;right:max(18px,env(safe-area-inset-right));top:130px;width:min(340px,38vw);background:#1A1A22;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;padding:14px 16px}
+#diy #card h2{margin:0 0 8px;font-family:'Press Start 2P',monospace;font-size:var(--p);color:#39FF14;line-height:1.4}
 #diy #card p{margin:0 0 12px;line-height:1.05}
 #diy #bar{position:absolute;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:40vw}
-#diy #bar .note{font-size:20px;color:#B3AA9D;text-shadow:2px 2px 0 #000}
-#diy #bar .step{font-family:'Press Start 2P',monospace;font-size:clamp(10px,1.1vw,14px);color:#39FF14;background:#1A1A22e8;border:3px solid #39FF14;padding:12px 14px;white-space:normal;line-height:1.5}
-#diy #say{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));max-width:min(540px,37vw);background:#1A1A22f0;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;padding:10px 14px 12px;line-height:1.0;min-height:52px}
-#diy #say b{display:block;font-family:'Press Start 2P',monospace;font-size:10px;color:#39FF14;margin-bottom:6px;font-weight:normal}
-#diy .plabel{position:absolute;transform:translate(-50%,-100%);font-family:'Press Start 2P',monospace;font-size:clamp(9px,1vw,13px);padding:8px 10px;background:#1A1A22ee;border:3px solid #39FF14;color:#39FF14;white-space:nowrap;box-shadow:4px 4px 0 #000;text-align:center;line-height:1.6}
+#diy #bar .note{font-size:var(--v);color:#B3AA9D;text-shadow:2px 2px 0 #000}
+#diy #bar .step{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#39FF14;background:#1A1A22;border:3px solid #39FF14;padding:12px 14px;white-space:normal;line-height:1.5}
+#diy #say{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));max-width:min(640px,46vw);background:#1A1A22;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;padding:10px 14px 12px;line-height:1.0;min-height:52px}
+#diy #say b{display:block;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#39FF14;margin-bottom:6px;font-weight:normal}
+#diy .plabel{position:absolute;transform:translate(-50%,-100%);transform:translate(round(-50%,1px),-100%);font-family:'Press Start 2P',monospace;font-size:var(--p);padding:8px 10px;background:#1A1A22;border:3px solid #39FF14;color:#39FF14;white-space:nowrap;box-shadow:4px 4px 0 #000;text-align:center;line-height:1.6}
 #diy .plabel small{display:block;color:#B3AA9D;font-size:0.8em}
-#diy .check{position:absolute;transform:translate(-50%,-50%);font-family:'Press Start 2P',monospace;font-size:clamp(14px,1.6vw,22px);color:#1A1A22;background:#39FF14;border:3px solid #000;padding:6px 8px 4px}
+#diy .check{position:absolute;transform:translate(-50%,-50%);font-family:'Press Start 2P',monospace;font-size:calc(var(--p)*2);color:#1A1A22;background:#39FF14;border:3px solid #000;padding:6px 8px 4px}
 #diy #modal{position:absolute;inset:0;display:grid;place-items:center;background:#0008}
 #diy #modal .panel{width:min(980px,92vw);max-height:84vh;overflow:auto;background:#1A1A22;border:4px solid #39FF14;box-shadow:8px 8px 0 #000;padding:18px 22px}
-#diy #modal h2{font-family:'Press Start 2P',monospace;font-size:clamp(12px,1.6vw,20px);color:#39FF14;margin:0 0 12px;line-height:1.5}
-#diy #modal h3{font-family:'Press Start 2P',monospace;font-size:12px;color:#E6E0D2;margin:14px 0 8px}
+#diy #modal h2{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#39FF14;margin:0 0 12px;line-height:1.5}
+#diy #modal h3{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#E6E0D2;margin:14px 0 8px}
 #diy #modal .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 #diy #modal ul,#diy #modal ol{margin:0;padding-left:22px;line-height:1.05}
 #diy #modal li{margin-bottom:6px}
 #diy #modal .safe{margin-top:14px;color:#ffb34a}
 #diy.bopen > :not(#builds):not(#reward):not(style){visibility:hidden}
 #diy #hcorner{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-#diy #hcorner .btn{font-size:clamp(9px,0.95vw,12px);padding:10px 12px}
-#diy .hstreak{display:flex;align-items:center;gap:6px;font-family:'Press Start 2P',monospace;font-size:clamp(8px,0.8vw,10px);color:#ffe066;text-shadow:2px 2px 0 #000;background:#1A1A22e0;border:2px solid #4a4a58;padding:4px 8px 4px 4px}
+#diy #hcorner .btn{font-size:var(--p);padding:10px 12px}
+#diy .hstreak{display:flex;align-items:center;gap:6px;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#ffe066;text-shadow:2px 2px 0 #000;background:#1A1A22;border:2px solid #4a4a58;padding:4px 8px 4px 4px}
 #diy .hstreak.off{color:#7E766C}
-#diy .hstreak img{width:22px!important;height:22px!important}
-#diy #today{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:min(300px,30vw);background:#1A1A22f2;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;padding:10px 12px 12px;line-height:1}
-#diy #today h4{margin:0 0 8px;font-family:'Press Start 2P',monospace;font-size:clamp(8px,0.8vw,10px);color:#39FF14;font-weight:normal;display:flex;justify-content:space-between;gap:6px;line-height:1.4}
+#diy .hstreak img{width:20px!important;height:20px!important}
+#diy #today .tw{display:none}
+#diy:not([data-mode=how]) #say{max-width:min(560px,36vw)}
+#diy #today{position:absolute;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));width:min(360px,30vw);background:#1A1A22;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;padding:10px 12px 12px;line-height:1}
+#diy #today h4{margin:0 0 8px;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#39FF14;font-weight:normal;display:flex;justify-content:space-between;gap:6px;line-height:1.1}
 #diy #today h4 span{color:#1A1A22;background:#39FF14;padding:1px 4px}
-#diy #today .tm{font-family:'Press Start 2P',monospace;font-size:clamp(8px,0.8vw,10px);color:#B3AA9D;margin-bottom:6px;line-height:1.5}
-#diy #today p{margin:0 0 8px;font-size:clamp(18px,1.4vw,21px);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-#diy #today .tw{color:#ffb34a;font-size:18px;margin:0 0 8px}
-#diy #today .btn{width:100%;font-size:clamp(8px,0.85vw,11px);padding:10px}
+#diy #today .tm{font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#B3AA9D;margin-bottom:6px;line-height:1.1}
+#diy #today p{margin:0 0 8px;font-size:var(--v);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#diy #today .btn{width:100%;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);padding:10px}
 @media (max-width:760px){#diy #today{width:min(260px,46vw)}#diy #today p{-webkit-line-clamp:2}}
 `;
 
@@ -98,7 +103,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   scene.background = new THREE.Color("#0c0c11");
   const prevTone = renderer.toneMapping;
   renderer.toneMapping = THREE.NoToneMapping;
-  const pixel = createPixelPass(renderer, 360);
+  const pixel = createPixelPass(renderer);
   const lights = buildLights();
   scene.add(lights);
   // Real shadows: the main light casts them and follows what the camera looks at.
@@ -150,6 +155,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   // ---------------------------------------------------------------- HUD
   const style = document.createElement("style");
   style.textContent = CSS + ACCESS_CSS;
+  const unfit = fitText();
   const hud = document.createElement("div");
   hud.id = "diy";
   ui.append(style, hud);
@@ -707,6 +713,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     home.visible = true;
     for (const w of Object.values(worldPeds)) w.visible = true;
     for (const w of Object.values(worldGroup)) w.visible = true;
+    hud.dataset.mode = "home";
     closeList();
     hideWorld();
     stage.position.x = 0;
@@ -780,6 +787,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
 
   function enterMode(next) {
     mode = next;
+    hud.dataset.mode = next;
     setTabs();
     closeList();
     const m = current;
@@ -1246,7 +1254,6 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       else if (guide.isOpen()) guide.render();
       else if (builds.isOpen()) rewards.renderPreview(builds.previewEl());
       else {
-        access.steady();
         pixel.render(scene, camera);
       }
     },
@@ -1257,6 +1264,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       for (const id of timers) clearTimeout(id);
       window.removeEventListener("keydown", onKey);
       access.dispose();
+      unfit();
       guide.dispose();
       builds.dispose();
       worlds.dispose();

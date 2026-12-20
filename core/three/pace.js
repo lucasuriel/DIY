@@ -47,11 +47,14 @@ export function paceOf(declared) {
         ? Math.min(Math.max(ratio, 1), 2)
         : PIXEL_RATIO,
     full: declared?.frameRate === "display",
+    // `sharp: true`: never stretch the picture by a fraction (the game sizes its own pixels).
+    sharp: declared?.sharp === true,
   };
 }
 
 /** Quality steps from the full pixel ratio: the resolution down to six tenths, then no shadows. */
-export function qualitySteps(fullRatio) {
+export function qualitySteps(fullRatio, sharp = false) {
+  if (sharp) return [{ ratio: fullRatio, shadows: true }, { ratio: fullRatio, shadows: false }];
   return [
     ...[1, 0.9, 0.8, 0.7, 0.6].map((scale) => ({ ratio: fullRatio * scale, shadows: true })),
     { ratio: fullRatio * 0.6, shadows: false },

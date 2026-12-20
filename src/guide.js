@@ -18,43 +18,43 @@ const CSS = `
 #guide .gframe{position:absolute;inset:max(12px,2.2vh) max(12px,1.8vw);display:flex;flex-direction:column;border:4px solid #39FF14;box-shadow:8px 8px 0 #000}
 #guide .ghead{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#1A1A22;border-bottom:3px solid #39FF14;pointer-events:auto}
 #guide .ghead > div{flex:1;min-width:0}
-#guide .gtitle{font-family:'Press Start 2P',monospace;font-size:clamp(8px,0.85vw,12px);color:#B3AA9D;line-height:1.5}
-#guide .gstep{flex:none!important;font-family:'Press Start 2P',monospace;font-size:clamp(15px,2.1vw,30px);color:#39FF14;text-shadow:3px 3px 0 #000;white-space:nowrap}
+#guide .gtitle{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#B3AA9D;line-height:1.5}
+#guide .gstep{flex:none!important;font-family:'Press Start 2P',monospace;font-size:calc(var(--p)*2);color:#39FF14;text-shadow:3px 3px 0 #000;white-space:nowrap}
 #guide .gright{display:flex;justify-content:flex-end}
 #guide .gbody{flex:1;display:flex;min-height:0;position:relative}
 #guide .gwin{flex:1;position:relative;cursor:grab;pointer-events:auto;touch-action:none}
 #guide .gwin.drag{cursor:grabbing}
-#guide .gparts{position:absolute;left:12px;top:12px;background:#1A1A22f2;border:3px solid #39FF14;padding:8px 10px 6px;box-shadow:4px 4px 0 #000;max-width:46%}
-#guide h4{font-family:'Press Start 2P',monospace;font-size:clamp(8px,0.75vw,10px);color:#39FF14;margin:0 0 8px;font-weight:normal;line-height:1.5}
+#guide .gparts{position:absolute;left:12px;top:12px;background:#1A1A22;border:3px solid #39FF14;padding:8px 10px 6px;box-shadow:4px 4px 0 #000;max-width:46%}
+#guide h4{font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#39FF14;margin:0 0 8px;font-weight:normal;line-height:1.1}
 #guide .prow{display:flex;align-items:center;gap:8px;margin:0 0 6px}
 #guide .prow img,#guide .item img{image-rendering:pixelated;border:2px solid #4a4a58;background:#262630;flex:none}
 #guide .prow img{width:clamp(34px,3.3vw,48px);height:clamp(34px,3.3vw,48px)}
-#guide .prow .n{font-family:'Press Start 2P',monospace;font-size:clamp(10px,1vw,13px);color:#E6E0D2;min-width:2.4em}
-#guide .prow .nm{font-size:clamp(18px,1.4vw,22px);line-height:1;color:#B3AA9D}
-#guide .gsay{position:absolute;left:clamp(96px,11vw,130px);bottom:12px;max-width:min(420px,calc(100% - 150px));background:#1A1A22f2;border:3px solid #39FF14;box-shadow:5px 5px 0 #000;padding:8px 12px 10px;font-size:clamp(20px,1.6vw,24px);line-height:1;pointer-events:none}
-#guide .gsay b{display:block;font-family:'Press Start 2P',monospace;font-size:9px;color:#39FF14;margin-bottom:5px;font-weight:normal}
-#guide .gdrag{position:absolute;right:12px;bottom:8px;font-size:20px;color:#7E766C;text-shadow:2px 2px 0 #000}
+#guide .prow .n{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#E6E0D2;min-width:2.4em}
+#guide .prow .nm{font-size:var(--v);line-height:1.1;color:#B3AA9D}
+#guide .gsay{position:absolute;left:clamp(96px,11vw,130px);bottom:12px;max-width:min(420px,calc(100% - 150px));background:#1A1A22;border:3px solid #39FF14;box-shadow:5px 5px 0 #000;padding:8px 12px 10px;font-size:var(--v);line-height:1.1;pointer-events:none}
+#guide .gsay b{display:block;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#39FF14;margin-bottom:5px;font-weight:normal}
+#guide .gdrag{position:absolute;right:12px;top:8px;font-size:var(--v);color:#B3AA9D;text-shadow:2px 2px 0 #000}
 #guide .gside{width:min(420px,36%);background:#1A1A22;border-left:3px solid #39FF14;padding:16px 18px;overflow:auto;pointer-events:auto}
-#guide .do{font-size:clamp(25px,2.2vw,34px);line-height:1.05;margin:0 0 16px;color:#E6E0D2}
-#guide .tip{border:3px solid #39FF14;padding:8px 10px 10px;margin:0 0 14px;font-size:clamp(22px,1.8vw,28px);line-height:1.05}
-#guide .warn{border:3px solid #ffb34a;color:#ffb34a;padding:8px 10px 10px;margin:0 0 14px;font-size:clamp(22px,1.8vw,28px);line-height:1.05}
-#guide .tip b,#guide .warn b,#guide .gcheck b{display:block;font-family:'Press Start 2P',monospace;font-size:10px;font-weight:normal;margin-bottom:6px}
+#guide .do{font-size:var(--v);line-height:1.1;margin:0 0 16px;color:#E6E0D2}
+#guide .tip{border:3px solid #39FF14;padding:8px 10px 10px;margin:0 0 14px;font-size:var(--v);line-height:1.1}
+#guide .warn{border:3px solid #ffb34a;color:#ffb34a;padding:8px 10px 10px;margin:0 0 14px;font-size:var(--v);line-height:1.1}
+#guide .tip b,#guide .warn b,#guide .gcheck b{display:block;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);font-weight:normal;margin-bottom:6px}
 #guide .tip b,#guide .gcheck b{color:#39FF14}
-#guide .gcheck{border-top:3px dashed #4a4a58;padding-top:12px;font-size:clamp(22px,1.8vw,28px);line-height:1.05;color:#B3AA9D}
+#guide .gcheck{border-top:3px dashed #4a4a58;padding-top:12px;font-size:var(--v);line-height:1.1;color:#B3AA9D}
 #guide .gpage{position:absolute;inset:0;background:#1A1A22;overflow:auto;padding:16px 22px;pointer-events:auto}
-#guide .meta{display:inline-block;font-family:'Press Start 2P',monospace;font-size:clamp(9px,0.9vw,12px);color:#1A1A22;background:#39FF14;padding:7px 10px;margin:0 0 14px;line-height:1.4}
-#guide h2{font-family:'Press Start 2P',monospace;font-size:clamp(12px,1.6vw,20px);color:#39FF14;margin:0 0 12px;line-height:1.5}
-#guide h3{font-family:'Press Start 2P',monospace;font-size:12px;color:#E6E0D2;margin:14px 0 10px}
+#guide .meta{display:inline-block;font-family:'Press Start 2P',monospace;font-size:var(--p);color:#1A1A22;background:#39FF14;padding:7px 10px;margin:0 0 14px;line-height:1.4}
+#guide h2{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#39FF14;margin:0 0 12px;line-height:1.5}
+#guide h3{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#E6E0D2;margin:14px 0 10px}
 #guide .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 #guide ol{margin:0;padding-left:22px;line-height:1.05}
 #guide ol li{margin-bottom:6px}
 #guide .item{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;line-height:1.05}
 #guide .item img{width:54px;height:54px}
-#guide .src{font-family:'Press Start 2P',monospace;font-size:8px;color:#B3AA9D;margin-top:6px;line-height:1.5}
+#guide .src{font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#B3AA9D;margin-top:6px;line-height:1.1}
 #guide .src.buy{display:inline-block;color:#1A1A22;background:#E6E0D2;padding:3px 5px}
 #guide .safe{margin-top:14px;color:#ffb34a}
 #guide .tests{list-style:none;padding:0;margin:0 0 16px}
-#guide .tests li{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:clamp(20px,1.6vw,26px);line-height:1.05;cursor:pointer}
+#guide .tests li{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:var(--v);line-height:1.1;cursor:pointer}
 #guide .tests li i{flex:none;width:18px;height:18px;border:3px solid #39FF14;margin-top:2px;font-style:normal}
 #guide .tests li.ok i{background:#39FF14}
 #guide .gfoot{display:flex;align-items:center;gap:14px;padding:10px 14px;background:#1A1A22;border-top:3px solid #39FF14;pointer-events:auto}
@@ -123,7 +123,7 @@ export function createGuide({ renderer, hud, sfx, daily, onUnlocks = () => {}, o
   const stage = new THREE.Group();
   scene.add(stage);
   const camera = new THREE.PerspectiveCamera(36, 1, 0.05, 200);
-  const pixel = createPixelPass(renderer, 360);
+  const pixel = createPixelPass(renderer);
   // Ziji rides in the illustration's lower-left corner, close to the lens like in the workshop.
   const ziji = createZiji();
   scene.add(camera);

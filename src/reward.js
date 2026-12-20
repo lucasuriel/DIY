@@ -11,12 +11,12 @@ const CSS = `
 #diy.ropen > :not(#reward):not(style){visibility:hidden!important}
 #reward{position:absolute;inset:0;z-index:20;pointer-events:auto;cursor:pointer;text-align:center}
 #reward[hidden]{display:none}
-#reward .rk{position:absolute;top:max(7vh,30px);left:0;right:0;font-family:'Press Start 2P',monospace;font-size:clamp(11px,1.4vw,17px);color:#E6E0D2;text-shadow:3px 3px 0 #000;letter-spacing:2px}
-#reward .rn{position:absolute;bottom:max(15vh,96px);left:0;right:0;font-family:'Press Start 2P',monospace;font-size:clamp(14px,2.2vw,28px);color:#39FF14;text-shadow:4px 4px 0 #000;padding:0 16px;line-height:1.4}
-#reward .rh{position:absolute;bottom:max(10vh,62px);left:0;right:0;font-size:clamp(22px,2vw,28px);color:#B3AA9D;text-shadow:2px 2px 0 #000;padding:0 16px}
-#reward .nice{position:absolute;top:22%;left:50%;font-family:'Press Start 2P',monospace;font-size:clamp(44px,9vw,120px);color:#39FF14;text-shadow:6px 6px 0 #0b4a02,12px 12px 0 #000;transform:translate(-50%,-50%) scale(0);transition:transform .28s cubic-bezier(.3,1.8,.5,1);letter-spacing:6px}
+#reward .rk{position:absolute;top:max(7vh,30px);left:0;right:0;font-family:'Press Start 2P',monospace;font-size:var(--p);color:#E6E0D2;text-shadow:3px 3px 0 #000;letter-spacing:2px}
+#reward .rn{position:absolute;bottom:max(15vh,96px);left:0;right:0;font-family:'Press Start 2P',monospace;font-size:calc(var(--p)*2);color:#39FF14;text-shadow:4px 4px 0 #000;padding:0 16px;line-height:1.4}
+#reward .rh{position:absolute;bottom:max(10vh,62px);left:0;right:0;font-size:var(--v);color:#B3AA9D;text-shadow:2px 2px 0 #000;padding:0 16px}
+#reward .nice{position:absolute;top:22%;left:50%;font-family:'Press Start 2P',monospace;font-size:calc(var(--p)*6);color:#39FF14;text-shadow:6px 6px 0 #0b4a02,12px 12px 0 #000;transform:translate(-50%,-50%) scale(0);transition:transform .28s cubic-bezier(.3,1.8,.5,1);letter-spacing:6px}
 #reward .nice.on{transform:translate(-50%,-50%) scale(1) rotate(-4deg)}
-#reward .rtap{position:absolute;bottom:max(4vh,22px);left:0;right:0;font-family:'Press Start 2P',monospace;font-size:10px;color:#7E766C;opacity:0;transition:opacity .3s}
+#reward .rtap{position:absolute;bottom:max(4vh,22px);left:0;right:0;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#B3AA9D;opacity:0;transition:opacity .3s}
 #reward .rtap.on{opacity:1}
 `;
 
@@ -74,7 +74,7 @@ export function createRewards({ renderer, hud, sfx, fanfare, daily }) {
   ziji.root.scale.setScalar(1.15);
   scene.add(ziji.root);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
-  const pixel = createPixelPass(renderer, 240);
+  const pixel = createPixelPass(renderer);
 
   const coinGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.1, 8);
   coinGeo.rotateX(Math.PI / 2);

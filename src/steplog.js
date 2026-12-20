@@ -8,33 +8,33 @@ import * as photos from "./photos.js";
 
 const CSS = `
 #guide .dl{margin-top:16px;border-top:3px solid #39FF14;padding-top:12px}
-#guide .dl h5{font-family:'Press Start 2P',monospace;font-size:10px;color:#39FF14;margin:0 0 10px;font-weight:normal;line-height:1.5}
+#guide .dl h5{font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#39FF14;margin:0 0 10px;font-weight:normal;line-height:1.1}
 #guide .dl .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#guide .dl .local{font-size:18px;color:#7E766C;line-height:1}
-#guide .dl .msg{font-size:20px;color:#ffb34a;line-height:1;margin-top:8px}
+#guide .dl .local{font-size:var(--v);color:#B3AA9D;line-height:1.1}
+#guide .dl .msg{font-size:var(--v);color:#ffb34a;line-height:1.1;margin-top:8px}
 #guide .thumbs{display:flex;gap:6px;margin:10px 0 4px;flex-wrap:wrap}
 #guide .thumbs button{width:58px;height:58px;padding:0;border:3px solid #4a4a58;background:#262630 center/cover no-repeat;cursor:pointer;box-shadow:3px 3px 0 #000}
 #guide .thumbs button:hover{border-color:#39FF14}
-#guide .didit{width:100%;margin-top:12px;font-size:clamp(10px,1vw,13px)!important;padding:16px 12px!important;white-space:normal!important}
-#guide .donebox{margin-top:12px;background:#39FF14;color:#1A1A22;font-family:'Press Start 2P',monospace;font-size:11px;line-height:1.5;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:4px 4px 0 #000}
-#guide .donebox button{font-family:inherit;font-size:9px;background:#1A1A22;color:#E6E0D2;border:2px solid #1A1A22;padding:6px 8px;cursor:pointer;flex:none}
-#guide .safety{display:flex;gap:10px;align-items:flex-start;color:#ffb34a;font-size:21px;line-height:1;margin:12px 0 0;cursor:pointer;user-select:none}
+#guide .didit{width:100%;margin-top:12px;font-size:var(--p)!important;padding:16px 12px!important;white-space:normal!important}
+#guide .donebox{margin-top:12px;background:#39FF14;color:#1A1A22;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);line-height:1.1;padding:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;box-shadow:4px 4px 0 #000}
+#guide .donebox button{font-family:inherit;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);background:#1A1A22;color:#E6E0D2;border:2px solid #1A1A22;padding:6px 8px;cursor:pointer;flex:none}
+#guide .safety{display:flex;gap:10px;align-items:flex-start;color:#ffb34a;font-size:var(--v);line-height:1.1;margin:12px 0 0;cursor:pointer;user-select:none}
 #guide .safety i{flex:none;width:18px;height:18px;border:3px solid #ffb34a;margin-top:1px}
 #guide .safety.ok i{background:#ffb34a}
-#guide .later{font-size:20px;color:#B3AA9D;margin-top:8px;line-height:1}
+#guide .later{font-size:var(--v);color:#B3AA9D;margin-top:8px;line-height:1.1}
 #guide.gdrop .gside{outline:4px dashed #39FF14;outline-offset:-8px}
 #guide .gview{position:absolute;inset:0;background:#0b0b10f6;display:flex;flex-direction:column;pointer-events:auto;z-index:5}
 #guide .gview[hidden]{display:none}
 #guide .vtop,#guide .vbot{display:flex;gap:10px;align-items:center;padding:12px 16px;flex-wrap:wrap}
 #guide .vtop{justify-content:space-between}
-#guide .vtop b{font-family:'Press Start 2P',monospace;font-size:12px;color:#39FF14;font-weight:normal;line-height:1.5}
+#guide .vtop b{font-family:'Press Start 2P',monospace;font-size:var(--p);color:#39FF14;font-weight:normal;line-height:1.5}
 #guide .vbot{justify-content:center}
 #guide .vimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative;touch-action:pan-y;padding:0 64px}
 #guide .vimg img{max-width:100%;max-height:100%;object-fit:contain;border:3px solid #39FF14;box-shadow:6px 6px 0 #000;user-select:none;-webkit-user-drag:none}
 #guide .vimg .nav{position:absolute;top:50%;transform:translateY(-50%)}
 #guide .vimg .nav.l{left:10px}
 #guide .vimg .nav.r{right:10px}
-#guide .gview input,#guide .gcmp input{flex:1 1 260px;min-width:0;font-family:'VT323',monospace;font-size:24px;background:#1A1A22;color:#E6E0D2;border:3px solid #4a4a58;padding:6px 10px}
+#guide .gview input,#guide .gcmp input{flex:1 1 260px;min-width:0;font-family:'VT323',monospace;font-size:var(--v);background:#1A1A22;color:#E6E0D2;border:3px solid #4a4a58;padding:6px 10px}
 #guide .gview input:focus,#guide .gcmp input:focus{outline:none;border-color:#39FF14}
 #guide .btn.warnbtn{border-color:#ffb34a;color:#ffb34a}
 #guide .gbody.cmp .gside{display:none}
@@ -43,7 +43,7 @@ const CSS = `
 #guide .gcmp .cimg{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px}
 #guide .gcmp img{max-width:100%;max-height:100%;object-fit:contain;border:3px solid #39FF14}
 #guide .gcmp .crow{display:flex;gap:8px;align-items:center;padding:8px 10px;flex-wrap:wrap}
-#guide .glab{display:inline-block;font-family:'Press Start 2P',monospace;font-size:10px;color:#1A1A22;background:#39FF14;padding:6px 8px}
+#guide .glab{display:inline-block;font-family:'VT323',monospace;letter-spacing:0;font-size:var(--v);color:#1A1A22;background:#39FF14;padding:6px 8px}
 #guide .gwin .glab{position:absolute;right:12px;top:12px}
 #guide .glab[hidden]{display:none}
 `;

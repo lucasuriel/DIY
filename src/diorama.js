@@ -32,8 +32,9 @@ function painting(draw, rnd, size = 128) {
   draw(g, size, rnd);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.magFilter = tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
+  tex.magFilter = THREE.NearestFilter;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.anisotropy = 8;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return tex;
 }

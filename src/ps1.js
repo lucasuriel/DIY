@@ -1,36 +1,22 @@
-// The PS1 look (the default): the scene is drawn into a small render target and blown up with hard
-// pixels, every vertex snaps to that pixel grid (the 1998 "wobble"), and the picture is cut down to
-// 15-bit color with an ordered dither, as the console did. Materials are flat-shaded Lambert with
+// The PS1 look (the default): few-sided models, pixel textures and 15-bit color with an ordered
+// dither, as the console made them, but drawn sharp, the way a modern emulator shows a PS1 game:
+// edges are clean, nothing wobbles, and every pixel block is a whole number of screen pixels. Materials are flat-shaded Lambert with
 // nearest-filtered textures. With ?look=clean the same functions draw the clean look (clean.js).
 import * as THREE from "three";
-import { cameraProjectionMatrix, floor, fract, luminance, mix, modelViewMatrix, positionLocal, positionWorld, texture, uniform, uv, vec3, vec4 } from "three/tsl";
+import { floor, fract, luminance, mix, positionWorld, texture, uniform, uv, vec3 } from "three/tsl";
 import { CLEAN, polish } from "./clean.js";
 
-export const SNAP = uniform(new THREE.Vector2(240, 135));
-
-function wobble() {
-  const clip = cameraProjectionMatrix.mul(modelViewMatrix).mul(vec4(positionLocal, 1));
-  const ndc = clip.xy.div(clip.w);
-  const snapped = floor(ndc.mul(SNAP).add(0.5)).div(SNAP);
-  return vec4(snapped.mul(clip.w), clip.z, clip.w);
-}
-// One wobble for every material. A fresh copy per material made each one a brand-new shader (about
-// 2,700 of them), and building those the first time a world came into view froze the screen.
-const WOBBLE = wobble();
-
-/** A flat-shaded, wobbling Lambert material. */
+/** A flat-shaded Lambert material. */
 export function ps1Mat(options = {}) {
   const m = new THREE.MeshLambertNodeMaterial({ flatShading: !CLEAN, ...options });
-  if (!CLEAN) m.vertexNode = WOBBLE;
   m.userData.baseEmissive = m.emissive.clone();
   m.userData.baseIntensity = m.emissiveIntensity;
   return m;
 }
 
-/** An unlit wobbling material (ghost outlines, glows). */
+/** An unlit material (ghost outlines, glows). */
 export function ps1Basic(options = {}) {
   const m = new THREE.MeshBasicNodeMaterial(options);
-  if (!CLEAN) m.vertexNode = WOBBLE;
   return m;
 }
 
@@ -42,8 +28,9 @@ export function convertModel(root) {
     for (const map of [s.map, s.emissiveMap]) {
       if (map && !CLEAN) {
         map.magFilter = THREE.NearestFilter;
-        map.minFilter = THREE.NearestFilter;
-        map.generateMipmaps = false;
+        map.minFilter = THREE.LinearMipmapLinearFilter;
+        map.generateMipmaps = true;
+        map.anisotropy = 8;
         map.needsUpdate = true;
       }
     }
@@ -92,9 +79,10 @@ export function clipToDisc(m) {
 }
 
 // 15-bit color with a 4x4 ordered dither, in display (sRGB-like) space, with a touch more color.
+const FIT = uniform(new THREE.Vector2(1, 1));
 const PIXELS = uniform(new THREE.Vector2(640, 360));
 function psxColor(tex) {
-  const p = floor(uv().mul(PIXELS));
+  const p = floor(uv().mul(PIXELS)); // dither cells
   const bayer2 = (a) => { const f = floor(a); return fract(f.x.mul(0.5).add(f.y.mul(f.y).mul(0.75))); };
   const dither = bayer2(p.mul(0.5)).mul(0.25).add(bayer2(p));
   const c = tex.rgb.clamp(0, 1);
@@ -102,27 +90,44 @@ function psxColor(tex) {
   return floor(vivid.mul(31).add(dither)).div(31).pow(vec3(2.2));
 }
 
-/** Draws the scene at `rows` pixels high and scales it up with nearest filtering. */
-export function createPixelPass(renderer, rows = 240) {
-  const rt = new THREE.RenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true, samples: CLEAN ? 4 : 0 });
+/**
+ * Draws the scene sharp, then cuts its color down. One drawn pixel covers `block` screen pixels,
+ * always a whole number so all blocks are the same size: 1 on ordinary screens, 2 or more on very
+ * dense ones. A device that can't keep up gets bigger blocks, never a blurry stretch.
+ */
+export function createPixelPass(renderer) {
+  const rt = new THREE.RenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true, samples: 4 });
   rt.texture.minFilter = CLEAN ? THREE.LinearFilter : THREE.NearestFilter;
   rt.texture.magFilter = CLEAN ? THREE.LinearFilter : THREE.NearestFilter;
   rt.texture.generateMipmaps = false;
-  const material = new THREE.MeshBasicNodeMaterial({ colorNode: CLEAN ? texture(rt.texture) : psxColor(texture(rt.texture)) });
+  const material = new THREE.MeshBasicNodeMaterial({ colorNode: CLEAN ? texture(rt.texture) : psxColor(texture(rt.texture, uv().mul(FIT))) });
   const quad = new THREE.QuadMesh(material);
   let frame = 0;
+  let extra = 0; // bigger blocks for slow devices
+  let slow = 0;
+  let last = 0;
   return {
     render(scene, camera) {
       // New things join the scene all the time, so look for unpolished ones every tenth frame.
       if (frame++ % 10 === 0) polish(scene);
       const c = renderer.domElement;
-      const h = CLEAN ? Math.max(2, c.height) : rows;
-      const w = CLEAN ? Math.max(2, c.width) : Math.max(2, Math.round((rows * c.width) / Math.max(c.height, 1)));
+      const now = performance.now();
+      const ms = now - last;
+      last = now;
+      if (ms < 400) slow = ms > 34 ? slow + 1 : Math.max(0, slow - 2);
+      if (slow > 90 && extra < 2) { extra++; slow = 0; }
+      // Never fewer than 360 lines, however slow the device.
+      const most = Math.max(1, Math.floor(c.height / 360));
+      const block = CLEAN ? 1 : Math.min(most, Math.max(1, Math.floor(c.height / 720)) + extra);
+      const h = Math.max(2, Math.ceil(c.height / block));
+      const w = Math.max(2, Math.ceil(c.width / block));
+      FIT.value.set(c.width / (w * block), c.height / (h * block));
       if (rt.width !== w || rt.height !== h) {
         rt.setSize(w, h);
-        SNAP.value.set(w / 2, h / 2);
-        PIXELS.value.set(w, h);
       }
+      // Dither cells stay about 1/540 of the height, so the color grain looks the same everywhere.
+      const cell = Math.max(block, block * Math.round(c.height / 540 / block) || block);
+      PIXELS.value.set(c.width / cell, c.height / cell);
       renderer.setRenderTarget(rt);
       renderer.render(scene, camera);
       renderer.setRenderTarget(null);
@@ -174,8 +179,9 @@ export function pixelTexture(base, { size = 32, noise = 10, line = null, every =
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.magFilter = tex.minFilter = THREE.NearestFilter;
-  tex.generateMipmaps = false;
+  tex.magFilter = THREE.NearestFilter; // hard pixels up close
+  tex.minFilter = THREE.LinearMipmapLinearFilter; // no shimmer far away
+  tex.anisotropy = 8;
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeat, repeat);
   return tex;
