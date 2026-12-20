@@ -8,7 +8,7 @@
 // fairing splits open and the satellite drifts free and opens its panels. Then a fresh rocket
 // stands on the pad again.
 import * as THREE from "three";
-import { astronaut, worker, wave, arrowStream, box, cyl, lathe, mat, merge, node, onBetween, pipe, span, track } from "../structures/sk.js";
+import { arrowStream, astronaut, box, breathe, cyl, lathe, mat, merge, node, onBetween, pipe, span, tabletRounds, track, wave, worker } from "../structures/sk.js";
 
 const DUR = 30;
 const PAD = 1.0; // top of the launch pad
@@ -266,14 +266,16 @@ export function buildRocket() {
   astronaut("astro_a", cw, 2.4, 3.6, -0.5, { y: PAD });
   astronaut("astro_b", cw, 3.2, 3.2, -0.7, { y: PAD, flag: "#c8402e" });
   astronaut("astro_c", cw, 1.6, 3.9, -0.3, { y: PAD, flag: "#3a8a5a" });
-  worker("pad_tech_a", cw, 4.3, 1.0, -1.4, { y: PAD, tablet: true });
-  worker("pad_tech_b", cw, TX + 1.0, TZ + 1.3, 0.8, { y: PAD, shirt: "#5a5f64" });
+  const lead = worker("pad_tech_a", cw, 4.3, 1.0, -1.4, { y: PAD, tablet: true });
 
   // ---------------------------------------------------------------- life (How It Works only)
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
   // The astronauts wave the rocket off.
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0 }));
+  for (const [i, id] of ["astro_a", "astro_b", "astro_c"].entries()) tracks.push(...breathe(id, DUR, { look: 0.35, t0: i * 1.7 }));
   tracks.push(wave("astro_a", DUR, 6), wave("astro_b", DUR, 9, "L"), wave("astro_c", DUR, 7.5));
   const gate = (name, t0, t1, ramp = 0.15) => track(name, "scale", DUR, (t) => onBetween(t, t0, t1, ramp), 20);
 
@@ -389,7 +391,7 @@ export const ROCKET = {
   available: true,
   display: 6.5,
   views: { explore: [2.8, 3.4, 6.6], how: [0.4, 4.5, 11.8], build: [6.5, 8.5, 10.5] },
-  parts: ["pad", "tower", "engines", "booster", "interstage", "upper", "payload", "fairing", "crew"],
-  steps: [["pad"], ["tower"], ["engines"], ["booster"], ["interstage"], ["upper"], ["payload"], ["fairing"], ["crew"]],
+  parts: ["pad", "tower", "engines", "booster", "interstage", "upper", "payload", "fairing"],
+  steps: [["pad"], ["tower"], ["engines"], ["booster"], ["interstage"], ["upper"], ["payload"], ["fairing"]],
   tutorial: { parts: 9, tools: 6, steps: 6 },
 };

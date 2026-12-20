@@ -1,8 +1,10 @@
 // The PS1 look: the scene is drawn into a small render target and blown up with hard pixels, and
 // every vertex snaps to that coarse pixel grid (the 1998 "wobble"). Materials are flat-shaded
-// Lambert with nearest-filtered textures.
+// Lambert with nearest-filtered textures. This is now the optional look (?look=ps1); by default the
+// same functions draw the clean look from clean.js.
 import * as THREE from "three";
 import { cameraProjectionMatrix, floor, modelViewMatrix, positionLocal, texture, uniform, vec4 } from "three/tsl";
+import { CLEAN, polish } from "./clean.js";
 
 export const SNAP = uniform(new THREE.Vector2(240, 135));
 
@@ -18,8 +20,8 @@ const WOBBLE = wobble();
 
 /** A flat-shaded, wobbling Lambert material. */
 export function ps1Mat(options = {}) {
-  const m = new THREE.MeshLambertNodeMaterial({ flatShading: true, ...options });
-  m.vertexNode = WOBBLE;
+  const m = new THREE.MeshLambertNodeMaterial({ flatShading: !CLEAN, ...options });
+  if (!CLEAN) m.vertexNode = WOBBLE;
   m.userData.baseEmissive = m.emissive.clone();
   m.userData.baseIntensity = m.emissiveIntensity;
   return m;
@@ -28,7 +30,7 @@ export function ps1Mat(options = {}) {
 /** An unlit wobbling material (ghost outlines, glows). */
 export function ps1Basic(options = {}) {
   const m = new THREE.MeshBasicNodeMaterial(options);
-  m.vertexNode = WOBBLE;
+  if (!CLEAN) m.vertexNode = WOBBLE;
   return m;
 }
 
@@ -38,7 +40,7 @@ export function convertModel(root) {
     if (!o.isMesh) return;
     const s = o.material;
     for (const map of [s.map, s.emissiveMap]) {
-      if (map) {
+      if (map && !CLEAN) {
         map.magFilter = THREE.NearestFilter;
         map.minFilter = THREE.NearestFilter;
         map.generateMipmaps = false;
@@ -83,17 +85,20 @@ export function tint(obj, color, strength = 0.5) {
 
 /** Draws the scene at `rows` pixels high and scales it up with nearest filtering. */
 export function createPixelPass(renderer, rows = 240) {
-  const rt = new THREE.RenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true });
-  rt.texture.minFilter = THREE.NearestFilter;
-  rt.texture.magFilter = THREE.NearestFilter;
+  const rt = new THREE.RenderTarget(2, 2, { type: THREE.HalfFloatType, depthBuffer: true, samples: CLEAN ? 4 : 0 });
+  rt.texture.minFilter = CLEAN ? THREE.LinearFilter : THREE.NearestFilter;
+  rt.texture.magFilter = CLEAN ? THREE.LinearFilter : THREE.NearestFilter;
   rt.texture.generateMipmaps = false;
   const material = new THREE.MeshBasicNodeMaterial({ colorNode: texture(rt.texture) });
   const quad = new THREE.QuadMesh(material);
+  let frame = 0;
   return {
     render(scene, camera) {
+      // New things join the scene all the time, so look for unpolished ones every tenth frame.
+      if (CLEAN && frame++ % 10 === 0) polish(scene);
       const c = renderer.domElement;
-      const h = rows;
-      const w = Math.max(2, Math.round((rows * c.width) / Math.max(c.height, 1)));
+      const h = CLEAN ? Math.max(2, c.height) : rows;
+      const w = CLEAN ? Math.max(2, c.width) : Math.max(2, Math.round((rows * c.width) / Math.max(c.height, 1)));
       if (rt.width !== w || rt.height !== h) {
         rt.setSize(w, h);
         SNAP.value.set(w / 2, h / 2);
@@ -108,6 +113,7 @@ export function createPixelPass(renderer, rows = 240) {
       if (!renderer.compileAsync) return;
       const prev = renderer.getRenderTarget();
       renderer.setRenderTarget(rt);
+      polish(scene);
       try { await renderer.compileAsync(scene, camera); } finally { renderer.setRenderTarget(prev); }
     },
     dispose() {
@@ -119,6 +125,7 @@ export function createPixelPass(renderer, rows = 240) {
 
 /** A tiny nearest-filtered canvas texture: base color with chunky noise and optional grid lines. */
 export function pixelTexture(base, { size = 32, noise = 10, line = null, every = 16, repeat = 1, seed = 1 } = {}) {
+  if (CLEAN) return flatTexture(base, { size, line, every, repeat });
   const c = document.createElement("canvas");
   c.width = c.height = size;
   const g = c.getContext("2d");
@@ -149,4 +156,37 @@ export function pixelTexture(base, { size = 32, noise = 10, line = null, every =
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeat, repeat);
   return tex;
+}
+
+/** The clean look's texture: one flat color with crisp grid lines, drawn once per color at 256 px. */
+const flatCache = new Map();
+function flatTexture(e, { size: t, line: n, every: r, repeat: i }) {
+  const o = `${e}|${n}|${t}|${r}`;
+  let s = flatCache.get(o);
+  if (!s) {
+    const i = 256 / t;
+    const a = document.createElement("canvas");
+    a.width = a.height = 256;
+    const c = a.getContext("2d");
+    c.fillStyle = new THREE.Color(e).getStyle();
+    c.fillRect(0, 0, 256, 256);
+    if (n) {
+      c.fillStyle = n;
+      const e = Math.max(2, Math.round(i * 0.6));
+      for (let n = 0; n < t; n += r) {
+        c.fillRect(n * i, 0, e, 256);
+        c.fillRect(0, n * i, 256, e);
+      }
+    }
+    s = a;
+    flatCache.set(o, s);
+  }
+  const c = new THREE.CanvasTexture(s);
+  c.colorSpace = THREE.SRGBColorSpace;
+  c.magFilter = THREE.LinearFilter;
+  c.minFilter = THREE.LinearMipmapLinearFilter;
+  c.anisotropy = 8;
+  c.wrapS = c.wrapT = THREE.RepeatWrapping;
+  c.repeat.set(i, i);
+  return c;
 }

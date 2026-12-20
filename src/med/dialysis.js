@@ -9,7 +9,7 @@
 // the used fluid (yellow) to the drain. The cleaned blood goes back into the arm through the
 // second needle, past an air trap. The screen shows the blood flowing and the fluid balance.
 import * as THREE from "three";
-import { arrowStream, box, cyl, hose, mat, merge, node, pipe, span, track } from "../structures/sk.js";
+import { arrowStream, box, breathe, cyl, hose, mat, merge, node, pipe, span, track } from "../structures/sk.js";
 import { TAU } from "../power/pk.js";
 import { armPatient } from "./mk.js";
 
@@ -157,6 +157,7 @@ export function buildDialysis() {
   const life = node("life", root);
   life.scale.setScalar(0);
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...breathe("dial_pt", DUR, { look: 0.15 }));
 
   tracks.push(track("pump_rotor", "rotation", DUR, (t) => [0, 0, -(12 * TAU * t) / DUR], 30));
   // Blood: out of the arm, through the pump, down through the fibres, back past the air trap.

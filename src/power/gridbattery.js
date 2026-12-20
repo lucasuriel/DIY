@@ -9,7 +9,7 @@
 // cooling unit blows cold air (cyan) down through the racks and takes the warm air (orange) back,
 // and the management computer watches every module.
 import * as THREE from "three";
-import { arrowStream, box, cyl, mat, merge, node, onBetween, pipe, span, track, worker } from "../structures/sk.js";
+import { arrowStream, box, cyl, mat, merge, node, onBetween, pipe, span, tabletRounds, track, worker } from "../structures/sk.js";
 import { TAU, cablePit, clamp01, smooth } from "./pk.js";
 
 const DUR = 24;
@@ -134,12 +134,14 @@ export function buildGridBattery() {
 
   // An electrician checks the battery monitor through the open doors.
   const cw = node("crew", root);
-  worker("bess_elec", cw, -0.8, 2.0, Math.PI - 0.2, { skin: 3, tablet: true });
+  const lead = worker("bess_elec", cw, -0.8, 2.0, Math.PI - 0.2, { skin: 3, tablet: true });
 
   // ---------------------------------------------------------------- life (How It Works only)
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0 }));
 
   // Sun by day, moon by night, above the container.
   const sn = node("sky_sun", life, -1.5, 4.0, 0);
@@ -200,7 +202,7 @@ export const GRIDBATTERY = {
   available: true,
   display: 5.8,
   views: { explore: [2.0, 3.4, 7.6], how: [0.0, 3.6, 9.0], build: [7.5, 9.5, 11.5] },
-  parts: ["pad", "container", "racks", "bms", "cooling", "safety", "inverter", "transformer", "crew"],
-  steps: [["pad"], ["container"], ["racks"], ["bms"], ["cooling"], ["safety"], ["inverter"], ["transformer"], ["crew"]],
+  parts: ["pad", "container", "racks", "bms", "cooling", "safety", "inverter", "transformer"],
+  steps: [["pad"], ["container"], ["racks"], ["bms"], ["cooling"], ["safety"], ["inverter"], ["transformer"]],
   tutorial: { parts: 8, tools: 6, steps: 6 },
 };

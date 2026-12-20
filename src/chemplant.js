@@ -3,12 +3,12 @@
 // rack overhead carrying coloured pipes (each colour is a different fluid, like real plant pipe
 // codes), two storage tanks, a tall column rising through a skylight, a control panel full of
 // gauges, a fume hood, an emergency shower, drums on a pallet and a small forklift. A yellow
-// walkway line joins the five pedestals. Same PS1 style as the other worlds; no text or logos.
+// walkway line joins the six pedestals. Same PS1 style as the other worlds; no text or logos.
 import * as THREE from "three";
 import { pixelTexture, ps1Basic, ps1Mat } from "./ps1.js";
 
-/** Pedestal spots for the five projects (x, z), in the same arc as the other worlds. */
-export const CHEM_PEDESTALS = [[-6.4, -1.6], [-3.2, 0.1], [0, 0.7], [3.2, 0.1], [6.4, -1.6]];
+/** Pedestal spots for the six projects (x, z), in the same arc as the other worlds. */
+export const CHEM_PEDESTALS = [[-7.2, -2], [-4.4, -0.3], [-1.5, 0.6], [1.5, 0.6], [4.4, -0.3], [7.2, -2]];
 export const CHEM_PED_SCALE = 1.4;
 
 function box(w, h, d, mat, x, y, z, parent, ry = 0) {

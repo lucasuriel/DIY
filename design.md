@@ -26,6 +26,16 @@ PS1-era low-poly, 1998 console. Chunky faceted models, pixelated textures, sligh
 dark charcoal #1A1A22 world, neon lime #39FF14 highlights. Big simple readable menus, chunky pixel
 text. Short snappy sound on every click.
 
+### Clean look (now the default)
+Full-resolution drawing with 4x anti-aliasing, round shapes with smooth shading, flat crisp textures
+and real shadows (src/clean.js). Same menus, colors and pixel lettering. Add ?look=ps1 to the address
+for the original PS1 look.
+
+## Worlds
+Workshop (car, motorcycle, airplane, tractor, submarine), Bot Forge (robot arm, 3D printer, prosthetic
+hand, humanoid, quadruped, drone, delta robot), Civil Yard, Space Port, Power Yard, Med Lab and Chem
+Plant (which now also holds the bioreactor).
+
 ## Decisions
 - Ziji speaks from a written script (offline, accurate). A live AI chat could be added later.
 - Car first, fully working; the other four pedestals show "coming soon" until their models exist.

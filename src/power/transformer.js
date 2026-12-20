@@ -9,7 +9,7 @@
 // arrows: much higher voltage, much smaller current, just right for long power lines. Hot oil
 // (red) rises into the radiators, cools as the fans blow, and sinks back (blue).
 import * as THREE from "three";
-import { arrowStream, box, cyl, lathe, mat, merge, node, pipe, span, track, worker } from "../structures/sk.js";
+import { arrowStream, box, cyl, lathe, mat, merge, node, pipe, span, tabletRounds, track, worker } from "../structures/sk.js";
 import { TAU, cablePit, gantry } from "./pk.js";
 
 const DUR = 24;
@@ -158,12 +158,14 @@ export function buildTransformer() {
 
   // An electrician in arc-flash gear reads the monitoring box.
   const cw = node("crew", root);
-  worker("trafo_elec", cw, -0.4, 2.2, Math.PI + 0.2, { vest: "#e07a20", shirt: "#c8693a", tablet: true });
+  const lead = worker("trafo_elec", cw, -0.4, 2.2, Math.PI + 0.2, { vest: "#e07a20", shirt: "#c8693a", tablet: true });
 
   // ---------------------------------------------------------------- life (How It Works only)
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0 }));
 
   // Low voltage in: fat, slow arrows down the cables into the inner coils.
   const lvIn = node("lv_in", life);
@@ -196,7 +198,7 @@ export const TRANSFORMER = {
   available: true,
   display: 5.4,
   views: { explore: [2.6, 3.4, 7.0], how: [0.8, 3.8, 8.6], build: [7.5, 9.5, 11.5] },
-  parts: ["plinth", "core", "windings", "tank", "bushings", "conservator", "radiators", "controls", "crew"],
-  steps: [["plinth"], ["core"], ["windings"], ["tank"], ["bushings"], ["conservator"], ["radiators"], ["controls"], ["crew"]],
+  parts: ["plinth", "core", "windings", "tank", "bushings", "conservator", "radiators", "controls"],
+  steps: [["plinth"], ["core"], ["windings"], ["tank"], ["bushings"], ["conservator"], ["radiators"], ["controls"]],
   tutorial: { parts: 6, tools: 6, steps: 6 },
 };

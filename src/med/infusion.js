@@ -8,7 +8,7 @@
 // tube: the air sensor spots it, the pump stops at once and the alarm flashes red, so no air reaches
 // the vein. A nurse clears it and the pump carries on.
 import * as THREE from "three";
-import { arrowStream, box, cyl, hose, mat, merge, node, onBetween, pipe, span, track } from "../structures/sk.js";
+import { arrowStream, box, breathe, cyl, hose, mat, merge, node, onBetween, pipe, span, track } from "../structures/sk.js";
 import { armPatient } from "./mk.js";
 import { TAU } from "../power/pk.js";
 
@@ -131,6 +131,7 @@ export function buildInfusion() {
   const life = node("life", root);
   life.scale.setScalar(0);
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...breathe("inf_pt", DUR, { look: 0.15 }));
 
   // The fingers press in a wave down the tube.
   fingers.forEach((id, k) => tracks.push(track(id, "position", DUR, (t) => {

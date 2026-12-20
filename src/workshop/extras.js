@@ -129,56 +129,143 @@ export function carExtras(modelRoot, animations) {
   }
 }
 
-export function printerExtras(modelRoot) {
-  const head = modelRoot.getObjectByName("extruder_hotend");
-  if (!head) return;
-  const fan = head.getObjectByName("extruder_hotend_fan");
-  const gear = head.getObjectByName("extruder_hotend_gear");
-  // Clear the old shapes (the nodes stay, so the animation still moves and spins them). A node
-  // with several materials loads as a group of meshes, so clear every mesh under the head.
-  head.traverse((o) => { if (o.isMesh) o.geometry = new THREE.BoxGeometry(1e-5, 1e-5, 1e-5); });
-  const M = {
-    plate: mat("#3A3834", { noise: 3 }),
-    motor: mat("#2b2b35", { noise: 3 }),
-    face: mat("#9aa3a8", { noise: 3 }),
-    sink: mat("#b8bcc0", { noise: 3 }),
-    block: mat("#d0d4d8", { noise: 2 }),
-    brass: mat("#c8a050", { noise: 2 }),
-    fanBody: mat("#1c1c22", { plain: true }),
-    blade: mat("#5a5f64", { noise: 2 }),
-    duct: mat("#e0b040", { noise: 2 }),
-    fil: mat("#39a0e8", { noise: 2 }),
-    wire: mat("#d04040", { noise: 2 }),
+/**
+ * The printer's head, plus the filament's white guide tube from the spool to the head. The tube is
+ * rebuilt whenever the head moves, so it always stays joined at both ends.
+ */
+export function printerExtras(e) {
+  const t = e.getObjectByName("extruder_hotend");
+  if (!t) return;
+  const n = t.getObjectByName("extruder_hotend_fan");
+  const r = t.getObjectByName("extruder_hotend_gear");
+  t.traverse((e) => {
+    if (e.isMesh) e.geometry = new THREE.BoxGeometry(0.00001, 0.00001, 0.00001);
+  });
+  const i = {
+    plate: mat("#3A3834", {
+      noise: 3,
+    }),
+    motor: mat("#2b2b35", {
+      noise: 3,
+    }),
+    face: mat("#9aa3a8", {
+      noise: 3,
+    }),
+    sink: mat("#b8bcc0", {
+      noise: 3,
+    }),
+    block: mat("#d0d4d8", {
+      noise: 2,
+    }),
+    brass: mat("#c8a050", {
+      noise: 2,
+    }),
+    fanBody: mat("#1c1c22", {
+      plain: true,
+    }),
+    blade: mat("#5a5f64", {
+      noise: 2,
+    }),
+    duct: mat("#e0b040", {
+      noise: 2,
+    }),
+    fil: mat("#39a0e8", {
+      noise: 2,
+    }),
+    wire: mat("#d04040", {
+      noise: 2,
+    }),
   };
-  // Shapes sit in the head's own frame: it is at the nozzle's x, 0.147 m up; the nozzle tip must
-  // reach 0.057 m below, just above the print.
-  const hd = node("head_parts", head);
-  span(hd, [-0.032, -0.02, -0.022], [0.032, 0.035, -0.016], M.plate); // carriage plate
-  span(hd, [-0.021, 0.02, -0.016], [0.021, 0.062, 0.026], M.motor); // extruder motor
-  span(hd, [-0.021, 0.02, 0.026], [0.021, 0.062, 0.028], M.face);
-  span(hd, [0.021, 0.025, -0.012], [0.032, 0.055, 0.02], M.face); // gear housing
-  cyl(hd, 0.0035, 0.015, M.fil, 0, 0.07, 0.005, "y", 6); // filament going in
-  pipe(hd, [[0, 0.077, 0.005], [0.0, 0.09, 0.0], [-0.01, 0.1, -0.01]], 0.0035, M.fil, 4);
-  cyl(hd, 0.008, 0.012, M.sink, 0, 0.012, 0.005, "y", 10); // heatsink core
-  for (let k = 0; k < 4; k++) cyl(hd, 0.013, 0.0025, M.sink, 0, -0.008 + k * 0.006, 0.005, "y", 12); // fins
-  span(hd, [-0.012, -0.034, -0.006], [0.012, -0.02, 0.016], M.block); // heater block
-  cyl(hd, 0.003, 0.012, M.wire, -0.016, -0.027, 0.005, "x", 6); // heater cartridge
-  cyl(hd, 0.004, 0.008, M.brass, 0, -0.038, 0.005, "y", 8); // nozzle
-  cyl(hd, 0.004, 0.015, M.brass, 0, -0.049, 0.005, "y", 8, 0.0008);
-  span(hd, [-0.016, -0.03, 0.018], [0.016, 0.002, 0.024], M.fanBody); // fan frame
-  span(hd, [-0.006, -0.045, 0.016], [0.006, -0.03, 0.022], M.duct); // duct to the nozzle
-  span(hd, [-0.006, -0.05, 0.008], [0.006, -0.045, 0.022], M.duct);
-  merge(hd);
-  if (fan) {
-    const bl = node("fan_blades", fan);
-    for (let k = 0; k < 5; k++) box(bl, 0.004, 0.012, 0.002, M.blade, 0.005 * Math.cos((k / 5) * TAU), 0.005 * Math.sin((k / 5) * TAU), -0.002, 0, 0, (k / 5) * TAU + 0.4);
-    cyl(bl, 0.004, 0.003, M.fanBody, 0, 0, -0.002, "z", 8);
-    merge(bl);
-    fan.position.set(0, -0.014, 0.028);
+  const a = node("head_parts", t);
+  span(a, [-0.032, -0.02, -0.022], [0.032, 0.035, -0.016], i.plate);
+  span(a, [-0.021, 0.02, -0.016], [0.021, 0.062, 0.026], i.motor);
+  span(a, [-0.021, 0.02, 0.026], [0.021, 0.062, 0.028], i.face);
+  span(a, [0.021, 0.025, -0.012], [0.032, 0.055, 0.02], i.face);
+  cyl(a, 0.0035, 0.015, i.fil, 0, 0.07, 0.005, "y", 6);
+  cyl(a, 0.006, 0.01, i.face, 0, 0.072, 0.005, "y", 10);
+  cyl(a, 0.008, 0.012, i.sink, 0, 0.012, 0.005, "y", 10);
+  for (let e = 0; e < 4; e++) cyl(a, 0.013, 0.0025, i.sink, 0, -0.008 + e * 0.006, 0.005, "y", 12);
+  span(a, [-0.012, -0.034, -0.006], [0.012, -0.02, 0.016], i.block);
+  cyl(a, 0.003, 0.012, i.wire, -0.016, -0.027, 0.005, "x", 6);
+  cyl(a, 0.004, 0.008, i.brass, 0, -0.038, 0.005, "y", 8);
+  cyl(a, 0.004, 0.015, i.brass, 0, -0.049, 0.005, "y", 8, 0.0008);
+  span(a, [-0.016, -0.03, 0.018], [0.016, 0.002, 0.024], i.fanBody);
+  span(a, [-0.006, -0.045, 0.016], [0.006, -0.03, 0.022], i.duct);
+  span(a, [-0.006, -0.05, 0.008], [0.006, -0.045, 0.022], i.duct);
+  merge(a);
+  if (n) {
+    const e = node("fan_blades", n);
+    for (let t = 0; t < 5; t++)
+      box(
+        e,
+        0.004,
+        0.012,
+        0.002,
+        i.blade,
+        0.005 * Math.cos((t / 5) * TAU),
+        0.005 * Math.sin((t / 5) * TAU),
+        -0.002,
+        0,
+        0,
+        (t / 5) * TAU + 0.4,
+      );
+    cyl(e, 0.004, 0.003, i.fanBody, 0, 0, -0.002, "z", 8);
+    merge(e);
+    n.position.set(0, -0.014, 0.028);
   }
-  if (gear) {
-    const g = node("gear_teeth", gear);
-    cyl(g, 0.008, 0.004, M.brass, 0, 0, 0, "x", 10);
-    merge(g);
+  const o = node("filament_spool_tube", e);
+  const s = new THREE.Vector3(0, 0.505, 0.03);
+  cyl(o, 0.007, 0.012, i.face, s.x, s.y + 0.004, s.z, "y", 10);
+  span(o, [-0.012, 0.49, 0.018], [0.012, 0.498, 0.042], i.plate);
+  pipe(
+    o,
+    [
+      [0, 0.507, -0.005],
+      [0, 0.509, 0.02],
+      [s.x, s.y + 0.01, s.z],
+    ],
+    0.0018,
+    i.fil,
+    4,
+  );
+  const c = mat("#eef2f4", {
+    plain: true,
+    glass: 0.45,
+  });
+  const l = new THREE.Vector3(0, 0.077, 0.005);
+  const u = (e) =>
+    new THREE.CatmullRomCurve3([
+      s.clone(),
+      s.clone().add(new THREE.Vector3(0, -0.05, 0.035)),
+      e.clone().add(new THREE.Vector3(0, 0.08, 0.02)),
+      e.clone(),
+    ]);
+  const d = () => {
+    t.updateWorldMatrix(true, false);
+    o.updateWorldMatrix(true, false);
+    return o.worldToLocal(t.localToWorld(l.clone()));
+  };
+  e.updateMatrixWorld(true);
+  let f = d();
+  const p = new THREE.Mesh(new THREE.TubeGeometry(u(f), 28, 0.0042, 8), c);
+  const m = new THREE.Mesh(new THREE.TubeGeometry(u(f), 28, 0.0018, 6), i.fil);
+  p.name = "filament_spool_tube_ptfe";
+  m.name = "filament_spool_tube_fil";
+  o.add(p, m);
+  p.onBeforeRender = () => {
+    const e = d();
+    if (e.distanceToSquared(f) < 1e-8) return;
+    f = e;
+    const t = e.distanceTo(s) > 0.6;
+    const n = u(t ? s.clone().add(new THREE.Vector3(0, -0.001, 0.001)) : e);
+    p.geometry.dispose();
+    m.geometry.dispose();
+    p.geometry = new THREE.TubeGeometry(n, 28, t ? 0.00001 : 0.0042, 8);
+    m.geometry = new THREE.TubeGeometry(n, 28, t ? 0.00001 : 0.0018, 6);
+  };
+  if (r) {
+    const e = node("gear_teeth", r);
+    cyl(e, 0.008, 0.004, i.brass, 0, 0, 0, "x", 10);
+    merge(e);
   }
 }

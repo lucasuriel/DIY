@@ -12,7 +12,7 @@
 // vent, or can be sold to hospitals.
 import * as THREE from "three";
 import { TAU } from "../power/pk.js";
-import { arrowStream, box, cyl, mat, merge, node, pipe, span, track, worker } from "../structures/sk.js";
+import { arrowStream, box, cyl, mat, merge, node, pipe, span, tabletRounds, track, worker } from "../structures/sk.js";
 
 const DUR = 24;
 const SY = 0.95; // stack axis height
@@ -148,13 +148,14 @@ export function buildElectrolyzer() {
 
   // CREW: an engineer watches the stack's voltage on a tablet; a technician checks the separators.
   const cw = node("crew", root);
-  worker("ely_eng", cw, -0.2, 1.2, Math.PI, { vest: null, hat: "#E6E0D2", coat: "#f2f0e6", shirt: "#3a8a5a", tablet: true });
-  worker("ely_tech", cw, 1.8, 0.95, -2.2, { skin: 2 });
+  const lead = worker("ely_eng", cw, -0.2, 1.2, Math.PI, { vest: null, hat: "#E6E0D2", coat: "#f2f0e6", shirt: "#3a8a5a", tablet: true });
 
   // ---------------------------------------------------------------- life (How It Works only)
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0 }));
   // Water in, current through, water back.
   tracks.push(...arrowStream("w", node("waterflow", life), WATER.map(([x, y, z]) => [x, y + 0.05, z + 0.05]), 7, 4, DUR, M.water, 0.08));
   tracks.push(...arrowStream("wb", node("waterback", life), [[1.15, 0.6, 0.05], [0.7, 0.45, 0.05], [SX1, SY - 0.25, 0.05]], 3, 3, DUR, M.water, 0.08));
@@ -197,7 +198,7 @@ export const ELECTROLYZER = {
   available: true,
   display: 5.0,
   views: { explore: [0.2, 2.4, 5.0], how: [0.1, 2.0, 3.8], build: [7.5, 8.5, 11] },
-  parts: ["skid", "watertank", "purifier", "power", "stack", "separators", "dryer", "storage", "vent", "crew"],
-  steps: [["skid"], ["stack"], ["power"], ["watertank"], ["purifier"], ["separators"], ["dryer"], ["storage"], ["vent"], ["crew"]],
+  parts: ["skid", "watertank", "purifier", "power", "stack", "separators", "dryer", "storage", "vent"],
+  steps: [["skid"], ["stack"], ["power"], ["watertank"], ["purifier"], ["separators"], ["dryer"], ["storage"], ["vent"]],
   tutorial: { parts: 7, tools: 6, steps: 6 },
 };

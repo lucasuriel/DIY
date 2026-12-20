@@ -13,7 +13,10 @@ export const POWER_IDS = ["generator", "wind", "solar", "transformer", "pylon", 
 // And the Med Lab's projects.
 export const MED_IDS = ["ecg", "ventilator", "dialysis", "infusion", "ultrasound"];
 export const CHEM_IDS = ["fridge", "pyrolysis", "maglevheart", "distillation", "electrolyzer"];
-export const BUILD_IDS = [...MACHINE_IDS, ...STRUCTURE_IDS, ...SPACE_IDS, ...POWER_IDS, ...MED_IDS, ...CHEM_IDS];
+// And the newer vehicles (Workshop) and robots (Bot Forge).
+export const VEHICLE_IDS = ["motorcycle", "airplane", "tractor", "submarine"];
+export const ROBOT_IDS = ["humanoid", "quadruped", "drone", "delta"];
+export const BUILD_IDS = [...MACHINE_IDS, ...STRUCTURE_IDS, ...SPACE_IDS, ...POWER_IDS, ...MED_IDS, ...CHEM_IDS, ...VEHICLE_IDS, ...ROBOT_IDS];
 export const BADGES = ["first_step", "first_photo", "streak3", "streak7", "halfway", "diary", ...BUILD_IDS.map((id) => `complete_${id}`)];
 export const GEAR = ["goggles", "hardhat", "belt", "wrench"];
 const DIARY_STEPS = 5;
