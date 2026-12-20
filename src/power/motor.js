@@ -9,7 +9,7 @@
 // what makes it work), and the shaft turns the pump: blue water arrows flow through the pipes.
 // The fan on the back blows cooling air along the fins. Then the drive slows it all to a stop.
 import * as THREE from "three";
-import { arrowStream, box, cyl, mat, merge, node, onBetween, pipe, span, track, worker } from "../structures/sk.js";
+import { arrowStream, box, cyl, mat, merge, node, pipe, span, tabletRounds, track, worker } from "../structures/sk.js";
 import { TAU, cablePit, pace, shellX, spin } from "./pk.js";
 
 const DUR = 24;
@@ -167,12 +167,14 @@ export function buildMotor() {
 
   // An electrician checks the drive's settings on a tablet.
   const cw = node("crew", root);
-  worker("motor_tech", cw, -2.4, 1.3, -2.6, { tablet: true, skin: 2 });
+  const lead = worker("motor_tech", cw, -2.4, 1.3, -2.6, { tablet: true, skin: 2 });
 
   // ---------------------------------------------------------------- life (How It Works only)
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0 }));
 
   for (const id of ["rotor_spin", "load_coupling", "load_impeller", "fan_spin"]) tracks.push(track(id, "rotation", DUR, (t) => [rotor(t), 0, 0], 30));
 
@@ -222,7 +224,7 @@ export const MOTOR = {
   available: true,
   display: 5.6,
   views: { explore: [2.4, 3.0, 6.8], how: [0.4, 3.0, 7.8], build: [7.5, 9.5, 11.5] },
-  parts: ["base", "stator", "rotor", "frame", "fan", "terminal", "drive", "load", "crew"],
-  steps: [["base"], ["stator"], ["rotor"], ["frame"], ["fan"], ["terminal"], ["drive"], ["load"], ["crew"]],
+  parts: ["base", "stator", "rotor", "frame", "fan", "terminal", "drive", "load"],
+  steps: [["base"], ["stator"], ["rotor"], ["frame"], ["fan"], ["terminal"], ["drive"], ["load"]],
   tutorial: { parts: 6, tools: 6, steps: 6 },
 };

@@ -8,7 +8,7 @@
 // The longer the echo takes, the deeper the thing is. The scanner draws each line on the screen as
 // it goes, and line by line a picture appears: a bright bone and a dark, round cyst.
 import * as THREE from "three";
-import { box, cyl, hose, mat, merge, node, onBetween, pipe, span, track } from "../structures/sk.js";
+import { box, breathe, hose, mat, merge, node, span, track } from "../structures/sk.js";
 import { cart, patient } from "./mk.js";
 
 const DUR = 24;
@@ -133,6 +133,7 @@ export function buildUltrasound() {
   const life = node("life", root);
   life.scale.setScalar(0);
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...breathe("us_pt", DUR, { look: 0.25 }));
 
   // The crystal that's firing glows.
   for (let i = 0; i < N; i++) {

@@ -495,3 +495,95 @@ export function arrowStream(name, parent, pts, n, period, dur, m, size = 0.35) {
   }
   return tracks;
 }
+
+/** 0 to 1 with a soft start and stop. */
+export const ease = (e) => {
+  e = Math.max(0, Math.min(1, e));
+  return e * e * (3 - 2 * e);
+};
+
+/**
+ * A worker's rounds with a tablet, twice per loop: read it, walk one step to the side, reach out to
+ * check something, then walk back. who is the node worker() returned; side is 1 or -1.
+ */
+export function tabletRounds(e, t, { side: n = 1, step: r = 0.9, t0: i = 0 } = {}) {
+  const a = e.name;
+  const o = e.rotation.y;
+  const [s, c, l] = [e.position.x, e.position.y, e.position.z];
+  e.userData.base = [s, c, l, o];
+  const u = Math.cos(o) * n * r;
+  const d = -Math.sin(o) * n * r;
+  const f = t / 2;
+  const p = f / 12;
+  const m = [];
+  for (let e = 0; e < 2; e++) {
+    const t = e * f;
+    m.push(
+      [t, s, c, l, o],
+      [t + 4 * p, s, c, l, o],
+      [t + 5.4 * p, s + u, c, l + d, o],
+      [t + 9 * p, s + u, c, l + d, o],
+      [t + 10.4 * p, s, c, l, o],
+    );
+  }
+  m.push([t, s, c, l, o]);
+  const h = (e) => (((e - i) % t) + t) % t;
+  const g = route(m, o);
+  const _ = {
+    pos: (e) => g.pos(h(e)),
+    yaw: (e) => g.yaw(h(e)),
+    walking: (e) => g.walking(h(e)),
+  };
+  const v = (e) => (h(e) % f) / p;
+  const y = walker(a, _, t).filter((e) => !/_arm[LR]\.|\.scale$/.test(e.name));
+  const b = (e) => {
+    const t = v(e);
+    return ease((t - 6.2) / 0.5) * (1 - ease((t - 8.2) / 0.5));
+  };
+  const x = (e) => {
+    const t = v(e);
+    return Math.min(1, ease((3.6 - t) / 0.4) + ease((t - 10.6) / 0.4));
+  };
+  const S = (e) => (_.walking(e) ? Math.sin(e * 9) * 0.4 : 0);
+  return [
+    ...y,
+    track(`${a}_armR`, "rotation", t, (e) => [
+      -0.9 + 0.05 * Math.sin(e * 1.7) + (_.walking(e) ? 0.15 : 0),
+      0,
+      0,
+    ]),
+    track(`${a}_armL`, "rotation", t, (e) => {
+      const t = b(e);
+      return [
+        -(x(e) * (0.75 + 0.1 * Math.max(0, Math.sin(e * 6)))) - 1.45 * t + S(e) * (1 - t),
+        0,
+        -0.15 * t + 0.2 * x(e),
+      ];
+    }),
+    track(`${a}_head`, "rotation", t, (e) => [
+      x(e) * 0.45 - 0.05 * b(e),
+      (1 - x(e)) * 0.3 * Math.sin(e * 0.8),
+      0,
+    ]),
+  ];
+}
+
+/** Small signs of life for someone standing or sitting still: breathing and looking around. */
+export function breathe(e, t, { look: n = 0.4, t0: r = 0, head: i = true } = {}) {
+  const a = [
+    track(`${e}_upper`, "scale", t, (e) => [
+      1,
+      1 + 0.012 * Math.sin((e * 2 * Math.PI) / 4 + r),
+      1 + 0.02 * Math.sin((e * 2 * Math.PI) / 4 + r),
+    ]),
+  ];
+  if (i)
+    a.push(
+      track(`${e}_head`, "rotation", t, (e) => [
+        0.05 * Math.sin(e * 0.5 + r),
+        n * Math.sin((e * 2 * Math.PI) / (t / 3) + r),
+        0,
+      ]),
+    );
+  return a;
+}

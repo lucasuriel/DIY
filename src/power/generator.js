@@ -9,7 +9,7 @@
 // that's three-phase electricity. Lime arrows leave the output cables towards the transformer, and
 // the control screen's bars rise to full. Then the valve closes and it all spins down.
 import * as THREE from "three";
-import { arrowStream, box, cyl, mat, merge, node, onBetween, pipe, span, track, worker } from "../structures/sk.js";
+import { arrowStream, box, cyl, mat, merge, node, onBetween, pipe, span, tabletRounds, track, worker } from "../structures/sk.js";
 import { TAU, alongX, cablePit, clamp01, pace, shellX, smooth, spin } from "./pk.js";
 
 const DUR = 24;
@@ -171,13 +171,14 @@ export function buildGenerator() {
 
   // An engineer watches the governor's screen; a technician checks the bearings.
   const cw = node("crew", root);
-  worker("gen_eng", cw, 3.4, -0.2, -1.9, { vest: null, hat: "#E6E0D2", shirt: "#3a60c0", tablet: true });
-  worker("gen_tech", cw, -0.6, 2.0, Math.PI + 0.4, { skin: 1 });
+  const lead = worker("gen_eng", cw, 3.4, -0.2, -1.9, { vest: null, hat: "#E6E0D2", shirt: "#3a60c0", tablet: true });
 
   // ---------------------------------------------------------------- life (How It Works only)
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0, side: -1 }));
 
   // Everything on the shaft spins together.
   for (const id of ["turbine_spin", "rotor_spin"]) tracks.push(track(id, "rotation", DUR, (t) => [turn(t), 0, 0], 30));
@@ -235,7 +236,7 @@ export const GENERATOR = {
   available: true,
   display: 5.6,
   views: { explore: [3.0, 3.4, 7.4], how: [1.0, 3.6, 8.6], build: [7.5, 9.5, 11.5] },
-  parts: ["base", "turbine", "rotor", "stator", "exciter", "cooler", "output", "controls", "crew"],
-  steps: [["base"], ["turbine"], ["rotor"], ["stator"], ["exciter"], ["cooler"], ["output"], ["controls"], ["crew"]],
+  parts: ["base", "turbine", "rotor", "stator", "exciter", "cooler", "output", "controls"],
+  steps: [["base"], ["turbine"], ["rotor"], ["stator"], ["exciter"], ["cooler"], ["output"], ["controls"]],
   tutorial: { parts: 8, tools: 6, steps: 6 },
 };

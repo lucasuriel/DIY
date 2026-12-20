@@ -12,7 +12,7 @@
 // drum, so the plant heats itself. What's left, black char, drops out the far end into the bin.
 import * as THREE from "three";
 import { TAU, spin } from "../power/pk.js";
-import { arrowStream, box, cyl, mat, merge, node, pipe, span, track, worker } from "../structures/sk.js";
+import { arrowStream, box, cyl, mat, merge, node, pipe, span, tabletRounds, track, worker } from "../structures/sk.js";
 
 const DUR = 24;
 const RX0 = -1.0; // drum, left end
@@ -174,12 +174,14 @@ export function buildPyrolysis() {
 
   // CREW: an operator loads the hopper and watches the drum's temperature.
   const cw = node("crew", root);
-  worker("pyro_op", cw, HX + 0.7, 1.0, Math.PI * 0.9, { skin: 1, shirt: "#5a5f64", tablet: true });
+  const lead = worker("pyro_op", cw, HX + 0.7, 1.0, Math.PI * 0.9, { skin: 1, shirt: "#5a5f64", tablet: true });
 
   // ---------------------------------------------------------------- life (How It Works only)
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0, side: -1 }));
   // The drum turns and the screw turns.
   tracks.push(track("drum", "rotation", DUR, (t) => [drumTurn(t), 0, 0], 30));
   tracks.push(track("screw", "rotation", DUR, (t) => [drumTurn(t) * 4, 0, 0], 30));
@@ -221,7 +223,7 @@ export const PYROLYSIS = {
   available: true,
   display: 4.6,
   views: { explore: [0.2, 2.6, 5.6], how: [0.0, 2.3, 4.6], build: [7, 8, 10] },
-  parts: ["frame", "hopper", "feeder", "reactor", "burners", "condenser", "oiltank", "gasline", "charbin", "crew"],
-  steps: [["frame"], ["reactor"], ["burners"], ["hopper"], ["feeder"], ["condenser"], ["oiltank"], ["gasline"], ["charbin"], ["crew"]],
+  parts: ["frame", "hopper", "feeder", "reactor", "burners", "condenser", "oiltank", "gasline", "charbin"],
+  steps: [["frame"], ["reactor"], ["burners"], ["hopper"], ["feeder"], ["condenser"], ["oiltank"], ["gasline"], ["charbin"]],
   tutorial: { parts: 6, tools: 6, steps: 6 },
 };

@@ -12,7 +12,7 @@
 // back down as reflux to keep the trays working, and the rest is the product. Water leaves at the
 // bottom.
 import * as THREE from "three";
-import { arrowStream, box, cyl, mat, merge, node, pipe, span, track, worker } from "../structures/sk.js";
+import { arrowStream, box, cyl, mat, merge, node, pipe, span, tabletRounds, track, worker } from "../structures/sk.js";
 
 const DUR = 24;
 const CR = 0.42; // column radius
@@ -147,14 +147,14 @@ export function buildDistillation() {
   // CREW: a chemist in a lab coat checks the product on a tablet, an operator walks the plant, and
   // another checks the valves on the platform.
   const cw = node("crew", root);
-  worker("dist_chem", cw, 1.15, 1.25, -2.4, { vest: null, hat: null, coat: "#f2f0e6", shirt: "#3a60c0", tablet: true });
-  worker("dist_op", cw, -1.1, 1.0, 2.6, { skin: 1 });
-  worker("dist_top", cw, -0.55, -0.55, 0.9, { y: 2.13, skin: 3, shirt: "#5a5f64" });
+  const lead = worker("dist_chem", cw, 1.15, 1.25, -2.4, { vest: null, hat: null, coat: "#f2f0e6", shirt: "#3a60c0", tablet: true });
 
   // ---------------------------------------------------------------- life (How It Works only)
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0 }));
 
   // Hot at the bottom, cooler going up: a glow on each tray that gets weaker towards the top.
   for (let k = 0; k < NT; k++) {
@@ -195,7 +195,7 @@ export const DISTILLATION = {
   available: true,
   display: 5.0,
   views: { explore: [0.4, 3.0, 6.6], how: [0.2, 2.8, 4.6], build: [7.5, 8.5, 11] },
-  parts: ["skirt", "reboiler", "column", "trays", "feed", "condenser", "refluxdrum", "products", "platforms", "crew"],
-  steps: [["skirt"], ["column"], ["trays"], ["reboiler"], ["feed"], ["condenser"], ["refluxdrum"], ["products"], ["platforms"], ["crew"]],
+  parts: ["skirt", "reboiler", "column", "trays", "feed", "condenser", "refluxdrum", "products", "platforms"],
+  steps: [["skirt"], ["column"], ["trays"], ["reboiler"], ["feed"], ["condenser"], ["refluxdrum"], ["products"], ["platforms"]],
   tutorial: { parts: 7, tools: 6, steps: 6 },
 };

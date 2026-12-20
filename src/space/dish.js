@@ -7,7 +7,7 @@
 // and all meet at the feed (that's why dishes are curved). Then the signal runs down the cable to
 // the control room, where a picture appears on the screen. The dish returns to rest at the end.
 import * as THREE from "three";
-import { arrowStream, box, cyl, mat, merge, node, onBetween, pipe, span, track, wave, worker } from "../structures/sk.js";
+import { arrowStream, box, cyl, mat, merge, node, onBetween, pipe, span, tabletRounds, track, worker } from "../structures/sk.js";
 
 const DUR = 24;
 const PED = 2.6; // pedestal top
@@ -191,13 +191,13 @@ export function buildDish() {
   // CREW: the people who run the station. An engineer at the hut door checking the picture on a
   // tablet, and a technician at the foot of the pedestal who services the motors.
   const cw = node("crew", root);
-  worker("dish_eng", cw, HUT.x - 0.4, HUT.z + 2.0, Math.PI + 0.3, { vest: null, hat: null, shirt: "#3a60c0", tablet: true });
-  worker("dish_tech", cw, 1.9, 2.1, -2.3, { skin: 1 });
+  const lead = worker("dish_eng", cw, HUT.x - 0.4, HUT.z + 2.0, Math.PI + 0.3, { vest: null, hat: null, shirt: "#3a60c0", tablet: true });
 
   const life = node("life", root);
   life.scale.setScalar(0);
+  life.add(cw); // people only appear in How It Works
   const tracks = [track("life", "scale", DUR, () => 1)];
-  tracks.push(wave("dish_tech", DUR, 4));
+  tracks.push(...tabletRounds(lead, DUR, { t0: 0 }));
 
   // The dish turns and tips to follow the satellite (turntable and yoke turn with it).
   tracks.push(track("reflector", "rotation", DUR, (t) => { const a = aim(t); return tipTurn(a.az, a.el); }, 20));
@@ -249,7 +249,7 @@ export const DISH = {
   available: true,
   display: 5.8,
   views: { explore: [3.6, 3.6, 6.6], how: [1.6, 4.2, 8.6], build: [6.5, 8.5, 10.5] },
-  parts: ["foundation", "pedestal", "turntable", "yoke", "reflector", "feed", "control", "crew"],
-  steps: [["foundation"], ["pedestal"], ["turntable"], ["yoke"], ["reflector"], ["feed"], ["control"], ["crew"]],
+  parts: ["foundation", "pedestal", "turntable", "yoke", "reflector", "feed", "control"],
+  steps: [["foundation"], ["pedestal"], ["turntable"], ["yoke"], ["reflector"], ["feed"], ["control"]],
   tutorial: { parts: 9, tools: 6, steps: 6 },
 };

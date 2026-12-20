@@ -7,6 +7,7 @@ import "@fontsource/vt323/400.css";
 import { assetUrl } from "../core/paths.js";
 import { onLanguage, t } from "../core/text.js";
 import { MACHINES } from "./machines.js";
+import { CLEAN } from "./clean.js";
 import { convertModel, createPixelPass, ps1Basic, tint } from "./ps1.js";
 import { FANFARE, SFX } from "./sfx.js";
 import { LIME, buildLights, buildWorkshop, makeCrate, makePedestal, makeStage } from "./workshop.js";
@@ -28,8 +29,10 @@ import { MED_PEDESTALS, MED_PED_SCALE, buildMedLab } from "./medlab.js";
 import { MED } from "./med.js";
 import { CHEM_PEDESTALS, CHEM_PED_SCALE, buildChemPlant } from "./chemplant.js";
 import { CHEM } from "./chem.js";
+import { ROBOTS } from "./robots.js";
+import { FORGE_PEDESTALS, FORGE_PED_SCALE, buildForge } from "./forge.js";
 
-const WORLDS = [{ id: "workshop" }, { id: "yard" }, { id: "space" }, { id: "power" }, { id: "med" }, { id: "chem" }];
+const WORLDS = [{ id: "workshop" }, { id: "forge" }, { id: "yard" }, { id: "space" }, { id: "power" }, { id: "med" }, { id: "chem" }];
 
 const PEDESTALS = [[-6.4, -1.6], [-3.2, 0.1], [0, 0.7], [3.2, 0.1], [6.4, -1.6]];
 const PED_SCALE = 1.4;
@@ -94,7 +97,20 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   const prevTone = renderer.toneMapping;
   renderer.toneMapping = THREE.NoToneMapping;
   const pixel = createPixelPass(renderer, 270);
-  scene.add(buildLights());
+  const lights = buildLights();
+  scene.add(lights);
+  // The clean look has real shadows: the main light casts them and follows what the camera looks at.
+  const sun = CLEAN ? lights.children.find((l) => l.isDirectionalLight && l.castShadow === false && l.intensity > 2) : null;
+  if (sun) {
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.bias = -0.0004;
+    sun.shadow.normalBias = 0.02;
+    sun.shadow.radius = 4;
+    Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 0.5, far: 40 });
+    scene.add(sun.target);
+  }
+  const sunOffset = sun ? sun.position.clone() : null;
   const workshop = buildWorkshop();
   scene.add(workshop);
   const yard = buildYard();
@@ -109,11 +125,14 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   const med = buildMedLab();
   med.position.x = WORLD_GAP * WORLDS.findIndex((w) => w.id === "med");
   scene.add(med);
+  const forge = buildForge();
+  forge.position.x = WORLD_GAP * WORLDS.findIndex((w) => w.id === "forge");
+  scene.add(forge);
   const chem = buildChemPlant();
   chem.position.x = WORLD_GAP * WORLDS.findIndex((w) => w.id === "chem");
   scene.add(chem);
   // Each world's 3D group, by id (the Workshop's is the room itself).
-  const worldGroup = { workshop: workshop, yard, space, power, med, chem };
+  const worldGroup = { workshop: workshop, forge, yard, space, power, med, chem };
   scene.add(camera);
   const ziji = createZiji();
   camera.add(ziji.root);
@@ -213,7 +232,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   });
   // The Civil Yard's seven pedestals, the Space Port's five and the Power Yard's seven, made the same way.
   const worldPeds = {};
-  for (const [wid, list, spots, scale] of [["yard", STRUCTURES, YARD_PEDESTALS, YARD_PED_SCALE], ["space", SPACE, SPACE_PEDESTALS, SPACE_PED_SCALE], ["power", POWER, POWER_PEDESTALS, POWER_PED_SCALE], ["med", MED, MED_PEDESTALS, MED_PED_SCALE], ["chem", CHEM, CHEM_PEDESTALS, CHEM_PED_SCALE]]) {
+  for (const [wid, list, spots, scale] of [["forge", ROBOTS, FORGE_PEDESTALS, FORGE_PED_SCALE], ["yard", STRUCTURES, YARD_PEDESTALS, YARD_PED_SCALE], ["space", SPACE, SPACE_PEDESTALS, SPACE_PED_SCALE], ["power", POWER, POWER_PEDESTALS, POWER_PED_SCALE], ["med", MED, MED_PEDESTALS, MED_PED_SCALE], ["chem", CHEM, CHEM_PEDESTALS, CHEM_PED_SCALE]]) {
     const wp = (worldPeds[wid] = new THREE.Group());
     worldGroup[wid].add(wp);
     list.forEach((def, i) => {
@@ -241,12 +260,13 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   stage.add(holder);
   const machines = {};
   const loader = new GLTFLoader();
-  for (const def of MACHINES.filter((m) => m.available)) {
+  const allDefs = [...MACHINES, ...ROBOTS, ...STRUCTURES, ...SPACE, ...POWER, ...MED, ...CHEM];
+  for (const def of allDefs.filter((m) => m.available && m.model)) {
     loader.load(assetUrl(def.model), (gltf) => setupMachine(def, gltf), undefined, (e) => console.error(e));
   }
   // Structures are built in code, in the same shape as a loaded model.
   later(() => {
-    for (const def of [...STRUCTURES, ...SPACE, ...POWER, ...MED, ...CHEM].filter((s) => s.available)) setupMachine(def, def.build());
+    for (const def of allDefs.filter((s) => s.available && s.build)) setupMachine(def, def.build());
     warmWorlds();
   }, 0);
   // Shaders are prepared the first time something is drawn, and only what the camera sees is drawn.
@@ -496,7 +516,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     el("span", { textContent: s ? t("game.daily.streak", { n: s }) : t("game.daily.no_streak") }, hstreak);
     // The next undone step of the most recent build (or the first unfinished machine).
     // With nothing started yet, the 3D Printer comes first.
-    const order = ["printer", ...MACHINES.map((m) => m.id).filter((id) => id !== "printer"), ...STRUCTURES.map((s) => s.id), ...SPACE.map((s) => s.id), ...POWER.map((s) => s.id), ...MED.map((s) => s.id), ...CHEM.map((s) => s.id)].filter((id) => GUIDES[id]);
+    const order = ["printer", ...MACHINES.map((m) => m.id), ...ROBOTS.map((m) => m.id).filter((id) => id !== "printer"), ...STRUCTURES.map((s) => s.id), ...SPACE.map((s) => s.id), ...POWER.map((s) => s.id), ...MED.map((s) => s.id), ...CHEM.map((s) => s.id)].filter((id) => GUIDES[id]);
     const recent = daily.recent();
     let id = recent && daily.nextStep(recent) ? recent : order.find((m) => daily.started(m) && daily.nextStep(m)) ?? order.find((m) => daily.nextStep(m));
     todayCard.replaceChildren();
@@ -1054,6 +1074,10 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       }
     },
     render() {
+      if (sun) {
+        sun.target.position.copy(controls.target);
+        sun.position.copy(controls.target).add(sunOffset);
+      }
       if (rewards.isActive()) rewards.render();
       else if (guide.isOpen()) guide.render();
       else if (builds.isOpen()) rewards.renderPreview(builds.previewEl());

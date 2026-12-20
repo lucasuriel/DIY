@@ -9,7 +9,7 @@
 // the amplifier, which makes it a thousand times bigger, and the monitor draws it: the familiar
 // bump, spike and wave, once per beat.
 import * as THREE from "three";
-import { arrowStream, box, cyl, hose, mat, merge, node, pipe, span, track } from "../structures/sk.js";
+import { arrowStream, box, breathe, cyl, hose, mat, merge, node, pipe, span, track } from "../structures/sk.js";
 import { cart, patient, trace } from "./mk.js";
 
 const DUR = 24;
@@ -140,6 +140,7 @@ export function buildEcg() {
   const life = node("life", root);
   life.scale.setScalar(0);
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...breathe("ecg_pt", DUR, { look: 0.15 }));
 
   // Each beat: the heart squeezes.
   tracks.push(track("heart_beat", "scale", DUR, (t) => { const v = ventricles(t); return [1 - 0.12 * v, 1 - 0.1 * v - 0.04 * atria(t), 1 - 0.12 * v]; }, 30));

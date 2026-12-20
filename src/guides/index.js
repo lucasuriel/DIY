@@ -33,5 +33,13 @@ import satellite from "./satellite.js";
 import shop from "./shop.js";
 import station from "./station.js";
 import tower from "./tower.js";
+import motorcycle from "./motorcycle.js";
+import airplane from "./airplane.js";
+import tractor from "./tractor.js";
+import submarine from "./submarine.js";
+import humanoid from "./humanoid.js";
+import quadruped from "./quadruped.js";
+import drone from "./drone.js";
+import delta from "./delta.js";
 
-export const GUIDES = { car, arm, printer, prosthetic, bioreactor, house, shop, factory, road, bridge, tower, metro, rocket, satellite, rover, dish, station, generator, wind, solar, transformer, pylon, gridbattery, motor, ecg, ventilator, dialysis, infusion, ultrasound, fridge, pyrolysis, maglevheart, distillation, electrolyzer };
+export const GUIDES = { car, arm, printer, prosthetic, bioreactor, house, shop, factory, road, bridge, tower, metro, rocket, satellite, rover, dish, station, generator, wind, solar, transformer, pylon, gridbattery, motor, ecg, ventilator, dialysis, infusion, ultrasound, fridge, pyrolysis, maglevheart, distillation, electrolyzer, motorcycle, airplane, tractor, submarine, humanoid, quadruped, drone, delta };

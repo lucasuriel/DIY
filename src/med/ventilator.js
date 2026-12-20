@@ -8,7 +8,7 @@
 // opens: the lungs spring back on their own and the used air (grey) flows back along the other
 // hose and out. The screen draws the pressure for every breath.
 import * as THREE from "three";
-import { arrowStream, box, cyl, hose, mat, merge, node, pipe, span, track } from "../structures/sk.js";
+import { arrowStream, box, breathe, cyl, hose, mat, merge, node, pipe, span, track } from "../structures/sk.js";
 import { TAU, smooth } from "../power/pk.js";
 import { cart, patient, trace } from "./mk.js";
 
@@ -163,6 +163,7 @@ export function buildVentilator() {
   const life = node("life", root);
   life.scale.setScalar(0);
   const tracks = [track("life", "scale", DUR, () => 1)];
+  tracks.push(...breathe("vent_pt", DUR, { look: 0.15 }));
 
   for (const s of ["L", "R"]) tracks.push(track(`lungs_${s}`, "scale", DUR, (t) => { const f = fill(t); return [LS * (1 + 0.25 * f), LS * (1 + 0.12 * f), LS * (1 + 0.25 * f)]; }, 30));
   tracks.push(track("lungs_diaphragm", "position", DUR, (t) => [DIA[0], DIA[1] - 0.05 * fill(t), DIA[2]], 30));
