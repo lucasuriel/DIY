@@ -19,7 +19,7 @@ No account is needed. Progress stays on your device.
 | Need | What to use |
 | --- | --- |
 | No mouse | Tab, Enter, Esc and the arrow keys; **PARTS LIST** and **ALL MACHINES** replace clicking on the 3D model |
-| Hard to read | **EASY ACCESS**: read aloud, easy-read letters |
+| Hard to read | **EASY ACCESS**: read aloud (device voice, or one studio voice for every device), easy-read letters |
 | Motion is uncomfortable | **EASY ACCESS**: calm motion (on by itself if your device asks for less motion) |
 | Slow connection, old device, or printing | `/lite/`: each lesson is a page of text of 7 KB or less, with no scripts |
 

@@ -1,7 +1,8 @@
 // Ways in: settings that make DIY easier to read, hear and use. Kept on this device.
-//   read: Ziji's lines are spoken by the device's own voice.  easy: plain, larger letters.
+//   read: Ziji's lines are spoken aloud, by the device's voice or the studio voice (voice: "device" | "studio").  easy: plain, larger letters.
 //   calm: no spinning or swaying (starts on when the device asks for less motion).
 import { t } from "../core/text.js";
+import { createStudioVoice } from "./studio-voice.js";
 
 export const ACCESS_CSS = `
 #diy :focus-visible,#diy.easy :focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 8px #1A1A22}
@@ -47,29 +48,33 @@ export const ACCESS_CSS = `
 #diy #list{top:56px;bottom:120px}#diy #card{top:84px;padding:8px 10px}}
 `;
 
-// Higher is nicer: modern neural voices first, then well-known clear ones; robotic ones last.
+// Higher is nicer: a natural man's voice. Modern neural voices first, then well-known clear male
+// voices; women's voices only when a device has no man's voice, and robotic or novelty ones never.
+const MEN = /\b(guy|andrew|brian|christopher|eric|roger|davis|tony|jason|steffan|ryan|thomas|william|liam|daniel|aaron|alex|arthur|oliver|tom|rishi|evan|nathan|lee|gordon|david|mark|james|george|reed|rocko|male|man)\b/;
+const WOMEN = /\b(aria|jenny|ava|emma|sonia|libby|samantha|serena|karen|moira|tessa|allison|zira|susan|hazel|michelle|ana|female|woman|victoria|fiona|kate|catherine|nicky|joanna|salli|kimberly|ivy)\b/;
 function score(x) {
   const n = x.name.toLowerCase();
   let s = 0;
-  if (/natural|neural|online|enhanced|premium|siri/.test(n)) s += 40;
-  if (/google/.test(n)) s += 25;
-  if (/aria|jenny|ava|emma|sonia|libby|samantha|serena|karen|moira|tessa|allison|zira/.test(n)) s += 15;
+  if (/natural|neural|online|enhanced|premium/.test(n)) s += 40;
+  if (MEN.test(n)) s += 30;
+  else if (WOMEN.test(n)) s -= 30;
+  if (/google/.test(n)) s += 10;
   if (/en-us|en-gb/i.test(x.lang)) s += 4;
   if (x.localService) s += 2; // works offline
-  if (/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar/.test(n)) s -= 100;
+  if (/espeak|compact|novelty|whisper|bad news|bells|boing|bubbles|cellos|zarvox|trinoids|albert|jester|organ|superstar|fred|ralph|junior|grandpa|wobble|good news/.test(n)) s -= 200;
   return s;
 }
 
 export function createAccess({ saves, hud, el, modal, sfx }) {
   const calmWanted = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const slot = saves?.slot?.("access", { version: 1, initial: {} });
-  let v = { read: false, easy: false, calm: calmWanted, ...(slot?.value ?? {}) };
+  let v = { read: false, voice: "device", easy: false, calm: calmWanted, ...(slot?.value ?? {}) };
   const live = el("div", { className: "sr" });
   live.setAttribute("aria-live", "polite");
   const synth = window.speechSynthesis;
   let last = "";
-  // Ziji's voice: the most natural-sounding voice the device has, a little slower and warmer than
-  // normal, spoken a sentence at a time so long lines are never cut off.
+  // Ziji's voice: the most natural-sounding man's voice the device has, a little slower than normal,
+  // spoken a few sentences at a time so long lines are never cut off.
   let voice = null;
   const pickVoice = () => {
     const lang = (document.documentElement.lang || "en").slice(0, 2);
@@ -78,34 +83,77 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
   };
   synth?.addEventListener?.("voiceschanged", pickVoice);
   pickVoice();
-  function speak(text) {
+  const clean = (text) => text
+    .replace(/[⚠✔✕✓×·•▶◀❚]/g, " ")
+    .replace(/\s*\((?:lime|blue|orange|amber|grey|gray|yellow|white|red|green|pink|cyan)\)/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  let studio = null;
+  const useStudio = () => v.voice === "studio" && !(studio ??= createStudioVoice()).broken;
+  function speak(raw) {
+    synth?.cancel();
+    studio?.stop();
+    const text = clean(raw);
+    if (!text) return;
+    if (useStudio()) {
+      // Same natural voice everywhere; any problem falls back to the device voice for this line.
+      studio.say(text).catch((e) => { console.warn("Ziji studio voice:", e?.message ?? e); if (v.read && last === raw) speakDevice(text); });
+      return;
+    }
+    speakDevice(text);
+  }
+  function speakDevice(clean) {
+    if (!synth) return;
     synth.cancel();
-    const clean = text
-      .replace(/[⚠✔✕✓×·•▶◀❚]/g, " ")
-      .replace(/\s*\((?:lime|blue|orange|amber|grey|gray|yellow|white|red|green|pink|cyan)\)/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
-    for (const line of clean.match(/[^.!?;:]+[.!?;:]*/g) ?? [clean]) {
+    // Whole sentences, joined into lines of a few sentences, so it flows like a person talking
+    // instead of stopping at every comma or colon.
+    const lines = [];
+    for (const part of clean.match(/[^.!?]+[.!?]*/g) ?? [clean]) {
+      if (lines.length && lines.at(-1).length + part.length < 160) lines[lines.length - 1] += part;
+      else lines.push(part);
+    }
+    for (const line of lines) {
       const u = new SpeechSynthesisUtterance(line.trim());
       u.lang = voice?.lang ?? (document.documentElement.lang || "en");
       if (voice) u.voice = voice;
-      u.rate = 0.9; // calm, easy to follow
-      u.pitch = 1.08; // a touch brighter: friendly, not cartoonish
+      u.rate = 0.95; // calm, easy to follow, still natural
+      u.pitch = 1; // the voice's own pitch: shifting it is what makes voices sound synthetic
       u.volume = 0.95;
       synth.speak(u);
     }
   }
   function apply() {
     hud.classList.toggle("easy", v.easy);
-    if (!v.read) synth?.cancel();
+    if (!v.read) { synth?.cancel(); studio?.stop(); }
   }
   /** Ziji's whole line at once, for screen readers and the read-aloud voice. */
   function say(text) {
     if (!text || text === last) return;
     last = text;
     live.textContent = text;
-    if (!v.read || !synth) return;
+    if (!v.read || (!synth && v.voice !== "studio")) return;
     speak(text);
+  }
+  function voiceRow() {
+    const row = el("div", { className: "opt" }, modal.firstChild);
+    const b = el("button", { className: "btn hit" }, row);
+    const draw = () => {
+      b.textContent = t(v.voice === "studio" ? "game.access.voice_studio" : "game.access.voice_device");
+      b.classList.toggle("on", v.voice === "studio");
+      b.setAttribute("aria-label", `${t("game.access.voice")}: ${b.textContent}`);
+    };
+    draw();
+    b.onclick = () => {
+      v = { ...v, voice: v.voice === "studio" ? "device" : "studio" };
+      slot?.set(v);
+      sfx("click");
+      if (v.voice === "studio") (studio ??= createStudioVoice()).unlock();
+      draw();
+      if (v.read) { last = ""; say(t("game.access.read_test")); }
+    };
+    const d = el("p", {}, row);
+    el("b", { textContent: t("game.access.voice") }, d);
+    d.append(t("game.access.voice_about"));
   }
   function open() {
     modal.replaceChildren();
@@ -131,12 +179,13 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
         sfx("click");
         apply();
         draw();
-        if (k === "read" && v.read) { last = ""; say(t("game.access.read_test")); }
+        if (k === "read" && v.read) { if (v.voice === "studio") (studio ??= createStudioVoice()).unlock(); last = ""; say(t("game.access.read_test")); }
       };
       const d = el("p", {}, row);
       el("b", { textContent: t(`game.access.${k}`) }, d);
       d.append(t(`game.access.${k}_about`));
       first ??= b;
+      if (k === "read") voiceRow();
     }
     const lite = el("p", { className: "big" }, p);
     el("a", { className: "hit", href: "./lite/index.html", textContent: t("game.access.lite") }, lite);
@@ -148,5 +197,5 @@ export function createAccess({ saves, hud, el, modal, sfx }) {
     first.focus();
   }
   apply();
-  return { open, say, calm: () => v.calm, dispose: () => synth?.cancel() };
+  return { open, say, calm: () => v.calm, dispose: () => { synth?.cancel(); studio?.stop(); } };
 }
