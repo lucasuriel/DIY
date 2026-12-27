@@ -150,6 +150,10 @@ const S = {
     "............", "...xxxxxx...", "..xooooooxx.", ".xxooooooxxw", ".xxooooooxxw", ".xxooooooxxw",
     "..xooooooxx.", "...xxxxxx...", "..o......o..", ".oooooooooo.", "............", "............",
   ],
+  dcmotor: [
+    "............", "............", "..xxxxxx..o.", ".xxwwwwxx.o.", "oxwwwwwwxxxx", "oxwwwwwwxxxx",
+    ".xxwwwwxx.o.", "..xxxxxx..o.", "...o..o.....", "..oooooo....", "............", "............",
+  ],
   ecg: [
     "............", "............", "............", "......x.....", "......x.....", ".....x.x....",
     "xxxx.x.x.ooo", "....xx..x...", "....x...x...", "........x...", "............", "............",
@@ -225,7 +229,7 @@ const STYLE = {
   belt: { sym: "belt", ring: LIME, x: "#7a4a24", o: "#b07a3e", w: "#B3AA9D", square: true },
   wrench: { sym: "wrench", ring: GOLD, x: GOLD, square: true },
 };
-for (const id of ["car", "arm", "printer", "prosthetic", "bioreactor", "house", "shop", "factory", "road", "bridge", "tower", "metro", "rocket", "satellite", "rover", "dish", "station", "generator", "wind", "solar", "transformer", "pylon", "gridbattery", "motor", "ecg", "ventilator", "dialysis", "infusion", "ultrasound", "fridge", "pyrolysis", "maglevheart", "distillation", "electrolyzer", "motorcycle", "airplane", "tractor", "submarine", "humanoid", "quadruped", "drone", "delta"]) {
+for (const id of ["dcmotor", "car", "arm", "printer", "prosthetic", "bioreactor", "house", "shop", "factory", "road", "bridge", "tower", "metro", "rocket", "satellite", "rover", "dish", "station", "generator", "wind", "solar", "transformer", "pylon", "gridbattery", "motor", "ecg", "ventilator", "dialysis", "infusion", "ultrasound", "fridge", "pyrolysis", "maglevheart", "distillation", "electrolyzer", "motorcycle", "airplane", "tractor", "submarine", "humanoid", "quadruped", "drone", "delta"]) {
   STYLE[`complete_${id}`] = { sym: id, ring: GOLD, x: GOLD, o: "#a87a10", w: "#fff1a6" };
 }
 

@@ -196,6 +196,7 @@ function mat1(g, S) { g.fillStyle = "#2f7a5c"; g.fillRect(26, 34, S - 52, S - 62
 
 /** Which world each machine lives in. */
 export const HOME_OF = {
+  dcmotor: "desk",
   car: "garage", motorcycle: "highway", airplane: "runway", tractor: "farm", submarine: "seabed",
   arm: "factory", printer: "desk", prosthetic: "desk", humanoid: "warehouse", quadruped: "trail", drone: "delivery", delta: "factory",
   house: "suburb", shop: "street", factory: "yardlot", road: "verge", bridge: "valley", tower: "village", metro: "street",

@@ -24,6 +24,7 @@ for (const id of ids) {
   b += `<h2>Parts and what they do</h2><dl>${parts.map((p) => `<dt>${esc(g(`${id}.part.${p}`))}</dt><dd>${esc(g(`${id}.info.${p}`))}</dd>`).join("")}</dl>`;
   if (steps.length) b += `<h2>How industry puts it together</h2>${list("ol", steps)}`;
   b += `<h2>Check yourself</h2><p>Say what each part does, then open it to check.</p>${parts.slice(0, 5).map((p) => `<details><summary>${esc(g(`${id}.part.${p}`))}</summary><p>${esc(g(`${id}.info.${p}`))}</p></details>`).join("")}`;
+  if (g(`${id}.try.title`)) b += `<h2>Try it: ${esc(cap(g(`${id}.try.title`).replace(/^CHALLENGE:\s*/, "")))}</h2><p>${esc(g(`${id}.try.goal`))}</p><ul><li>${esc(g(`${id}.ziji.try_slow_volts`))}</li><li>${esc(g(`${id}.ziji.try_slow_push`))}</li><li>${esc(g(`${id}.ziji.try_hot`))}</li></ul>`;
   if (g(`${id}.tut.title`)) {
     b += `<h2>${esc(g(`${id}.tut.title`))}</h2><p>${esc(g(`${id}.tut.intro`) ?? "")}</p>`;
     if (g(`${id}.tut.safety`)) b += `<p class="care"><strong>Careful:</strong> ${esc(g(`${id}.tut.safety`))}</p>`;

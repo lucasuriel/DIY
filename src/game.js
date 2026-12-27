@@ -34,8 +34,11 @@ import { createLearn } from "./learn.js";
 import { fitText } from "./crisp.js";
 import { DISC, DISC_R, buildDiorama, miniGround } from "./diorama.js";
 import { FORGE_PEDESTALS, FORGE_PED_SCALE, buildForge } from "./forge.js";
+import { PARTS_PEDESTALS, PARTS_PED_SCALE, buildPartsBench } from "./partsbench.js";
+import { PARTS } from "./parts.js";
+import { TRYIT_CSS, createTryIt } from "./tryit.js";
 
-const WORLDS = [{ id: "workshop" }, { id: "forge" }, { id: "yard" }, { id: "space" }, { id: "power" }, { id: "med" }, { id: "chem" }];
+const WORLDS = [{ id: "workshop" }, { id: "parts" }, { id: "forge" }, { id: "yard" }, { id: "space" }, { id: "power" }, { id: "med" }, { id: "chem" }];
 
 const PEDESTALS = [[-6.4, -1.6], [-3.2, 0.1], [0, 0.7], [3.2, 0.1], [6.4, -1.6]];
 const PED_SCALE = 1.4;
@@ -135,11 +138,14 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   const forge = buildForge();
   forge.position.x = WORLD_GAP * WORLDS.findIndex((w) => w.id === "forge");
   scene.add(forge);
+  const partsW = buildPartsBench();
+  partsW.position.x = WORLD_GAP * WORLDS.findIndex((w) => w.id === "parts");
+  scene.add(partsW);
   const chem = buildChemPlant();
   chem.position.x = WORLD_GAP * WORLDS.findIndex((w) => w.id === "chem");
   scene.add(chem);
   // Each world's 3D group, by id (the Workshop's is the room itself).
-  const worldGroup = { workshop: workshop, forge, yard, space, power, med, chem };
+  const worldGroup = { workshop: workshop, parts: partsW, forge, yard, space, power, med, chem };
   scene.add(camera);
   const ziji = createZiji();
   camera.add(ziji.root);
@@ -154,7 +160,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
 
   // ---------------------------------------------------------------- HUD
   const style = document.createElement("style");
-  style.textContent = CSS + ACCESS_CSS;
+  style.textContent = CSS + ACCESS_CSS + TRYIT_CSS;
   const unfit = fitText();
   const hud = document.createElement("div");
   hud.id = "diy";
@@ -172,7 +178,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   const back = el("button", { className: "btn hit" }, top);
   const tabs = el("div", { id: "tabs" }, top);
   const tabBtn = {};
-  for (const m of ["explore", "how", "build"]) tabBtn[m] = el("button", { className: "btn hit" }, tabs);
+  for (const m of ["explore", "how", "build", "try"]) tabBtn[m] = el("button", { className: "btn hit" }, tabs);
   const testBtn = el("button", { className: "btn hit" }, tabs);
   const accessTop = el("button", { className: "btn hit", textContent: "Aa" }, top);
   const mname = el("div", { id: "mname", className: "px hidden" });
@@ -196,6 +202,8 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     onClose: () => testBtn.focus(),
   });
   testBtn.onclick = () => { if (!current) return; sfx("tab"); closeList(); learn.open(current.def); };
+  // TRY IT: a part's small challenge (parts only), docked beside the running 3D part.
+  const tryit = createTryIt({ el, parent: hud, saves, sfx, speak: (key, params) => speak(key, params), onOpen: (id) => { if (machines[id]) { exitMode(); enterMachine(id); } } });
   // Everything that can be clicked in 3D can also be picked from a list of buttons.
   const list = el("div", { id: "list", className: "hidden hit" });
   const closeList = () => list.classList.add("hidden");
@@ -325,7 +333,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   });
   // The Civil Yard's seven pedestals, the Space Port's five and the Power Yard's seven, made the same way.
   const worldPeds = {};
-  for (const [wid, list, spots, scale] of [["forge", ROBOTS, FORGE_PEDESTALS, FORGE_PED_SCALE], ["yard", STRUCTURES, YARD_PEDESTALS, YARD_PED_SCALE], ["space", SPACE, SPACE_PEDESTALS, SPACE_PED_SCALE], ["power", POWER, POWER_PEDESTALS, POWER_PED_SCALE], ["med", MED, MED_PEDESTALS, MED_PED_SCALE], ["chem", CHEM, CHEM_PEDESTALS, CHEM_PED_SCALE]]) {
+  for (const [wid, list, spots, scale] of [["parts", PARTS, PARTS_PEDESTALS, PARTS_PED_SCALE], ["forge", ROBOTS, FORGE_PEDESTALS, FORGE_PED_SCALE], ["yard", STRUCTURES, YARD_PEDESTALS, YARD_PED_SCALE], ["space", SPACE, SPACE_PEDESTALS, SPACE_PED_SCALE], ["power", POWER, POWER_PEDESTALS, POWER_PED_SCALE], ["med", MED, MED_PEDESTALS, MED_PED_SCALE], ["chem", CHEM, CHEM_PEDESTALS, CHEM_PED_SCALE]]) {
     const wp = (worldPeds[wid] = new THREE.Group());
     worldGroup[wid].add(wp);
     list.forEach((def, i) => {
@@ -353,7 +361,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   stage.add(holder);
   const machines = {};
   const loader = new GLTFLoader();
-  const allDefs = [...MACHINES, ...ROBOTS, ...STRUCTURES, ...SPACE, ...POWER, ...MED, ...CHEM];
+  const allDefs = [...MACHINES, ...PARTS, ...ROBOTS, ...STRUCTURES, ...SPACE, ...POWER, ...MED, ...CHEM];
   for (const def of allDefs.filter((m) => m.available && m.model)) {
     loader.load(assetUrl(def.model), (gltf) => setupMachine(def, gltf), undefined, (e) => console.error(e));
   }
@@ -549,6 +557,9 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     tabBtn.explore.textContent = t("game.tab.explore");
     tabBtn.how.textContent = t("game.tab.how");
     tabBtn.build.textContent = t("game.tab.build");
+    tabBtn.try.textContent = t("game.tab.try");
+    tabBtn.try.classList.toggle("hidden", !current?.def.tryit);
+    tryit.redraw();
     testBtn.textContent = t("game.learn.tab");
     accessTop.setAttribute("aria-label", t("game.access.title"));
     hideBtn.textContent = t("game.hide_part");
@@ -603,6 +614,12 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       if (hidden.size) {
         const b = el("button", { className: "btn hit", textContent: t("game.show_all") }, bar);
         b.onclick = () => { sfx("click"); showAll(); };
+      }
+    } else if (mode === "try") {
+      if (current.def.xray) {
+        const x = el("button", { className: "btn hit" + (seeThrough ? " on" : ""), textContent: t("game.see_through") }, bar);
+        x.setAttribute("aria-pressed", seeThrough);
+        x.onclick = () => { sfx("click"); seeThrough = !seeThrough; fade(current, seeThrough); drawBar(); };
       }
     } else if (mode === "build") {
       if (!buildDone) {
@@ -776,6 +793,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     drag = null;
     removeGhost();
     m.action?.stop();
+    if (mode === "try") { tryit.close(); tryit.reset(m.modelRoot, m.def); }
     fade(m, false);
     for (const [, r] of m.offsets) r.set(0, 0, 0);
     restore(m);
@@ -792,7 +810,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     closeList();
     const m = current;
     disc?.setScenery(next !== "build");
-    fade(m, next === "how" && seeThrough);
+    fade(m, (next === "how" || next === "try") && seeThrough);
     if (m.def.float) m.root.position.y = m.baseY;
     const sx = new THREE.Vector3(stage.position.x, 0, 0);
     controls.maxDistance = 20;
@@ -806,6 +824,11 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       m.action?.reset().play();
       flyTo(view("how", [5.2, 3.2, 6.0]), look);
       speak(zk("how"));
+    } else if (next === "try") {
+      m.action?.reset().play();
+      flyTo(view("how", [5.2, 3.2, 6.0]), look);
+      tryit.open(m.def);
+      speak(zk("try"));
     } else if (next === "build") {
       showAll(true);
       if (m.def.tilt) { m.modelRoot.rotation.z -= m.def.tilt; m.root.updateMatrixWorld(true); } // build lies flat
@@ -1195,6 +1218,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       if (current) {
         const running = (mode === "how" && !paused) || (mode === "build" && buildDone);
         if (running) current.mixer.update(dt * (mode === "how" && slow ? 0.25 : 1));
+        if (mode === "try") { current.mixer.update(dt * tryit.rate() * (access.calm() ? 0.5 : 1)); tryit.update(current.modelRoot, dt); }
         if (disc) moveWorld(current, dt);
       }
 
