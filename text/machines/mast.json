@@ -1,0 +1,19 @@
+{"name": "PHONE MAST AND INTERNET",
+ "how": "Your phone sends your message as radio waves to the antennas on the mast. There it's turned into flashes of light in a glass fibre, which races under the street to a data centre full of computers. The reply comes back the same way, all in a fraction of a second!",
+ "slow": "Slow motion! The light in the fibre travels about 200,000 kilometres every second: round the Earth five times in a second.",
+ "parts": {
+  "mast_tower": ["Mast", "A tall steel tower on a concrete base, so the antennas see over roofs and trees. A red light warns aircraft."],
+  "antennas": ["Antennas", "Three flat panels, each facing a different way and covering a slice of the area around the mast, called a cell."],
+  "radios": ["Radio units", "Boxes behind the antennas that turn radio signals into data and back again."],
+  "dish": ["Dish", "A microwave link that beams traffic straight to the next mast, where laying fibre would be hard."],
+  "cabinet": ["Cabinet", "The equipment at the bottom: power, batteries for power cuts, and the router."],
+  "fibre": ["Fibre", "A hair-thin strand of glass in a cable under the street. Data travels along it as flashes of laser light."],
+  "datacentre": ["Data centre", "A building full of servers: computers that store websites, videos and messages, kept cool day and night."],
+  "phone_user": ["Phone", "Someone sending a message. Their phone talks to whichever mast is nearest and hands over as they move."]
+ },
+ "steps": [["Build the mast.", "The steel tower."], ["Mount the antennas.", "The three white panels at the top."], ["Fit the radio units.", "The grey boxes behind them."], ["Fit the dish.", "The round dish lower down."], ["Install the cabinet.", "The green box at the bottom."], ["Lay the fibre.", "The yellow cable under the ground."], ["Connect the data centre.", "The building with servers."], ["Send the first message.", "The person with a phone."]],
+ "tut": {"title": "BUILD YOUR OWN: LIGHT IN A WATER JET", "intro": "Light can be trapped inside a stream of water and follow its curve, just like in an optical fibre.",
+  "parts": ["A clear plastic bottle", "Water", "A small torch or laser pointer (with an adult)", "A bowl or sink", "Tape", "A dark room"],
+  "tools": ["A nail or skewer (with an adult)", "Tape", "Torch", "A towel", "A friend"],
+  "steps": ["Make a small hole near the bottom of the bottle and tape over it.", "Fill the bottle with water and stand it by the sink.", "Darken the room and shine the torch through the bottle at the hole.", "Pull off the tape: a curved jet of water pours out.", "Put your finger in the jet: the light glows where it hits!", "Explain how the light stayed inside the curving water."],
+  "safety": "Ask an adult to make the hole. Never shine a laser into anyone's eyes. Keep electrical things away from the water, and mop up spills."}}

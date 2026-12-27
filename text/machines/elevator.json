@@ -1,0 +1,19 @@
+{"name": "ELEVATOR",
+ "how": "The car hangs on steel ropes that run over a grooved wheel at the top, with a heavy counterweight on the other end. So when the motor turns the wheel, the car goes up as the counterweight comes down. The motor only has to lift the difference!",
+ "slow": "Slow motion! Watch the two ends of the ropes: the car and the counterweight always move the same distance, in opposite directions, like a see-saw.",
+ "parts": {
+  "shaft": ["Shaft", "A concrete tube through the building, with a landing and a call button on every floor. Its front is cut away."],
+  "guide_rails": ["Guide rails", "Steel rails up the sides that the car and counterweight run on, so they can't swing."],
+  "car": ["Car", "The cabin you ride in, hung from the ropes, with its buttons inside. Lifts let people who can't use stairs reach every floor."],
+  "doors": ["Doors", "Sliding doors that open only when the car is level with a floor, and sensors that stop them closing on anyone."],
+  "counterweight": ["Counterweight", "A stack of heavy blocks on the other end of the ropes, weighing as much as the car plus about half a load."],
+  "machine": ["Machine", "An electric motor at the top turns a grooved wheel, the sheave, that the ropes run over."],
+  "ropes": ["Ropes", "Several steel ropes, each strong enough to hold the car on its own. They grip the sheave by friction."],
+  "safety": ["Safety gear", "A governor that grabs the rails if the car ever goes too fast, and buffers in the pit at the bottom."]
+ },
+ "steps": [["Build the shaft.", "The concrete walls."], ["Fit the guide rails.", "The dark rails up the sides."], ["Assemble the car.", "The cabin."], ["Fit the doors.", "The silver sliding doors."], ["Stack the counterweight.", "The dark blocks at the back."], ["Install the machine at the top.", "The blue motor and the big wheel."], ["Reeve the ropes.", "The dark ropes."], ["Fit the safety gear.", "The red governor and yellow buffers."]],
+ "tut": {"title": "BUILD YOUR OWN: A COUNTERWEIGHT LIFT", "intro": "Build a lift from a cup, string and a pulley, and feel how much easier a counterweight makes it.",
+  "parts": ["A paper cup", "String, 2 m", "A cotton reel and a pencil (for a pulley)", "Coins", "A small bag", "Tape"],
+  "tools": ["Scissors", "Tape", "A table edge or chair back", "A ruler", "A friend"],
+  "steps": ["Push the pencil through the cotton reel and tape it over a table edge so the reel spins.", "Tie the cup to one end of the string and run it over the reel.", "Put 10 coins in the cup and lift it by pulling the string: feel the effort.", "Now tie a small bag with 8 coins to the other end of the string.", "Lift the cup again by pulling gently: much easier!", "Explain why real lifts carry a counterweight."],
+  "safety": "Keep it at table height, and keep fingers clear of the spinning reel. Never play in real lifts or try to open their doors: always use the buttons."}}

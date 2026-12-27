@@ -21,6 +21,10 @@ import { WHEELCHAIR } from "./access/wheelchair.js";
 import { HEARINGAID } from "./access/hearingaid.js";
 import { GLASSES } from "./access/glasses.js";
 import { BRAILLE } from "./access/braille.js";
+import { ELEVATOR } from "./city/elevator.js";
+import { TRAFFIC } from "./city/traffic.js";
+import { CRANE } from "./city/crane.js";
+import { MAST } from "./city/mast.js";
 
 export const NEW_WORLDS = [
   { id: "depot", theme: "depot", defs: [TRAIN, BUS, SCOOTER, HELICOPTER, BOAT] },
@@ -28,4 +32,5 @@ export const NEW_WORLDS = [
   { id: "tech", theme: "tech", defs: [SMARTPHONE, LAPTOP, SPEAKER, HEADPHONES, CAMERA] },
   { id: "water", theme: "water", defs: [HANDPUMP, TREATMENT, DAM] },
   { id: "access", theme: "access", defs: [WHEELCHAIR, HEARINGAID, GLASSES, BRAILLE] },
+  { id: "city", theme: "city", defs: [ELEVATOR, TRAFFIC, CRANE, MAST] },
 ];

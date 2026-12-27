@@ -1,0 +1,19 @@
+{"name": "TOWER CRANE",
+ "how": "The whole top turns on a giant ring of bearings. A trolley runs out along the jib, the hook lowers and lifts the load. The heavy counterweights at the back balance it, so the tower is pushed straight down instead of tipped over!",
+ "slow": "Slow motion! Notice the further out the trolley goes, the less it's allowed to lift. A load far out pulls much harder on the tower, like holding a bag at arm's length.",
+ "parts": {
+  "foundation": ["Foundation", "A huge block of concrete under the ground that the tower is bolted to."],
+  "mast": ["Mast", "The tall lattice tower, built from identical sections. The crane can climb by adding new sections to itself."],
+  "slewing": ["Slewing unit", "A big ring of ball bearings and a motor that turns the whole top of the crane round."],
+  "cab": ["Cab", "Where the operator sits high up, with a view straight down. A person on the ground guides them by radio."],
+  "jib": ["Jib", "The long lattice arm the load hangs from. Triangles make it strong but light."],
+  "counter_jib": ["Counter-jib", "The short arm at the back, loaded with concrete counterweights to balance the load, and the hoist winch."],
+  "trolley": ["Trolley and hook", "A carriage that runs along the jib, with the hook hanging from steel rope."],
+  "load": ["Load", "A bundle of steel beams. Every lift is planned: how heavy, how far out, and where people must not stand."]
+ },
+ "steps": [["Pour the foundation.", "The concrete block."], ["Stack the mast.", "The tall yellow tower."], ["Fit the slewing unit.", "The dark ring at the top."], ["Fit the cab.", "The white cabin with windows."], ["Fit the jib.", "The long arm."], ["Fit the counter-jib and weights.", "The short arm with blocks."], ["Fit the trolley and hook.", "The little carriage and hook."], ["Make the first lift.", "The red steel beams."]],
+ "tut": {"title": "BUILD YOUR OWN: BALANCE A CRANE", "intro": "Make a ruler crane on a pencil and find where the counterweight must go to balance different loads.",
+  "parts": ["A 30 cm ruler", "A pencil or a round pen", "Coins", "Two small paper clips", "Tape", "A notebook"],
+  "tools": ["Ruler", "Pencil", "Tape", "A table", "A friend"],
+  "steps": ["Balance the ruler on the pencil at the 10 cm mark: that's the tower.", "Hang one coin on a clip at the 30 cm end: it tips.", "Slide coins taped together along the short end until it balances.", "Move the load closer to the middle: how much counterweight is needed now?", "Make a table of load position against counterweight.", "Explain why cranes can lift less when the load is far out."],
+  "safety": "Coins are a choking hazard for small children. Never go near a real building site: stay outside the fences, and never stand under a crane's load."}}

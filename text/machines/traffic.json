@@ -1,0 +1,18 @@
+{"name": "TRAFFIC LIGHTS",
+ "how": "A loop of wire under the road feels a car's metal. Press the button and the controller turns the car lights amber, then red. The green walking figure lights up, with a fast ticking beep for people who can't see it. Then it flashes, and the cars go again!",
+ "slow": "Slow motion! Look under the button box: a little cone spins when it's safe to cross, so a blind person can feel it with their fingers.",
+ "parts": {
+  "road": ["Road and crossing", "The road with zebra stripes. Dropped kerbs let wheelchairs and buggies roll across, and yellow bumpy paving warns blind people where the kerb is."],
+  "loop": ["Loop detector", "A coil of wire under the road. A car's metal over it changes its magnetism, so the controller knows a car is waiting."],
+  "signals": ["Signal heads", "Red, amber and green lights for the cars, on poles on both sides. Bright LEDs use little power and last for years."],
+  "walk_signals": ["Pedestrian signals", "The red standing figure and green walking figure facing across the road."],
+  "button": ["Button and beeper", "The push button, a beeper that ticks when it's safe, and a spinning cone underneath to feel."],
+  "controller": ["Controller", "A cabinet by the road with the computer that runs the timings. Many are linked so the lights along a road go green one after another."],
+  "traffic": ["Car and walker", "A car waiting and a person crossing. The lights give each a safe turn."]
+ },
+ "steps": [["Lay the road and crossing.", "The road, stripes and kerbs."], ["Cut in the loop detector.", "The dark ring in the road."], ["Put up the signal heads.", "The poles with red, amber and green lights."], ["Fit the pedestrian signals.", "The small boxes with figures."], ["Fit the button and beeper.", "The yellow box on the pole."], ["Install the controller.", "The green cabinet by the road."], ["Open the crossing.", "The car and the person crossing."]],
+ "tut": {"title": "BUILD YOUR OWN: A TRAFFIC LIGHT TIMER", "intro": "Time a real crossing and work out whether everyone, including slow walkers, has enough time to cross.",
+  "parts": ["A stopwatch or phone", "A tape measure (or count steps)", "A notebook", "A pencil", "A friend", "An adult"],
+  "tools": ["Stopwatch", "Notebook", "Calculator", "Phone camera", "A safe place to stand"],
+  "steps": ["With an adult, stand safely back from a pedestrian crossing.", "Time how long the green walking figure shows.", "Estimate the road's width by counting the stripes or steps.", "Divide the width by the time: that's the walking speed needed.", "Compare with a slow walking speed of about 1 metre a second.", "Write a note to the council if you think the time is too short."],
+  "safety": "Only do this with an adult, standing well back from the kerb. Never step into the road to measure. Always cross on the green figure and look both ways."}}
