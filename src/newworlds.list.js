@@ -25,6 +25,10 @@ import { ELEVATOR } from "./city/elevator.js";
 import { TRAFFIC } from "./city/traffic.js";
 import { CRANE } from "./city/crane.js";
 import { MAST } from "./city/mast.js";
+import { WATERWHEEL } from "./mill/waterwheel.js";
+import { WINDMILL } from "./mill/windmill.js";
+import { CLOCK } from "./mill/clock.js";
+import { PRESS } from "./mill/press.js";
 
 export const NEW_WORLDS = [
   { id: "depot", theme: "depot", defs: [TRAIN, BUS, SCOOTER, HELICOPTER, BOAT] },
@@ -33,4 +37,5 @@ export const NEW_WORLDS = [
   { id: "water", theme: "water", defs: [HANDPUMP, TREATMENT, DAM] },
   { id: "access", theme: "access", defs: [WHEELCHAIR, HEARINGAID, GLASSES, BRAILLE] },
   { id: "city", theme: "city", defs: [ELEVATOR, TRAFFIC, CRANE, MAST] },
+  { id: "mill", theme: "mill", defs: [WATERWHEEL, WINDMILL, CLOCK, PRESS] },
 ];

@@ -1,0 +1,19 @@
+{"name": "WINDPUMP",
+ "how": "The wind turns the rotor with its many blades. A tail fin keeps it facing the wind. In the gearbox a crank turns the spinning into an up-and-down push, and a long rod works a pump deep in the well. Every stroke lifts water into the tank, with no fuel and no wires!",
+ "slow": "Slow motion! Watch the crank: as it goes round, the rod goes up and down. It's the same trick a bicycle's pedals do, the other way round.",
+ "parts": {
+  "tower": ["Tower", "Four steel legs braced with cross pieces, tall enough to catch steady wind above trees and buildings."],
+  "head": ["Head", "The top part, which turns freely so it can face whichever way the wind blows."],
+  "rotor": ["Rotor", "Many curved steel blades. Lots of blades give a strong turning force, even in a light wind."],
+  "gearbox": ["Gearbox and crank", "Gears slow the rotor down, and a crank turns the spinning into an up-and-down push."],
+  "tail": ["Tail vane", "A big flat fin on a long arm. The wind pushes it like a weather vane, swinging the rotor to face the wind."],
+  "pump_rod": ["Pump rod", "A long rod down the middle of the tower that moves up and down with the crank."],
+  "well": ["Well and pump", "A borehole under the tower. The pump cylinder at the bottom lifts water with each upward stroke."],
+  "tank": ["Tank", "A water tank for the farm, the animals and the garden, filled by the pipe."]
+ },
+ "steps": [["Raise the tower.", "The four-legged steel tower."], ["Fit the head on top.", "The turning top."], ["Fit the rotor.", "The wheel of many blades."], ["Fit the gearbox and crank.", "The grey box behind the rotor."], ["Fit the tail vane.", "The red fin."], ["Lower the pump rod.", "The gold rod down the middle."], ["Drill the well and fit the pump.", "The pipe into the water below."], ["Fit the tank.", "The round tank."]],
+ "tut": {"title": "BUILD YOUR OWN: A CRANK THAT PUMPS", "intro": "Make a crank from a bottle cap and a straw and see how turning becomes up and down.",
+  "parts": ["Two bottle caps", "A straw or pencil", "A strip of card", "A paper cup", "Tape", "A pin or split pin"],
+  "tools": ["Scissors", "Tape", "A ruler", "A pin (with an adult)", "A friend"],
+  "steps": ["Fix a bottle cap on the end of the straw: this is the crank wheel.", "Pin one end of the card strip near the edge of the cap.", "Push the strip's other end down through a slot in an upside-down cup.", "Turn the straw: the strip slides up and down!", "Move the pin nearer the middle of the cap: what changes?", "Explain how a windpump turns wind into pumping."],
+  "safety": "Ask an adult to make holes with the pin. Never climb a real windpump or wind turbine tower: the blades turn suddenly and strongly when the wind gusts."}}

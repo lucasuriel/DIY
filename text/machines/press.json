@@ -1,0 +1,19 @@
+{"name": "PRINTING PRESS",
+ "how": "The printer dabs sticky ink on rows of little metal letters. A sheet of paper is folded down on top, and the bed is wound under the press. Pull the bar and a big screw squeezes the paper hard onto the type. Wind it out, lift the sheet: a printed page!",
+ "slow": "Slow motion! Each letter is a separate piece of metal. Set them in rows for one page, print hundreds of copies, then take them apart and reuse them for the next page.",
+ "parts": {
+  "frame": ["Frame", "Two heavy oak posts joined by crossbeams, strong enough to take the huge squeeze."],
+  "screw": ["Screw and bar", "A big wooden screw through the top beam. Pulling the long bar turns it, and the screw's thread turns a pull into a huge push."],
+  "platen": ["Platen", "The flat block that presses the paper evenly onto the type."],
+  "bed": ["Bed and stone", "A sliding carriage with a flat stone on top, wound in under the platen and out again."],
+  "type": ["Type", "Rows of small metal letters, each cast separately, back to front, so they print the right way round."],
+  "tympan": ["Tympan", "A hinged frame that holds the paper in place and folds down onto the type."],
+  "ink_balls": ["Ink balls", "Leather pads on handles, used to dab sticky ink evenly onto the type."],
+  "printer_person": ["Printer", "The person working the press. A team of two could print hundreds of pages an hour, so books became cheap enough for everyone."]
+ },
+ "steps": [["Build the frame.", "The two big oak posts."], ["Fit the screw and bar.", "The big wooden screw and the iron bar."], ["Fit the platen.", "The flat block under the screw."], ["Lay the bed on its rails.", "The sliding carriage."], ["Set the type.", "The rows of metal letters."], ["Hinge on the tympan.", "The frame with the paper."], ["Make the ink balls.", "The two leather pads."], ["Start printing.", "The printer."]],
+ "tut": {"title": "BUILD YOUR OWN: POTATO OR FOAM PRINTING", "intro": "Make your own type from a potato or a foam tray and print a word. Remember: it has to be carved back to front!",
+  "parts": ["A potato or a clean foam food tray", "Poster paint", "Paper", "A sponge or a paintbrush", "A pencil", "Kitchen paper"],
+  "tools": ["A blunt knife or a pencil (with an adult)", "A plate for the paint", "A ruler", "Kitchen paper", "A friend"],
+  "steps": ["Write a short word on paper, then flip it in a mirror to see it back to front.", "Press the back-to-front letters into foam with a pencil, or carve them in half a potato with an adult.", "Dab paint on with the sponge, like the ink balls.", "Press it firmly onto paper and lift.", "Print the same word five times: notice how fast copies are once the type is made.", "Explain why printing changed who could read books."],
+  "safety": "Let an adult do any cutting with a knife. Use washable paint and cover the table."}}

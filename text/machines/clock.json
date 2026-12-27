@@ -1,0 +1,19 @@
+{"name": "PENDULUM CLOCK",
+ "how": "A heavy weight slowly falls and tries to turn the gears. But the pendulum swings once a second, and each swing rocks the anchor, letting the escape wheel slip forward just one tooth: tick, tock. The gears count those steps and turn the hands!",
+ "slow": "Slow motion! Watch the anchor's two hooks: one lets go of a tooth, the other catches the next. The pendulum's steady beat sets the clock's speed.",
+ "parts": {
+  "case": ["Case", "The tall wooden cabinet that protects the clock and lets the long pendulum swing."],
+  "dial": ["Dial and hands", "The face with the hours, and the hour, minute and second hands."],
+  "gears": ["Gear train", "Brass gear wheels that count the escape wheel's steps and turn them into minutes and hours."],
+  "escape_wheel": ["Escape wheel", "A wheel with slanted teeth that is only allowed to move forward one tooth at a time."],
+  "anchor": ["Anchor", "The rocking piece with two hooks, joined to the pendulum, that locks and frees the escape wheel. Each release gives the pendulum a tiny push to keep it going."],
+  "pendulum": ["Pendulum", "A rod with a heavy brass bob. Its swing always takes the same time, whatever the weight does: lengthen it and the clock slows down."],
+  "weight": ["Weight and cord", "The heavy weight on a cord round a drum. As it falls it drives the clock; you wind it back up every week."],
+  "door": ["Door", "The glass door over the pendulum."]
+ },
+ "steps": [["Build the case.", "The tall wooden cabinet."], ["Fit the dial and hands.", "The white face."], ["Fit the gear train.", "The brass wheels behind the face."], ["Fit the escape wheel.", "The small toothed wheel."], ["Fit the anchor.", "The rocking hook piece."], ["Hang the pendulum.", "The long rod with the brass bob."], ["Hang the weight.", "The brass weight on its cord."], ["Close the glass door.", "The clear door."]],
+ "tut": {"title": "BUILD YOUR OWN: A PENDULUM TIMER", "intro": "A pendulum's beat depends on its length, not its weight. Make one and prove it.",
+  "parts": ["String, 1 m", "Some washers, coins or a small bag", "Tape", "A ruler", "A stopwatch or phone", "A notebook"],
+  "tools": ["Ruler", "Stopwatch", "Tape", "A table edge", "A friend"],
+  "steps": ["Tape the string to a table edge with one washer on the end, 50 cm long.", "Pull it a little to one side and let go.", "Count 10 swings and time them.", "Add more washers and time 10 swings again: any change?", "Now shorten the string to 25 cm and time it again.", "Find the length that swings once a second (it's about 25 cm each way)."],
+  "safety": "Keep the swing small and away from faces. Never open a real grandfather clock without an adult: the weights are heavy and can fall."}}

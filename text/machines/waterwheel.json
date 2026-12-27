@@ -1,0 +1,19 @@
+{"name": "WATER WHEEL AND MILL",
+ "how": "Water runs along the channel and pours into the buckets at the top of the wheel. Their weight pulls that side down, so the wheel turns. A big gear on its axle turns a small gear at a right angle, spinning the millstone three times faster to grind grain into flour!",
+ "slow": "Slow motion! Count the gears: the big pit wheel has three times as many teeth as the small wallower, so the stone turns three times for every turn of the wheel.",
+ "parts": {
+  "race": ["Mill race", "The wooden channel that brings water from upstream, high enough to pour onto the top of the wheel."],
+  "wheel": ["Wheel", "A big wooden wheel with buckets round its rim. Water at the top fills the buckets, and their weight turns it."],
+  "axle": ["Axle", "A thick oak shaft that carries the turn through the mill wall."],
+  "building": ["Mill building", "Stone walls and wooden floors, with the front cut away."],
+  "gears": ["Gears", "The big pit wheel on the axle turns the small wallower at a right angle, faster: the same trick as a bicycle's gears."],
+  "shaft": ["Upright shaft", "Carries the turn up to the stone floor."],
+  "millstones": ["Millstones", "The bed stone stays still; the runner stone turns on top. Grooves cut in them shear the grain and push the flour out to the edge."],
+  "hopper": ["Hopper and flour", "Grain trickles from the hopper into the hole in the middle of the runner stone; flour comes out round the edge into a sack."]
+ },
+ "steps": [["Build the mill race.", "The wooden channel full of water."], ["Build the wheel.", "The big wheel with buckets."], ["Fit the axle.", "The thick dark shaft."], ["Build the mill.", "The stone walls and floor."], ["Fit the gears.", "The big gear and the small one."], ["Fit the upright shaft.", "The tall iron shaft."], ["Set the millstones.", "The two round stones."], ["Fit the hopper.", "The wooden funnel and the flour sack."]],
+ "tut": {"title": "BUILD YOUR OWN: A WATER WHEEL", "intro": "Make a water wheel from a paper plate and cups and use it to lift a small weight.",
+  "parts": ["Two paper plates", "Six small paper cups", "A pencil or straw (the axle)", "String and a paper clip", "A jug of water", "Tape"],
+  "tools": ["Scissors", "Tape", "A sink or a bowl outdoors", "A ruler", "A friend"],
+  "steps": ["Tape the cups between the two plates, all facing the same way round.", "Push the pencil through the middle of both plates.", "Hold the pencil ends level over a sink.", "Pour water steadily into the top cups: the wheel turns.", "Tape string to the pencil with a paper clip on the end: can the wheel wind it up?", "Pour from higher up and from lower down: which turns it harder?"],
+  "safety": "Do this over a sink or outdoors, and mop up spills. Never play near real mill races, weirs or water wheels: the water is strong and the machinery can trap you."}}
