@@ -1,0 +1,18 @@
+{"name": "WATER TREATMENT PLANT",
+ "how": "Muddy river water goes through five steps. A screen keeps out sticks. A chemical makes the dirt clump together, and the clumps sink in a slow tank. Sand filters out what's left, and a little chlorine kills the germs. Out comes water safe to drink!",
+ "slow": "Slow motion! Watch the clumps in the settling tank: the water moves so slowly that they have time to sink to the bottom as sludge.",
+ "parts": {
+  "intake": ["Intake", "A screen keeps out sticks, leaves and fish, and a pump lifts the river water into the plant."],
+  "flocculation": ["Mixing and flocculation", "A chemical called a coagulant is added. It makes tiny bits of dirt stick together into clumps, called floc, while slow paddles stir."],
+  "settling": ["Settling tank", "A long, still tank where the water moves very slowly, so the heavy clumps sink to the bottom as sludge."],
+  "filter": ["Sand filter", "Layers of sand and gravel the water trickles down through, trapping the smallest bits."],
+  "chlorine": ["Chlorine", "A tiny dose of chlorine kills germs, and a little stays in the water to keep it safe all the way through the pipes."],
+  "clean_tank": ["Clean water tank and pump", "Stores the clean water and pumps it up to the town's water tower."],
+  "lab": ["Lab", "A small lab where the water is tested every hour to make sure it's safe."]
+ },
+ "steps": [["Build the intake and pump.", "The screen and blue pump at the river."], ["Build the mixing tank.", "The brown tank with paddles."], ["Build the settling tank.", "The long tank with sludge at the bottom."], ["Build the sand filter.", "The layers of sand and gravel."], ["Fit the chlorine dosing.", "The green tank."], ["Build the clean water tank.", "The round white tank."], ["Open the lab.", "The little white building."]],
+ "tut": {"title": "BUILD YOUR OWN: A SAND FILTER", "intro": "Build a filter from a bottle, sand and gravel and see how much cleaner muddy water comes out. It won't make water safe to drink, but it shows the idea.",
+  "parts": ["A plastic bottle", "Clean sand", "Small gravel", "Cotton wool or a coffee filter", "Muddy water in a jar", "A clear cup"],
+  "tools": ["Scissors (with an adult)", "A spoon", "A jug", "A towel", "A friend"],
+  "steps": ["Cut the bottom off the bottle and stand it upside down in the cup.", "Push cotton wool into the neck.", "Add a layer of sand, then gravel, then sand again.", "Pour muddy water in slowly.", "Compare the water that comes out with the muddy water.", "Explain why a real plant also needs to kill germs."],
+  "safety": "Never drink your filtered water: it can still carry germs you can't see. Real drinking water also needs disinfecting, by boiling or chlorine. Wash your hands after handling muddy water."}}

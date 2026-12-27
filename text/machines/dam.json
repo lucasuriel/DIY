@@ -1,0 +1,19 @@
+{"name": "DAM AND HYDRO POWER",
+ "how": "The dam holds a whole lake high up. Water from deep in the lake rushes down a steep pipe, the penstock, and spins the turbine. The turbine turns the generator, which makes electricity for towns far away. Then the water carries on down the river!",
+ "slow": "Slow motion! The deeper the water, the harder it pushes. That's why the dam wall is thickest at the bottom, and why the intake is deep down.",
+ "parts": {
+  "valley": ["Valley", "The rock and riverbed the dam is built into. Good, solid rock on both sides is the first thing engineers look for."],
+  "reservoir": ["Reservoir", "The lake behind the dam: a huge store of water held high up, ready to fall."],
+  "dam_wall": ["Dam wall", "Thick concrete, much wider at the bottom, where the water pushes hardest."],
+  "penstock": ["Intake and penstock", "A gate deep in the lake, and a steep steel pipe that carries the water down to the turbine."],
+  "turbine": ["Turbine", "A wheel of curved blades that the rushing water spins, like a much bigger, smarter water wheel."],
+  "generator": ["Generator", "The turbine's shaft spins magnets inside coils of copper wire, making electricity."],
+  "power_line": ["Transformer and power line", "The transformer raises the voltage so the electricity can travel far along the power line with little loss."],
+  "spillway": ["Spillway and river", "When the lake is too full, gates open and the spare water runs safely over the dam. Below, the used water flows on down the river."]
+ },
+ "steps": [["Prepare the valley.", "The rock riverbed."], ["Plan the reservoir.", "The blue lake."], ["Pour the dam wall.", "The thick concrete wall."], ["Fit the intake and penstock.", "The red gate and the steel pipe."], ["Fit the turbine.", "The golden wheel of blades."], ["Fit the generator above it.", "The white powerhouse with the copper coils."], ["Connect the transformer and power line.", "The blue box and the tall pole."], ["Build the spillway.", "The channel and the red gate on top."]],
+ "tut": {"title": "BUILD YOUR OWN: WATER PRESSURE BOTTLE", "intro": "Poke holes at three heights in a bottle and see which jet goes furthest. Deep water pushes harder, the reason dams are thick at the bottom.",
+  "parts": ["A large plastic bottle", "Water", "Tape", "A tray or a sink", "A ruler", "A notebook"],
+  "tools": ["A drawing pin or nail (with an adult)", "Ruler", "Marker", "Phone camera", "A friend"],
+  "steps": ["Make three holes in a line: near the bottom, in the middle and near the top.", "Cover them with one strip of tape.", "Fill the bottle with water over a sink or tray.", "Pull the tape off and watch the three jets.", "Measure how far each one reaches.", "Explain why the bottom jet goes furthest, and what that means for a dam wall."],
+  "safety": "Ask an adult to make the holes. Never swim near real dams, spillways or outlets: the water is fast, deep and very cold, and gates can open without warning."}}

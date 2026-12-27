@@ -14,9 +14,18 @@ import { LAPTOP } from "./tech/laptop.js";
 import { SPEAKER } from "./tech/speaker.js";
 import { HEADPHONES } from "./tech/headphones.js";
 import { CAMERA } from "./tech/camera.js";
+import { HANDPUMP } from "./water/handpump.js";
+import { TREATMENT } from "./water/treatment.js";
+import { DAM } from "./water/dam.js";
+import { WHEELCHAIR } from "./access/wheelchair.js";
+import { HEARINGAID } from "./access/hearingaid.js";
+import { GLASSES } from "./access/glasses.js";
+import { BRAILLE } from "./access/braille.js";
 
 export const NEW_WORLDS = [
   { id: "depot", theme: "depot", defs: [TRAIN, BUS, SCOOTER, HELICOPTER, BOAT] },
   { id: "home", theme: "home", defs: [WASHER, MICROWAVE, TOILET, AIRCON, VACUUM] },
   { id: "tech", theme: "tech", defs: [SMARTPHONE, LAPTOP, SPEAKER, HEADPHONES, CAMERA] },
+  { id: "water", theme: "water", defs: [HANDPUMP, TREATMENT, DAM] },
+  { id: "access", theme: "access", defs: [WHEELCHAIR, HEARINGAID, GLASSES, BRAILLE] },
 ];

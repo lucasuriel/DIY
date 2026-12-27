@@ -1,0 +1,19 @@
+{"name": "HAND PUMP",
+ "how": "Push the handle down and it lifts a long rod. Deep underground, the rod pulls a plunger up a pipe, lifting the water above it, while a one-way valve lets fresh water in below. Lift the handle and the plunger slides down through the water. Every push brings a gush!",
+ "slow": "Slow motion! Watch the two valves take turns: the foot valve opens when the plunger rises, and the plunger's valve opens when it falls. So the water can only go one way: up.",
+ "parts": {
+  "ground": ["Ground", "A cut through the earth: soil, rock, sand, and at the bottom the aquifer, a layer of sand and gravel soaked with clean water."],
+  "borehole": ["Borehole", "A narrow hole drilled down into the aquifer and lined with a pipe, the casing, so the sides can't fall in."],
+  "rising_main": ["Rising main", "The pipe the water is lifted up through, inside the casing."],
+  "cylinder": ["Cylinder and valves", "At the bottom, a brass cylinder with a plunger, and a one-way foot valve below it."],
+  "pump_rod": ["Pump rod", "A long steel rod joining the handle to the plunger far below."],
+  "platform": ["Platform", "A concrete apron with a drain, so spilled water runs away instead of soaking back down and dirtying the well."],
+  "pump_head": ["Pump head and handle", "The iron head with the spout, and a long handle: a lever that turns a gentle push into a strong lift."],
+  "bucket": ["Bucket and pumper", "Someone working the handle and a bucket under the spout. A good pump gives a full bucket in under a minute."]
+ },
+ "steps": [["Survey the ground.", "The layers of earth, with water at the bottom."], ["Drill and line the borehole.", "The grey casing pipe."], ["Lower the rising main.", "The thin pipe inside."], ["Fit the cylinder and valves at the bottom.", "The brass cylinder."], ["Lower the pump rod.", "The thin rod inside the pipe."], ["Pour the concrete platform.", "The round concrete apron."], ["Fit the pump head and handle.", "The blue pump with its long handle."], ["Pump the first bucket.", "The red bucket and the pumper."]],
+ "tut": {"title": "BUILD YOUR OWN: A BOTTLE PUMP", "intro": "Build a working pump from a tube and two simple valves, and lift water from a bucket into a cup.",
+  "parts": ["A plastic tube about 60 cm long", "A thinner tube that slides inside it", "Two small rubber or plastic flaps", "A bucket of water", "A cup", "Tape"],
+  "tools": ["Scissors", "Tape", "A drawing pin", "A towel", "A friend"],
+  "steps": ["Tape one flap over the bottom of the wide tube so it opens upwards: the foot valve.", "Tape the other flap over the bottom of the thin tube the same way: the plunger valve.", "Stand the wide tube in the bucket and slide the thin tube inside it.", "Push and pull the thin tube up and down, quickly.", "Water climbs up and pours out of the top of the thin tube into the cup!", "Explain what each flap does on the way up and the way down."],
+  "safety": "Do this outdoors or on a tray, and wipe up spills so no one slips. Never drink water from an untested well or borehole: always have it tested first, or boil it."}}

@@ -1,0 +1,17 @@
+{"name": "GLASSES",
+ "how": "In a short-sighted eye the eyeball is a little too long, so light from far away meets just in front of the retina, and the picture is blurry. Glasses with concave lenses spread the light a tiny bit first, so it meets exactly on the retina: sharp!",
+ "slow": "Slow motion! Compare the red spot and the green spot on the back of the eye: a big blur without glasses, a sharp point with them.",
+ "parts": {
+  "eye": ["Eye", "A model eye cut in half: the clear cornea and lens at the front bend the light, and the retina at the back catches the picture and sends it to the brain."],
+  "frame": ["Frame", "Holds each lens at exactly the right spot in front of each eye."],
+  "lenses": ["Lenses", "Concave lenses, thinner in the middle than at the edges, which spread light out a little. Long sight needs convex lenses, thicker in the middle."],
+  "hinges": ["Hinges", "Tiny hinges with screws that let the arms fold."],
+  "temples": ["Temples", "The arms that rest on your ears and keep the glasses in place."],
+  "nose_pads": ["Nose pads", "Soft pads that rest on your nose and spread the weight."]
+ },
+ "steps": [["Set up the model eye.", "The big white eye on its stand."], ["Make the frame.", "The two dark rings."], ["Grind and fit the lenses.", "The clear lenses."], ["Fit the hinges.", "The small silver screws."], ["Fit the temples.", "The long arms."], ["Fit the nose pads.", "The clear pads."]],
+ "tut": {"title": "BUILD YOUR OWN: A WATER DROP LENS", "intro": "A drop of water is a tiny lens. Make one and see how a lens's curve changes what you see.",
+  "parts": ["A clear plastic sheet or bag", "Water", "A straw or dropper", "A newspaper or small print", "Cling film", "A cup"],
+  "tools": ["A straw or dropper", "A ruler", "A pencil", "A magnifying glass (if you have one)", "A friend"],
+  "steps": ["Lay the plastic over some small print.", "Put one drop of water on it: the letters look bigger!", "Try a smaller and a bigger drop: which magnifies more?", "Stretch cling film over a cup with water on top and look through it.", "Compare with a magnifying glass.", "Draw how the curved surface bends the light."],
+  "safety": "Never look at the Sun through any lens or water drop: it can burn your eyes and start fires. Get your eyes tested by an optician if reading the board is hard."}}

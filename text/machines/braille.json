@@ -1,0 +1,18 @@
+{"name": "BRAILLE DISPLAY",
+ "how": "Text arrives from a phone or computer. Tiny strips under each cell bend when electricity reaches them, pushing little pins up into braille dots. A blind reader feels the word with a fingertip, and the pins change for the next word!",
+ "slow": "Slow motion! Watch the pins: H is dots 1, 2 and 5; E is dots 1 and 5. Each letter is a pattern of up to six dots in two columns.",
+ "parts": {
+  "case": ["Case", "A slim box that sits in front of a laptop's keyboard or goes in a bag."],
+  "controller": ["Controller", "The circuit board that turns each letter into the pattern of pins to raise."],
+  "actuators": ["Piezo actuators", "Thin strips that bend when a voltage is put across them, pushing a pin up. They're silent and use very little power."],
+  "cells": ["Cells and pins", "Each cell has six or eight smooth pins in two columns: the braille dots. Real displays have 14 to 80 cells."],
+  "routing_keys": ["Routing keys", "A small button above each cell: press it to move the cursor straight to that letter."],
+  "keyboard": ["Braille keyboard", "Eight keys and a space bar for typing in braille, pressing several keys at once for each letter."],
+  "battery": ["Battery and radio", "A rechargeable battery, and Bluetooth to pair with a phone or computer."]
+ },
+ "steps": [["Make the case.", "The dark slim box."], ["Fit the controller.", "The long green board."], ["Fit the piezo strips.", "The gold strips under the pins."], ["Fit the cells and pins.", "The rows of white pins."], ["Fit the routing keys.", "The small grey buttons above the cells."], ["Fit the braille keyboard.", "The eight keys and space bar."], ["Fit the battery and radio.", "The green cell and the light."]],
+ "tut": {"title": "BUILD YOUR OWN: A BRAILLE NAME CARD", "intro": "Write your name in braille that a finger can read, using a pin and card, or glue dots.",
+  "parts": ["Stiff card", "A braille alphabet chart", "A blunt pencil or a ballpoint pen that has run out", "A soft mat or folded towel", "Glue dots (optional)", "A ruler"],
+  "tools": ["Ruler", "Pencil", "A soft mat", "A braille chart", "A friend"],
+  "steps": ["Look up each letter of your name on the braille chart.", "Lay the card on the soft mat and draw light guide boxes, 2 dots wide and 3 tall.", "Press the dots from the back with the blunt pencil so they bump up on the front (write each letter mirror-reversed).", "Turn the card over and feel the bumps.", "Ask a friend to read it with their eyes closed, using the chart.", "Find out where braille is used in your town, like lift buttons and medicine boxes."],
+  "safety": "Press gently with something blunt, never sharp, and keep fingers out of the way. If you're helping a blind person, ask first how they'd like to be helped."}}

@@ -1,0 +1,19 @@
+{"name": "WHEELCHAIR",
+ "how": "Push both hand rims and the big wheels roll forwards. The small front casters swivel and trail behind, so they follow wherever you go. Push one rim forwards and one back, and the chair spins round on the spot!",
+ "slow": "Slow motion! Watch the casters swing round when it turns. Big wheels at the back for pushing, small swivel wheels at the front for steering.",
+ "parts": {
+  "frame": ["Frame", "A light, stiff frame of aluminium tubes. The lighter the chair, the less effort every push takes."],
+  "wheels": ["Wheels", "Big rear wheels on quick-release axles, tilted in slightly at the top so the chair is steadier and the rims are easy to reach."],
+  "push_rims": ["Push rims", "Smooth hoops outside each wheel, so you can grip and push without touching the dirty tyre."],
+  "casters": ["Casters", "Two small front wheels on swivels, so the chair can turn in its own length."],
+  "seat": ["Seat and backrest", "A firm cushion that spreads the weight to protect the skin, and a low back so the arms swing freely."],
+  "footrest": ["Footrest", "A plate the feet rest on, set at the right height."],
+  "brakes": ["Wheel locks and anti-tip bars", "Levers that press on the tyres to hold the chair still, and small wheels behind that stop it tipping backwards."],
+  "rider": ["Rider", "A wheelchair is set up for its rider, like a good pair of shoes: seat height, width and wheel position."]
+ },
+ "steps": [["Weld the frame.", "The dark tubes."], ["Fit the big wheels.", "The two large spoked wheels."], ["Fit the push rims.", "The silver hoops outside the wheels."], ["Fit the casters.", "The two small front wheels."], ["Fit the seat and backrest.", "The blue cushion and back."], ["Fit the footrest.", "The plate at the front."], ["Fit the wheel locks and anti-tip bars.", "The red levers and the little back wheels."], ["Set it up for the rider.", "The person in the chair."]],
+ "tut": {"title": "BUILD YOUR OWN: AN ACCESS AUDIT", "intro": "Check how easy your school is to get around in a wheelchair, and suggest one real improvement.",
+  "parts": ["A tape measure", "A notebook", "A school map (or draw one)", "Coloured pens", "A phone camera", "A friend"],
+  "tools": ["Tape measure", "Pencil", "Phone camera", "Calculator", "A clipboard"],
+  "steps": ["Measure the width of doors: wheelchairs need about 80 cm or more.", "Find every step and look for a ramp or a lift nearby.", "Check the height of light switches, sinks and counters.", "Mark green, amber or red on your map for each place.", "Pick the worst spot and plan a fix.", "Share your map and idea with your teacher or school council."],
+  "safety": "Never borrow someone's wheelchair to try it: it's their legs. If you test a spare chair, have a friend with you, go slowly, and stay away from slopes and stairs."}}

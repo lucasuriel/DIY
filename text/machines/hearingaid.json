@@ -1,0 +1,19 @@
+{"name": "HEARING AID",
+ "how": "Two tiny microphones catch the sounds around you. A tiny computer makes quiet sounds louder, keeps loud ones comfortable and turns down steady noise. Then a tiny speaker plays the sound down a clear tube into your ear!",
+ "slow": "Slow motion! It doesn't just make everything louder. It boosts only the pitches the person finds hard to hear, a bit like adjusting each slider on a music app.",
+ "parts": {
+  "ear": ["Ear", "A model of the outer ear and the start of the ear canal, to show where everything goes."],
+  "case": ["Case", "The small curved shell that sits behind the ear, here shown 25 times bigger and cut open."],
+  "microphones": ["Microphones", "Two tiny mics, one in front of the other, so it can tell which way a sound is coming from and focus on the person talking."],
+  "processor": ["Processor", "A tiny computer, set up by an audiologist for each person's own hearing, that boosts the sounds they find hard to hear."],
+  "receiver": ["Receiver", "A tiny speaker that turns the boosted signal back into sound."],
+  "battery": ["Battery", "A button cell or a rechargeable cell that lasts a whole day."],
+  "tube": ["Tube and dome", "A thin clear tube over the ear that carries the sound to a soft dome sitting in the ear canal."],
+  "controls": ["Controls", "A button for volume and for programmes: quiet room, noisy street or music."]
+ },
+ "steps": [["Make the ear model.", "The ear shape and canal."], ["Make the case.", "The curved shell behind the ear."], ["Fit the microphones.", "The two tiny silver dots."], ["Fit the processor.", "The green board with the black chip."], ["Fit the receiver.", "The small copper box."], ["Fit the battery.", "The gold button cell."], ["Fit the tube and dome.", "The clear tube over the ear."], ["Fit the button.", "The small dark button."]],
+ "tut": {"title": "BUILD YOUR OWN: AN EAR TRUMPET", "intro": "Before electronics, people used ear trumpets. Make one from card and measure how much it helps you hear a quiet sound.",
+  "parts": ["A large sheet of card", "Tape", "A ticking clock or a phone playing a quiet sound", "A tape measure", "A notebook", "A friend"],
+  "tools": ["Scissors", "Tape", "Tape measure", "Pencil", "A quiet room"],
+  "steps": ["Roll the card into a cone, with a small hole at the narrow end, and tape it.", "Have a friend play a quiet sound across the room.", "Walk back until you can only just hear it: measure the distance.", "Hold the narrow end gently near (never in) your ear and walk back again.", "Measure how much further away you can hear it now.", "Explain how the cone collects sound, and what a hearing aid adds."],
+  "safety": "Never put anything inside your ear canal. Keep sounds quiet: loud sound damages hearing for good. Never try on someone else's hearing aid."}}
