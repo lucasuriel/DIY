@@ -1,6 +1,6 @@
 # DIY
 
-**See how it's built. Then build it yourself.** A free browser game where you open up 42 real machines, watch them work, rebuild them step by step, and learn to make your own version from scrap.
+**See how it's built. Then build it yourself.** A free browser game where you open up 73 real machines across 14 worlds, watch them work, rebuild them step by step, and learn to make your own version from scrap.
 
 **Play:** https://diysandbox.vercel.app
 

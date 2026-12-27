@@ -16,7 +16,7 @@ Explain what the main parts of a real machine do, and put them in a sensible bui
 You learn how a machine works by opening one. That takes a machine you may take apart, tools, space and someone who knows it. Without those, students are left with a flat labelled diagram that doesn't move and can't be taken apart. Interactive 3D often adds barriers of its own: it needs a mouse, good eyesight, a fast device and a fast connection.
 
 ## What DIY changes
-- **Open the machine.** 42 machines can be explored part by part. Bodies turn to glass so the inside shows.
+- **Open the machine.** 73 machines in 14 worlds can be explored part by part, from a bicycle, a toilet and a phone to a wheelchair, a hand pump and a Braille display. Bodies turn to glass so the inside shows.
 - **Watch it work.** Each one runs in a place that explains it: the tractor ploughs a field, the submarine floods its tanks and sinks.
 - **Put it back together.** Build mode uses the real assembly order and gives hints.
 - **See what you learned.** TEST ME asks the same 4 questions before and after.
@@ -35,7 +35,7 @@ You learn how a machine works by opening one. That takes a machine you may take 
 | Choice | Tested |
 | --- | --- |
 | Keyboard path through the whole lesson | Yes: an automated run using only Tab, Enter and Esc opened a machine, took both checks and completed all 9 motorcycle build steps |
-| Low-data pages | Yes: 42 pages, each 7 KB or less, with no scripts |
+| Low-data pages | Yes: 73 pages, each 7 KB or less, with no scripts |
 | Easy-read letters and calm motion | Switched on and looked at on desktop and small-screen sizes |
 | Read aloud | DEVICE voice: the device's own, works offline. STUDIO voice (optional): the same natural ElevenLabs voice ("Liam") on every device, sent through a Voiceflow agent that repeats each line word for word. 372 of about 1,190 fixed lines (all of Ziji's own lines, and the parts of the first machines) are recorded once and ship with the game, so they play at once and cost nothing. Other lines are fetched live (about 1.5 s, uses Voiceflow credits) and then kept on the device. The trial credits ran out while recording, so for now those other lines use the device voice. Not yet listened to on real devices |
 | Screen readers | Labels and live announcements are in place. **Not yet tested with a real screen reader** |
