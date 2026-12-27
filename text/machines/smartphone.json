@@ -1,0 +1,17 @@
+{"name": "SMARTPHONE",
+ "how": "Tap the glass and a grid of see-through wires feels your finger. The processor works out what you touched, lights up the screen's tiny pixels and sends radio waves out of the antenna. The flat battery feeds it all!",
+ "slow": "Slow motion! The phone opens into its layers: glass, screen, frame, circuit board, battery and back. Each one does a single job.",
+ "parts": {
+  "back": ["Back and cameras", "The glass back with the camera bump: two or three small cameras, each with its own lens."],
+  "battery": ["Battery", "A flat lithium pouch that fills most of the phone. It stores enough energy for a day."],
+  "board": ["Logic board", "The main circuit board with the processor (the phone's brain), its memory and the modem chip that talks to phone masts."],
+  "frame": ["Frame", "The metal band round the edge. Its pieces, split by thin gaps, are the antennas. It also holds the charging port, speaker, buttons and the buzzing vibration motor."],
+  "screen": ["Screen", "An OLED panel: millions of tiny red, green and blue lights that each glow by themselves."],
+  "glass": ["Glass and touch layer", "Tough glass with a grid of see-through wires. Your finger changes the electricity in the grid where it touches."]
+ },
+ "steps": [["Lay the back with its cameras.", "The dark back with round lenses."], ["Stick in the battery.", "The big flat dark pouch."], ["Fit the logic board.", "The green board with black chips."], ["Fit the frame.", "The silver band round the edge."], ["Fit the screen.", "The black panel."], ["Bond the glass on top.", "The clear top layer."]],
+ "tut": {"title": "BUILD YOUR OWN: A TOUCH SCREEN PEN", "intro": "Touch screens feel the electricity in your finger. Make a stylus from foil and see which materials the screen can feel.",
+  "parts": ["Kitchen foil", "A pencil", "A cotton bud", "Tape", "Water", "A notebook"],
+  "tools": ["Scissors", "A phone or tablet (yours or a grown-up's)", "A pencil", "A table", "A friend"],
+  "steps": ["Try tapping the screen with a plain pencil: nothing happens.", "Wrap foil round the pencil and touch the foil while you tap: it works!", "Now don't touch the foil: does it still work?", "Try a damp cotton bud, then a dry one.", "Make a table of what worked and what didn't.", "Explain why the screen needs your touch to carry electricity."],
+  "safety": "Never open a real phone: the battery can catch fire if bent or punctured. Use only a gentle touch on the screen, and ask before borrowing someone's phone."}}

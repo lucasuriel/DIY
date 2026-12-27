@@ -1,0 +1,19 @@
+{"name": "MICROWAVE OVEN",
+ "how": "A magnetron turns electricity into microwaves, invisible waves a bit like radio. They bounce around the metal box and shake the water in the food billions of times a second, and that shaking is heat! The turntable carries the food through hot and cold spots.",
+ "slow": "Slow motion! The door's metal mesh has holes smaller than the waves, so you can see in, but the microwaves can't get out.",
+ "parts": {
+  "case": ["Case", "The outer box, with vents for the cooling air."],
+  "cavity": ["Cavity", "The metal box the food sits in. Metal walls reflect the microwaves, keeping them bouncing inside."],
+  "magnetron": ["Magnetron", "The valve that makes the microwaves, with strong magnets and cooling fins. It needs about 4,000 volts."],
+  "waveguide": ["Waveguide", "A metal channel that leads the microwaves from the magnetron into the cavity."],
+  "power": ["Transformer and capacitor", "They raise the mains voltage to about 4,000 volts for the magnetron. The capacitor can stay charged even when unplugged."],
+  "turntable": ["Turntable", "A glass plate on a slow motor. Turning carries the food through the hot and cold spots, so it heats evenly."],
+  "fan": ["Fan", "Blows air over the magnetron to keep it cool, then out through the vents."],
+  "door": ["Door and controls", "The window's metal mesh blocks the waves. Switches cut the power the moment the door opens. The panel sets the time and power."]
+ },
+ "steps": [["Lay the case.", "The dark outer box."], ["Fit the metal cavity.", "The light inner box."], ["Fit the magnetron.", "The finned block with red magnets."], ["Fit the waveguide.", "The short metal channel."], ["Fit the transformer and capacitor.", "The copper block and silver can."], ["Fit the turntable.", "The glass plate with the bowl."], ["Fit the fan.", "The little dark blades."], ["Hang the door and fit the controls.", "The window with stripes and the buttons."]],
+ "tut": {"title": "BUILD YOUR OWN: FIND THE HOT SPOTS", "intro": "With an adult, map where the waves are strongest. Microwaves form a pattern of hot and cold spots, which is why the turntable turns.",
+  "parts": ["A microwave oven", "A large flat plate", "Slices of cheese or chocolate", "Kitchen paper", "A ruler", "A notebook"],
+  "tools": ["Ruler", "Oven glove", "Timer", "Pencil", "An adult"],
+  "steps": ["Take the turntable out so nothing turns (ask an adult).", "Cover the plate with cheese slices or chocolate.", "Heat it for about 15 seconds, then stop.", "Find the spots that melted first and measure between them.", "That gap is half a microwave's wavelength: write it down.", "Put the turntable back and explain why it's there."],
+  "safety": "Only with an adult. Never run a microwave empty, with metal or foil inside, or with the door damaged. Never open the case: the capacitor inside can kill even when it's unplugged. Use an oven glove: plates get hot."}}

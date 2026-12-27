@@ -1,0 +1,18 @@
+{"name": "TOILET AND PLUMBING",
+ "how": "Press the handle and a flap opens in the cistern. The water rushes into the bowl, fills the S-bend until it tips over, and starts a siphon that pulls everything down to the sewer. Then a float falls, opens a valve, and the cistern refills itself!",
+ "slow": "Slow motion! Watch the float: as the water rises, it lifts the float, and the float slowly closes the valve. No electricity at all, just water and a floating ball.",
+ "parts": {
+  "pipes": ["Pipes", "A copper pipe brings clean water in. A wide waste pipe slopes down to the sewer, and a vent pipe up through the roof lets air in so the water flows smoothly."],
+  "bowl": ["Bowl and S-bend", "The china bowl, shaped into a U-bend that always holds some water. That water plug stops sewer smells coming up."],
+  "seat": ["Seat and lid", "The seat and the lid on their hinges."],
+  "cistern": ["Cistern", "The tank of clean water behind the bowl, ready for the next flush."],
+  "flush_valve": ["Flapper", "A rubber flap over the hole in the cistern's floor. Lifted, it lets the whole tank rush into the bowl at once."],
+  "handle": ["Handle and chain", "The lever outside the tank lifts a chain that pulls the flapper up."],
+  "fill_valve": ["Fill valve and float", "When the water drops, the float drops and opens the valve; as the tank fills, the rising float closes it again."]
+ },
+ "steps": [["Lay the pipes.", "The copper and grey pipes."], ["Fix the bowl.", "The white china bowl."], ["Fit the seat and lid.", "The cream seat."], ["Fit the cistern.", "The tank at the back."], ["Fit the flapper valve.", "The red rubber flap."], ["Fit the handle and chain.", "The silver lever."], ["Fit the fill valve and float.", "The yellow float on its post."]],
+ "tut": {"title": "BUILD YOUR OWN: BOTTLE SIPHON", "intro": "A toilet empties its bowl with a siphon. Make one with a tube and two cups and see water climb uphill on its own.",
+  "parts": ["A clear tube, about 1 m", "Two cups or jars", "Water", "Food colouring", "A tray", "Some books"],
+  "tools": ["Scissors", "A tray", "Kitchen towel", "A pencil", "A friend"],
+  "steps": ["Put one full cup on books and the empty cup lower down, on the tray.", "Fill the tube with water and pinch both ends.", "Put one end in the full cup and the other in the empty cup.", "Let go: the water flows up and over by itself!", "Lift the lower cup up level with the other: what happens?", "Explain why the toilet's S-bend needs a big rush of water to start."],
+  "safety": "Use clean water and never suck on the tube with dirty water. Do this on a tray and mop up spills so no one slips. Never open a real toilet's tank without an adult."}}

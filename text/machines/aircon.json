@@ -1,0 +1,19 @@
+{"name": "AIR CONDITIONER",
+ "how": "An air conditioner doesn't make cold: it carries heat outside. The compressor squeezes a special gas until it's hot, and the outdoor fan blows that heat away. Then it spreads out through a tiny valve and goes icy cold, and the indoor coil soaks heat out of your room's air!",
+ "slow": "Slow motion! Follow one bit of refrigerant round the loop: squeezed hot, cooled outside, let go cold, warmed inside, and back to the compressor. Round and round, every few minutes.",
+ "parts": {
+  "wall": ["Wall", "The outside wall of the house. Two pipes and a cable pass through a small hole in it."],
+  "outdoor_unit": ["Outdoor unit", "A box outside with a big fan that blows the heat away from the house."],
+  "compressor": ["Compressor", "A pump that squeezes the refrigerant gas. Squeezing a gas makes it hot, like a bicycle pump warming up."],
+  "condenser": ["Condenser coil", "A long zigzag pipe with thin metal fins outside. The hot refrigerant gives its heat to the outdoor air and turns to liquid."],
+  "pipes": ["Pipes", "Two copper pipes, wrapped in foam, carry the refrigerant between the indoor and outdoor units."],
+  "expansion_valve": ["Expansion valve", "A very narrow gap. The liquid squeezes through and spreads out on the other side, and spreading makes it very cold."],
+  "indoor_unit": ["Indoor unit", "The long box on the wall, with the cold coil and a long drum fan that blows room air across it. Flaps steer the cool air."],
+  "thermostat": ["Thermostat", "The remote control and sensor. You set the temperature and it switches the compressor on and off to hold it."]
+ },
+ "steps": [["Mark the wall.", "The big cream wall."], ["Set the outdoor unit outside.", "The box with the big fan."], ["Fit the compressor.", "The dark can inside the outdoor unit."], ["Fit the condenser coil.", "The copper zigzag with fins."], ["Run the pipes through the wall.", "The black and copper pipes."], ["Fit the expansion valve.", "The small copper part on the pipe."], ["Mount the indoor unit.", "The long white box up high."], ["Pair the thermostat.", "The small remote on the wall."]],
+ "tut": {"title": "BUILD YOUR OWN: COOLING BY SPREADING", "intro": "Feel the idea behind the expansion valve: things that spread out or evaporate take heat away with them.",
+  "parts": ["Two thermometers (or one, used twice)", "A cotton cloth", "Water", "A small fan or a piece of card", "A rubber band", "A notebook"],
+  "tools": ["Thermometer", "Timer", "A pencil", "A table", "A friend"],
+  "steps": ["Read the room temperature on the thermometer.", "Wrap its bulb in wet cloth with the rubber band.", "Fan it for two minutes and read it again.", "Lick the back of your hand and blow on it: feel the cold.", "Write down how many degrees it dropped.", "Explain where the heat went."],
+  "safety": "Never open or touch a real air conditioner's pipes or outdoor unit: the fan blades are sharp, the refrigerant is under pressure and parts get very hot. Leave repairs to a qualified technician."}}

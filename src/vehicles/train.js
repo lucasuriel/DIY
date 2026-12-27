@@ -114,5 +114,4 @@ export const TRAIN = def("train", "depot", buildTrain, ["bogies", "motors", "bod
   travel: (t) => roll(t) * WR,
   heading: "x",
   xray: ["body"],
-  views: { explore: [1.2, 2.6, 5.4], how: [0.6, 2.4, 5], build: [7.5, 8.5, 10.5] },
 });

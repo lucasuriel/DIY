@@ -1,0 +1,18 @@
+{"name": "LAPTOP",
+ "how": "Press a key and it closes a switch in a grid of wires under the keyboard. The processor works out which key it was and draws the letter on the screen. All that thinking makes heat, so a copper heat pipe carries it to a fan, which blows it out of the side!",
+ "slow": "Slow motion! The processor switches billions of tiny transistors on and off every second. That's why it gets hot and needs the fan.",
+ "parts": {
+  "case": ["Case", "The aluminium base. Its bottom cover is off so you can see inside."],
+  "battery": ["Battery", "Flat lithium cells across the front half: most of the laptop's weight."],
+  "motherboard": ["Motherboard", "The main circuit board, with the processor (CPU) in the middle and the ports along the side."],
+  "memory": ["Memory and storage", "Blue memory sticks (RAM) hold what you're working on; the SSD keeps your files when it's switched off."],
+  "cooling": ["Cooling", "A flat copper heat pipe carries heat from the processor to a small fan that blows it out through fins in the side."],
+  "keyboard": ["Keyboard and trackpad", "Each key presses a switch on a grid of wires underneath; the trackpad feels your finger like a phone screen."],
+  "screen": ["Screen", "The lid, on its hinge, with the display and a little webcam at the top."]
+ },
+ "steps": [["Lay out the case.", "The silver base."], ["Fit the battery.", "The dark flat cells."], ["Fit the motherboard.", "The green board with the black chip."], ["Fit memory and storage.", "The blue sticks and the dark SSD."], ["Fit the heat pipe and fan.", "The copper strip and round fan."], ["Fit the keyboard deck.", "The keys and trackpad."], ["Fit the screen lid.", "The lid with the display."]],
+ "tut": {"title": "BUILD YOUR OWN: A PAPER KEYBOARD SWITCH", "intro": "Every key is a switch. Make one from foil and card and light an LED by pressing it.",
+  "parts": ["Thin card", "Kitchen foil", "A 3 V coin cell", "An LED", "Tape", "A small piece of sponge"],
+  "tools": ["Scissors", "A ruler", "A pencil", "Tape", "A friend"],
+  "steps": ["Tape a strip of foil on two pieces of card.", "Fold the card so the foils face each other with sponge between, not touching.", "Tape the LED's long leg to one foil and the coin cell to the other.", "Touch the LED's short leg to the cell's other side and tape it.", "Press the card: the foils touch and the LED lights!", "Explain how a keyboard has one switch like this under every key."],
+  "safety": "Coin cells are dangerous if swallowed: keep them away from small children and put used ones somewhere safe. Never open a real laptop's battery."}}

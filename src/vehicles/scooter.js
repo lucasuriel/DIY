@@ -81,5 +81,4 @@ export const SCOOTER = def("scooter", "depot", buildScooter, ["deck", "battery",
   travel: (t) => roll(t) * R,
   heading: "x",
   xray: ["deck"],
-  views: { explore: [1, 2.4, 5.4], how: [0.6, 2.2, 5], build: [6.5, 8, 10] },
 });

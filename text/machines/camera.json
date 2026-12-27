@@ -1,0 +1,19 @@
+{"name": "CAMERA",
+ "how": "Light from the tree passes through curved glass lenses, which bend the rays so they meet again on the sensor. The aperture blades close to let in just enough light, the shutter opens for a split second, and millions of pixels catch the picture!",
+ "slow": "Slow motion! Watch the focus group slide: moving one lens a tiny bit makes the picture sharp for near things or far things.",
+ "parts": {
+  "body": ["Body", "The box that holds the sensor and electronics, with a grip, dials, and a mount to swap lenses."],
+  "sensor": ["Sensor", "A chip covered in millions of tiny light-catchers, the pixels, under red, green and blue filters."],
+  "shutter": ["Shutter", "A thin curtain in front of the sensor that opens for a split second to let the light in."],
+  "processor": ["Processor, card and battery", "The computer that turns the sensor's numbers into a photo and saves it on the memory card, powered by the battery."],
+  "screen": ["Screen", "The screen on the back that shows the view and the photo you just took."],
+  "lens": ["Lens barrel", "The tube that holds the glass in exactly the right places, with the focus ring."],
+  "elements": ["Glass elements", "Curved pieces of glass that bend the light. The middle group slides to focus."],
+  "aperture": ["Aperture", "A ring of thin blades that close to make the hole smaller, letting in less light."]
+ },
+ "steps": [["Build the body.", "The dark box with the grip."], ["Fit the sensor.", "The blue chip with coloured pixels."], ["Fit the shutter.", "The thin black curtain."], ["Fit the processor, card and battery.", "The green board, red card and green cell."], ["Fit the screen.", "The screen on the back."], ["Build the lens barrel.", "The dark tube in front."], ["Fit the glass elements.", "The clear glass discs."], ["Fit the aperture blades.", "The ring of black blades."]],
+ "tut": {"title": "BUILD YOUR OWN: A PINHOLE CAMERA", "intro": "A box with a tiny hole makes a real image, upside down, just like a camera. No lens needed.",
+  "parts": ["A shoebox or long cardboard box", "Kitchen foil", "Baking paper or tracing paper", "Black tape", "A pin", "A blanket or dark cloth"],
+  "tools": ["Scissors", "A pin", "Tape", "A ruler", "A friend"],
+  "steps": ["Cut a square hole in one end of the box and tape foil over it.", "Make one tiny pinhole in the middle of the foil.", "Cut out the other end and tape baking paper across it: that's your screen.", "Cover your head and the screen end with the blanket.", "Point the pinhole at a bright window: see the upside-down picture!", "Make the hole a bit bigger: what happens to the picture?"],
+  "safety": "Never look at the Sun through the box or anything else: it can damage your eyes. Ask an adult before cutting card with sharp scissors."}}

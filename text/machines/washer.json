@@ -1,0 +1,19 @@
+{"name": "WASHING MACHINE",
+ "how": "Water flows in through the soap drawer. The drum rocks back and forth so the clothes tumble through soapy water. The pump drains it, then the drum spins so fast that the water is flung out through its holes!",
+ "slow": "Slow motion! Watch the spin: the clothes are pressed against the drum wall, but water can escape through the holes, like spinning a wet towel round your head.",
+ "parts": {
+  "cabinet": ["Cabinet", "The painted steel box around everything. Its front is cut away so you can see inside."],
+  "suspension": ["Suspension", "Springs above and dampers below hold the heavy tub, so it can shake during the spin without the machine walking across the floor."],
+  "tub": ["Tub", "The outer drum that doesn't turn. It holds the water."],
+  "drum": ["Drum", "The steel basket full of small holes that turns inside the tub. Paddles inside lift the clothes so they fall back through the water."],
+  "motor": ["Motor and belt", "A motor under the tub turns a big pulley on the drum's shaft through a rubber belt. Big pulley, small motor pulley: more turning force."],
+  "door": ["Door", "A round glass porthole with a rubber seal that stops any water getting out. It locks while the machine runs."],
+  "plumbing": ["Valve, drawer and pump", "An electric valve lets water in through the soap drawer; a pump pushes the dirty water out through a hose to the drain."],
+  "controls": ["Controls", "The dial and buttons, and a small computer that runs each programme: how hot, how long, how fast to spin."]
+ },
+ "steps": [["Build the cabinet frame.", "The white box."], ["Hang the springs and dampers.", "The springs at the top and posts at the bottom."], ["Hang the tub.", "The grey drum that holds the water."], ["Fit the drum inside it.", "The steel basket with holes."], ["Fit the motor and belt.", "The copper motor and big pulley."], ["Fit the door.", "The round glass porthole."], ["Connect the valve, drawer and pump.", "The pipes and the soap drawer."], ["Fit the controls.", "The dial and the green display."]],
+ "tut": {"title": "BUILD YOUR OWN: SALAD SPINNER SPIN TEST", "intro": "A salad spinner works just like the spin cycle. Weigh a wet cloth before and after spinning to see how much water the spin removes.",
+  "parts": ["A salad spinner (or a bowl and a sieve)", "A small cloth or sock", "Water", "Kitchen scale", "A towel", "A notebook"],
+  "tools": ["Kitchen scale", "Timer or phone", "A bowl", "A pencil", "A friend"],
+  "steps": ["Soak the cloth and squeeze it once by hand.", "Weigh it and write the number down.", "Spin it in the spinner for 10 turns and weigh it again.", "Spin 30 more turns and weigh it again.", "Work out how many grams of water each spin removed.", "Explain why spinning faster would remove even more."],
+  "safety": "Never open or play with a real washing machine: the door locks, the drum spins very fast and the water can be very hot. Keep small children and pets out of washing machines."}}

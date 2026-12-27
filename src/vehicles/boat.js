@@ -82,5 +82,4 @@ export const BOAT = def("boat", "depot", buildBoat, ["hull", "keel", "deck", "ou
   travel: (t) => prop(t) * 0.05,
   heading: "x",
   float: (t) => Math.sin(t * 1.6) * 0.04,
-  views: { explore: [1, 2.4, 5.2], how: [0.4, 2, 4.8], build: [7.5, 8.5, 10.5] },
 });

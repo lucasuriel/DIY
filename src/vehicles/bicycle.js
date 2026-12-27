@@ -146,5 +146,4 @@ export const BICYCLE = def("bicycle", "workshop", buildBicycle, ["frame", "wheel
   display: 4.2,
   travel: (t) => wheelA(t) * R,
   heading: "x",
-  views: { explore: [1, 2.4, 5.4], how: [0.8, 2.3, 5], build: [7.5, 8.5, 10.5] },
 });

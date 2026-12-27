@@ -106,5 +106,4 @@ export const BUS = def("bus", "depot", buildBus, ["chassis", "wheels", "body", "
   travel: (t) => dist(t),
   heading: "x",
   xray: ["body"],
-  views: { explore: [1.4, 2.6, 5.6], how: [0.8, 2.2, 5.2], build: [7.5, 8.5, 10.5] },
 });

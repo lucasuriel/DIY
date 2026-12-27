@@ -1,0 +1,18 @@
+{"name": "HEADPHONES",
+ "how": "Radio waves from your phone reach the Bluetooth chip, which turns them into a music signal. In each ear cup a tiny speaker's diaphragm shakes and makes the sound. Noise cancelling: microphones hear the noise outside, and the chip plays the exact opposite wave, so they cancel out!",
+ "slow": "Slow motion! Look at the two zigzags: where the noise goes up, the anti-noise goes down. Added together they make almost nothing.",
+ "parts": {
+  "headband": ["Headband", "The springy arch that presses the cups gently on your head, with sliders to fit any size."],
+  "ear_cups": ["Ear cups", "Hard shells round each ear that hold the parts. The left one is cut open."],
+  "cushions": ["Cushions", "Soft foam rings that seal round your ears, blocking a lot of outside sound on their own."],
+  "drivers": ["Drivers", "In each cup a tiny speaker: a magnet, a voice coil and a thin plastic diaphragm that shakes the air."],
+  "microphones": ["Microphones", "Tiny mics on the outside of each cup that listen to the noise around you."],
+  "chip": ["Chip", "The Bluetooth radio, and a processor that makes the anti-noise wave thousands of times a second."],
+  "battery": ["Battery", "A small lithium cell in the right cup, with the charging port."]
+ },
+ "steps": [["Shape the headband.", "The dark arch."], ["Fit the ear cups.", "The two round shells."], ["Fit the cushions.", "The soft rings."], ["Fit the drivers.", "The tiny speakers inside."], ["Fit the microphones.", "The small silver dots outside."], ["Fit the chip.", "The green board in the left cup."], ["Fit the battery.", "The green cell in the right cup."]],
+ "tut": {"title": "BUILD YOUR OWN: WAVES THAT CANCEL", "intro": "See waves add and cancel with two ropes or two slinkies, the idea behind noise cancelling.",
+  "parts": ["A long rope or skipping rope", "A slinky (optional)", "A friend", "Chalk", "A phone camera", "A notebook"],
+  "tools": ["Phone camera", "Chalk", "A long hallway or playground", "A notebook", "A friend"],
+  "steps": ["Tie or hold the rope between you and your friend.", "Both flick a bump up at the same moment: watch them meet and add up.", "Now one flicks up while the other flicks down at the same moment.", "Watch the bumps meet in the middle: they almost vanish!", "Film it and play it back slowly.", "Explain how headphones use this to cancel noise."],
+  "safety": "Do this in an open space away from steps and roads. Don't whip the rope near anyone's face. Keep headphone volume at half or less to protect your hearing."}}

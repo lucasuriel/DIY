@@ -1,0 +1,18 @@
+{"name": "VACUUM CLEANER",
+ "how": "The motor spins a fan so fast it throws air out of the back, leaving low pressure behind it. The room's air rushes in through the floor head to fill the gap, carrying the dust with it. In the cyclone the air spins round, the dust is flung out, and it drops into the bin!",
+ "slow": "Slow motion! Watch the brush roll: it spins against the carpet and flicks the dust up into the airflow, which can't reach deep down on its own.",
+ "parts": {
+  "floor_head": ["Floor head", "The wide nozzle that slides on the floor, with small wheels. It makes a narrow slot so the air rushes in fast."],
+  "brush_roll": ["Brush roll", "A spinning roller of bristles inside the head that beats and flicks dust out of the carpet into the airflow."],
+  "wand": ["Wand", "The long metal tube the dusty air travels up. It comes off so you can clean corners and shelves."],
+  "cyclone": ["Cyclone and bin", "A clear cup where the air spins very fast. The heavy dust is flung to the outside and falls into the bin."],
+  "filter": ["Filter", "A pleated paper filter that catches the finest dust, so only clean air goes out. It can be washed or changed."],
+  "motor": ["Motor and fan", "A tiny motor spinning a fan over 100,000 times a minute: the part that makes the suction."],
+  "handle": ["Handle and battery", "The grip with its power trigger, and a pack of lithium cells beneath it."]
+ },
+ "steps": [["Fit the floor head.", "The dark nozzle at the front."], ["Fit the brush roll inside it.", "The yellow roller with red bristles."], ["Fit the wand.", "The long silver tube."], ["Fit the cyclone and bin.", "The clear cup."], ["Fit the filter.", "The white pleated part."], ["Fit the motor and fan.", "The purple tube at the top."], ["Fit the handle and battery.", "The grip and the green cells."]],
+ "tut": {"title": "BUILD YOUR OWN: BOTTLE VACUUM", "intro": "Make a mini vacuum from a bottle and a small motor and fan, and watch it pick up bits of paper.",
+  "parts": ["A plastic bottle", "A small DC motor", "A 2 x AA battery holder with cells", "A bottle cap", "A bit of mesh or old tights", "Tape"],
+  "tools": ["Scissors", "Hot glue gun (with an adult)", "A marker", "Paper confetti", "A friend"],
+  "steps": ["Cut the bottle in half; keep the top part.", "Cut a fan with 4 blades from the bottle cap and glue it on the motor shaft.", "Tape mesh across the bottle neck so nothing reaches the fan.", "Fit the motor and fan in the wide end, blowing outwards.", "Wire it to the battery holder and switch it on.", "Hold the neck near paper confetti: it sucks it up! Write down why."],
+  "safety": "Use only AA batteries. Keep fingers and hair away from the spinning fan, and always use the mesh. Hot glue burns: let an adult use the glue gun."}}

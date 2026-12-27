@@ -104,5 +104,4 @@ export const HELICOPTER = def("helicopter", "depot", buildHelicopter, ["skids", 
   display: 4.6,
   float: (t) => 0.9 * lift(t),
   xray: ["cabin"],
-  views: { explore: [1.2, 2.8, 5.6], how: [0.6, 2.6, 5.4], build: [7.5, 8.5, 10.5] },
 });

@@ -39,7 +39,7 @@ export const between = (name, t0, t1) => track(name, "scale", DUR, (t) => (t >= 
 export function def(id, world, build, parts, extra = {}) {
   return {
     id, world, build, clip: "how_it_works", available: true, display: 4,
-    views: { explore: [1, 2.4, 5.4], how: [0.4, 2.2, 4.8], build: [6.5, 8.5, 10.5] },
+    views: { explore: [2.8, 3.2, 6.4], how: [2.2, 2.9, 5.8], build: [6.5, 8.5, 10.5] },
     parts, steps: parts.map((p) => [p]), tutorial: { parts: 6, tools: 5, steps: 6 },
     ...extra,
   };

@@ -1,0 +1,19 @@
+{"name": "LOUDSPEAKER",
+ "how": "The music arrives as electricity that changes thousands of times a second. In the voice coil it makes a magnet that pushes and pulls against the big magnet, so the coil moves in and out, driving the cone. The cone pushes the air, and that's sound!",
+ "slow": "Slow motion! Watch the cone and the little dome: the big woofer moves slowly for low notes, the tiny tweeter fast for high notes. The crossover sends each one its share.",
+ "parts": {
+  "cabinet": ["Cabinet", "A strong wooden box lined with foam, so the back of the cone's sound doesn't cancel the front."],
+  "magnet": ["Magnet", "A strong ring magnet with a narrow gap for the voice coil."],
+  "voice_coil": ["Voice coil", "Copper wire wound on a tube in the magnet's gap. The music's current makes it a magnet that pushes in and out."],
+  "woofer": ["Woofer cone", "The big paper cone driven by the coil, held by a springy spider and a rubber surround. It makes the low notes."],
+  "tweeter": ["Tweeter", "A small dome with its own coil and magnet for the high notes."],
+  "crossover": ["Crossover", "A small board that sends the low notes to the woofer and the high notes to the tweeter."],
+  "port": ["Bass port", "A tube that lets the air inside the box help push out the deepest notes."],
+  "amplifier": ["Terminals", "The connectors on the back where the music signal comes in from the amplifier."]
+ },
+ "steps": [["Build the cabinet.", "The wooden box."], ["Fit the magnet.", "The grey ring at the back of the big speaker."], ["Fit the voice coil.", "The copper tube."], ["Fit the woofer cone.", "The big dark cone."], ["Fit the tweeter.", "The small dome at the top."], ["Fit the crossover.", "The green board inside."], ["Fit the bass port.", "The tube at the bottom."], ["Fit the terminals.", "The red and black connectors on the back."]],
+ "tut": {"title": "BUILD YOUR OWN: A PAPER CUP SPEAKER", "intro": "With a magnet, a coil of wire and a paper cup, you can build a real speaker and hear music from it.",
+  "parts": ["A paper cup", "Enamelled wire, 3 m", "A strong magnet", "An old headphone cable or audio lead", "Sandpaper", "Tape"],
+  "tools": ["Scissors", "A phone to play music", "A marker", "Sandpaper", "An adult"],
+  "steps": ["Wind the wire 50 times round a marker and tape the coil.", "Tape the coil to the bottom of the cup.", "Sand the wire ends and join them to the audio lead's wires (ask an adult).", "Hold the magnet right against the coil.", "Plug into a phone and play music at full volume.", "Hold the cup to your ear: you'll hear it! Explain why the magnet is needed."],
+  "safety": "Strong magnets pinch and are dangerous if swallowed: keep them from small children. Don't use real speaker amplifiers or mains power. Keep the volume low when listening close."}}
