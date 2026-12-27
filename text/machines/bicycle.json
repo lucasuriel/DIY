@@ -1,0 +1,40 @@
+{
+ "name": "BICYCLE",
+ "how": "Your legs turn the cranks, and the big chainring pulls the chain. The chain turns a small cog on the back wheel. The cog is smaller, so the wheel goes round three times for each pedal turn! Watch the shift: a bigger cog is easier on hills, but slower.",
+ "slow": "Slow motion! Count it: one turn of the pedals, three turns of the back wheel in the small cog. Then the derailleur pushes the chain onto a bigger cog, and it's less than two.",
+ "parts": {
+  "frame": ["Frame", "The diamond of tubes that everything bolts to. Two triangles are very stiff for their weight, so your push goes into moving, not bending."],
+  "wheels": ["Wheels", "A hoop held round the hub by thin spokes pulled tight. The hub turns on small steel balls, ball bearings, so it rolls with very little rubbing."],
+  "crankset": ["Crankset", "Two cranks with pedals, and the big toothed chainring. Your feet push the pedals round, and the cranks act as levers to turn the chainring."],
+  "chain": ["Chain", "Linked steel rollers that wrap the chainring and a rear cog, carrying your push to the back wheel. It needs a little oil to run smoothly."],
+  "gears": ["Gears", "A stack of rear cogs of different sizes and the derailleur that moves the chain between them. Small cog: fast but hard. Big cog: easy but slow."],
+  "brakes": ["Brakes", "Pull a lever and a cable squeezes two rubber pads onto the wheel's rim. Rubbing turns your speed into heat, and the bike slows down."],
+  "steering": ["Steering", "The fork, stem and handlebars, turning in the head tube on bearings. Leaning and steering together keep you balanced."],
+  "saddle": ["Saddle", "The seat on its post, clamped in the seat tube. At the right height your leg is almost straight at the bottom of each push."]
+ },
+ "steps": [
+  ["Set the frame up in a stand.", "The green diamond of tubes."],
+  ["Fit both wheels.", "The two spoked hoops."],
+  ["Fit the cranks and chainring.", "The pedals and the big toothed ring."],
+  ["Wrap the chain on.", "The dark loop of links."],
+  ["Fit the rear cogs and derailleur.", "The stack of small rings at the back."],
+  ["Fit the brakes and cables.", "The callipers with red pads."],
+  ["Fit the fork and handlebars.", "The bars and the two-legged fork."],
+  ["Fit the saddle.", "The black seat on its post."]
+ ],
+ "tut": {
+  "title": "FIX IT YOURSELF: A BIKE CHECK",
+  "intro": "The best bicycle lesson is your own bike. This five-minute check finds most problems before they become big ones.",
+  "parts": ["A bicycle", "A bicycle pump", "Bike oil or chain lube", "An old rag", "Some soapy water", "A notebook"],
+  "tools": ["Allen keys (hex keys)", "Tyre levers", "A small brush", "Gloves", "A friend to hold the bike"],
+  "steps": [
+   "Squeeze each tyre: pump it to the number printed on its side.",
+   "Lift each wheel and spin it: it should run straight and quietly.",
+   "Squeeze each brake lever: it should stop before touching the bar.",
+   "Turn the pedals backwards: the chain should run smoothly and quietly.",
+   "Wipe the chain with the rag, add one drop of oil per link, wipe again.",
+   "Shift through every gear while a friend turns the pedals: write down any that slip."
+  ],
+  "safety": "Work with the bike held still in a stand or by a friend. Keep fingers away from the chain and spokes while anything turns. If the brakes don't stop the wheel, don't ride it: ask an adult or a bike shop to fix them."
+ }
+}

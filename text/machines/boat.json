@@ -1,0 +1,19 @@
+{"name": "RIVER BOAT",
+ "how": "The hull floats because it pushes aside its own weight in water, and the water pushes back up. The outboard's propeller throws water backwards, and the water pushes the boat forwards. Swing the tiller and the whole motor turns, steering the stern!",
+ "slow": "Slow motion! Watch the propeller: each blade is twisted like a screw. Every turn it pushes a slice of water backwards.",
+ "parts": {
+  "hull": ["Hull", "The sealed, pointed shell. Its wide, flat shape pushes aside lots of water, so it floats high even with a heavy load."],
+  "keel": ["Keel", "A fin along the bottom that stops the boat sliding sideways and helps it go straight."],
+  "deck": ["Deck and seats", "Planks across the boat that you sit and load goods on. They also brace the sides so the hull keeps its shape."],
+  "outboard": ["Outboard motor", "An engine on a long leg clamped to the back. A shaft inside the leg turns the propeller under the water."],
+  "tiller": ["Tiller", "The handle that swings the whole motor to steer, with the throttle grip on its end."],
+  "fuel_tank": ["Fuel tank", "A separate tank with a hose to the motor, easy to carry ashore and fill."],
+  "crew": ["Crew and cargo", "The boatman at the tiller and sacks of goods. Loading evenly keeps the boat level and safe."],
+  "safety": ["Safety kit", "Life jackets for everyone on board, and a bailer to scoop out any water that splashes in."]
+ },
+ "steps": [["Lay the hull.", "The blue pointed shell."], ["Fit the keel.", "The fin underneath."], ["Fit the deck and seats.", "The wooden planks."], ["Clamp on the outboard motor.", "The engine on its leg at the back."], ["Fit the tiller.", "The handle on the motor."], ["Load the fuel tank.", "The red tank."], ["Bring the crew and cargo aboard.", "The boatman and the sacks."], ["Stow the safety kit.", "The orange life jackets."]],
+ "tut": {"title": "BUILD YOUR OWN: FOIL BOAT CHALLENGE", "intro": "Fold a boat from foil and see how many coins it carries before it sinks. Then change its shape and beat your record.",
+  "parts": ["Aluminium foil, 20 x 20 cm", "A bowl or tray of water", "Coins or washers", "A towel", "A ruler", "A notebook"],
+  "tools": ["Scissors", "Ruler", "Pencil", "A table", "A friend to count"],
+  "steps": ["Fold the foil into a flat-bottomed boat with walls 2 cm high.", "Float it and add coins one by one, spread out.", "Count how many it holds before water comes in.", "Make a new boat with a wider, flatter bottom.", "Test it the same way: does it carry more?", "Write down why a wide hull carries more."],
+  "safety": "Work with water on a table with a towel, and wipe up spills so no one slips. Never play near real rivers or deep water without an adult."}}

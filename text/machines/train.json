@@ -1,0 +1,19 @@
+{"name": "ELECTRIC TRAIN",
+ "how": "Power comes down from the wire through the pantograph on the roof. The transformer steps the voltage down, the inverter shapes it, and four motors turn the axles. Steel wheels on steel rails barely rub, so one train pulls as much as fifty lorries!",
+ "slow": "Slow motion! Watch the brakes at the end: the motors turn into generators and send power back up the wire for another train to use.",
+ "parts": {
+  "bogies": ["Bogies", "Two small frames under the train, each with two axles of steel wheels and big springs. They swivel, so the long train can follow curves."],
+  "motors": ["Traction motors", "One electric motor on each axle, geared to it. When braking they become generators and push power back into the wire."],
+  "body": ["Body", "The long steel shell, with a driving cab at each end, so the train never needs turning round."],
+  "pantograph": ["Pantograph", "The folding arm on the roof. A spring presses its carbon strip up against the overhead wire, which carries 25,000 volts."],
+  "transformer": ["Transformer", "Steps the wire's very high voltage down to a level the train's equipment can use."],
+  "inverter": ["Inverter", "Power electronics that turn the current into exactly what each motor needs for the speed the driver asks for."],
+  "cab": ["Cab", "The driver's seat, with one handle for power and braking, signals ahead and a radio to the control centre."],
+  "couplers": ["Couplers", "The hooks and springy buffers at each end that join the locomotive to its carriages or wagons."]
+ },
+ "steps": [["Set the bogies on the rails.", "The frames with four big wheels each."], ["Hang the motors on the axles.", "The grey cylinders by the wheels."], ["Lower the body onto the bogies.", "The long red shell."], ["Mount the pantograph on the roof.", "The folding arm under the wire."], ["Fit the transformer.", "The blue box with fins."], ["Fit the inverter.", "The dark box with lights."], ["Fit out the cab.", "The driver's desk at the front."], ["Fit the couplers.", "The buffers at each end."]],
+ "tut": {"title": "BUILD YOUR OWN: WHY TRAIN WHEELS STAY ON", "intro": "Train wheels are slightly cone-shaped. Tape two paper cups together by their wide ends and roll them along two rulers to see why they steer themselves.",
+  "parts": ["Two paper cups", "Two rulers or straight sticks", "Tape", "Some books", "A coin", "A notebook"],
+  "tools": ["Scissors", "Pencil", "Phone camera (to film it)", "A table", "A friend"],
+  "steps": ["Tape the two cups together at their wide rims.", "Lay two rulers parallel, a cup's length apart, on a slight slope of books.", "Roll the cups down the rulers: they stay centred.", "Now tape them at their narrow ends instead and try again.", "Watch them run off the side. Which way do the cones point on real train wheels?", "Write down what you saw, and why you think it happens."],
+  "safety": "Never go near real railway tracks or overhead wires: the wire can kill without being touched, and trains are silent and fast. Only watch trains from a platform or a safe bridge."}}

@@ -1,0 +1,9 @@
+{"worlds": {
+ "depot": {"name": "THE DEPOT", "first": "The Depot! Trains, buses, boats, a helicopter and a scooter: how people get from here to there.", "back": "The Depot: how we move people around."},
+ "home": {"name": "AT HOME", "first": "At Home! The machines in your own house, opened up: washing, cooking, cooling, cleaning and the toilet.", "back": "At Home: the machines you use every day."},
+ "tech": {"name": "TECH LAB", "first": "The Tech Lab! A phone, a laptop, a speaker, headphones and a camera: the things you use all day and never see inside.", "back": "The Tech Lab: electronics, opened up."},
+ "water": {"name": "WATERWORKS", "first": "The Waterworks! Getting clean water from the ground and the river, and making power from it.", "back": "The Waterworks: clean water and water power."},
+ "access": {"name": "ACCESS LAB", "first": "The Access Lab! Machines that help people move, hear, see and read. Good design lets everyone take part.", "back": "The Access Lab: machines that open doors for everyone."},
+ "city": {"name": "THE CITY", "first": "The City! Lifts, traffic lights, cranes and phone masts: the machines that keep a city moving and talking.", "back": "The City: the machines that run a town."},
+ "mill": {"name": "OLD MILL", "first": "The Old Mill! Water wheels, windmills, a clock and a printing press: the clever old machines that started it all.", "back": "The Old Mill: classic machines, still clever."}
+}}

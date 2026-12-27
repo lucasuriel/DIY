@@ -1,0 +1,19 @@
+{"name": "ELECTRIC BUS",
+ "how": "Batteries on the roof feed a motor at the back axle. At the stop the bus kneels: its air springs let the door side down, and a ramp slides out, so a wheelchair, a buggy or anyone with a stick can roll straight on!",
+ "slow": "Slow motion! Watch the floor: it's only one step above the kerb, with no stairs inside. That low floor is what makes the ramp short and gentle.",
+ "parts": {
+  "chassis": ["Chassis and air springs", "The frame, sitting on air bags instead of steel springs. Letting air out lowers the bus at the stop."],
+  "wheels": ["Wheels", "A steering axle at the front and the driven axle at the back."],
+  "body": ["Body", "A long box with a low, flat floor, big windows, grab poles and seats."],
+  "doors": ["Doors", "Wide double doors on the kerb side. Sensors stop them closing on anyone."],
+  "ramp": ["Ramp", "A plate that slides out from under the door floor to the kerb, for wheelchairs, buggies and anyone who needs it."],
+  "batteries": ["Batteries", "Packs of lithium cells on the roof, charged overnight at the depot or at the end of the line."],
+  "motor": ["Motor", "An electric motor driving the back axle, quiet and with no fumes. Braking turns it into a generator to recharge the batteries."],
+  "passenger": ["Passenger", "Someone in a wheelchair, getting on by themselves, just like everyone else."]
+ },
+ "steps": [["Lay the chassis with its air springs.", "The dark frame."], ["Fit the wheels.", "The four big wheels."], ["Lower the body on.", "The long green shell."], ["Hang the doors.", "The glass double doors."], ["Fit the ramp.", "The yellow plate."], ["Mount the batteries on the roof.", "The dark packs on top."], ["Fit the motor.", "The copper drum at the back."], ["Welcome the passenger.", "The person waiting at the stop."]],
+ "tut": {"title": "BUILD YOUR OWN: RAMP SLOPE TEST", "intro": "How steep can a ramp be? Measure ramps at your school and see which ones meet the 1-in-12 guideline used in many countries.",
+  "parts": ["A tape measure", "A notebook", "A small toy car", "A plank or stiff card", "Some books", "A ruler"],
+  "tools": ["Tape measure", "Pencil", "Calculator or phone", "Phone camera", "A friend"],
+  "steps": ["Make a ramp from a plank onto a stack of books.", "Measure the height and the length of the ramp.", "Divide the length by the height: aim for 12 or more.", "Roll the toy car down at different slopes and compare.", "Find a real ramp at school and measure it the same way.", "Write down which ramps are gentle enough, and suggest a fix for any that aren't."],
+  "safety": "Measure real ramps only when no one needs to use them, and never stand in the road or a car park to measure a bus stop."}}

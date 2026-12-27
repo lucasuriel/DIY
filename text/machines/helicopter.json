@@ -1,0 +1,19 @@
+{"name": "HELICOPTER",
+ "how": "The engine spins the rotor blades, and each blade is a thin wing. Spun round, they push air down, and the air pushes the helicopter up. Tilt the swashplate and the whole rotor tips, so the push leans forward and it flies forward!",
+ "slow": "Slow motion! Watch the tail rotor: the big rotor would spin the body the other way, so the little one pushes sideways to keep it pointing straight.",
+ "parts": {
+  "skids": ["Skids", "Two tubes it stands on, on curved legs that flex a little to soften the landing."],
+  "cabin": ["Cabin", "The shell with a big bubble of glass so the pilot can see down, with seats and the controls."],
+  "fuel_tank": ["Fuel tank", "A tank under the floor that feeds the engine."],
+  "engine": ["Engine", "A small gas turbine on the roof: air in at the front, burning fuel, hot gas out the back, spinning at about 30,000 turns a minute."],
+  "gearbox": ["Gearbox", "Slows the turbine down to about 400 turns a minute for the main rotor, and drives a long shaft to the tail rotor."],
+  "swashplate": ["Swashplate", "Two rings on the mast. The pilot's stick tilts them, which changes each blade's angle as it goes round, tipping the push."],
+  "main_rotor": ["Main rotor", "Four long, thin blades shaped like wings. Spinning, they push air down hard enough to lift the whole helicopter."],
+  "tail": ["Tail rotor", "A long boom with a small sideways rotor that stops the body spinning the opposite way to the main rotor."]
+ },
+ "steps": [["Set out the skids.", "The two landing tubes."], ["Fit the cabin on the skids.", "The yellow shell with the glass bubble."], ["Fit the fuel tank.", "The dark box under the floor."], ["Mount the engine on the roof.", "The grey tube on top."], ["Fit the gearbox.", "The silver box by the mast."], ["Fit the swashplate.", "The two rings on the mast."], ["Fit the main rotor.", "The four long blades."], ["Fit the tail boom and rotor.", "The long tail with the small rotor."]],
+ "tut": {"title": "BUILD YOUR OWN: PAPER HELICOPTER", "intro": "A paper spinner shows the main idea: tilted blades turn falling into spinning, and spinning into lift.",
+  "parts": ["A sheet of paper", "A paper clip", "A ruler", "A pencil", "A stopwatch or phone", "A notebook"],
+  "tools": ["Scissors", "Ruler", "Pencil", "A safe high place to drop from", "A friend to time"],
+  "steps": ["Cut a strip 5 cm wide and 20 cm long.", "Cut down the middle from one end, halfway: these are the blades.", "Fold one blade forward and one back.", "Fold the bottom up and add a paper clip for weight.", "Drop it from up high and time the fall: it spins!", "Make the blades shorter and time it again. What changed?"],
+  "safety": "Only drop it from somewhere safe, like standing on the floor with your arm up, or a stairway with an adult. Never lean over balconies or open windows."}}

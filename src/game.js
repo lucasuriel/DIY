@@ -34,10 +34,12 @@ import { createLearn } from "./learn.js";
 import { fitText } from "./crisp.js";
 import { DISC, DISC_R, buildDiorama, miniGround } from "./diorama.js";
 import { FORGE_PEDESTALS, FORGE_PED_SCALE, buildForge } from "./forge.js";
+import { arc, buildRoom } from "./rooms.js";
+import { NEW_WORLDS } from "./newworlds.js";
 
-const WORLDS = [{ id: "workshop" }, { id: "forge" }, { id: "yard" }, { id: "space" }, { id: "power" }, { id: "med" }, { id: "chem" }];
+const WORLDS = [{ id: "workshop" }, { id: "forge" }, { id: "yard" }, { id: "space" }, { id: "power" }, { id: "med" }, { id: "chem" }, ...NEW_WORLDS.map((w) => ({ id: w.id }))];
 
-const PEDESTALS = [[-6.4, -1.6], [-3.2, 0.1], [0, 0.7], [3.2, 0.1], [6.4, -1.6]];
+const PEDESTALS = arc(6);
 const PED_SCALE = 1.4;
 const HOME_CAM = new THREE.Vector3(0, 5.6, 13.6);
 const HOME_LOOK = new THREE.Vector3(0, 1.8, -0.6);
@@ -140,6 +142,12 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   scene.add(chem);
   // Each world's 3D group, by id (the Workshop's is the room itself).
   const worldGroup = { workshop: workshop, forge, yard, space, power, med, chem };
+  for (const w of NEW_WORLDS) {
+    const g = buildRoom(w.theme, arc(w.defs.length));
+    g.position.x = WORLD_GAP * WORLDS.findIndex((x) => x.id === w.id);
+    scene.add(g);
+    worldGroup[w.id] = g;
+  }
   scene.add(camera);
   const ziji = createZiji();
   camera.add(ziji.root);
@@ -325,7 +333,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   });
   // The Civil Yard's seven pedestals, the Space Port's five and the Power Yard's seven, made the same way.
   const worldPeds = {};
-  for (const [wid, list, spots, scale] of [["forge", ROBOTS, FORGE_PEDESTALS, FORGE_PED_SCALE], ["yard", STRUCTURES, YARD_PEDESTALS, YARD_PED_SCALE], ["space", SPACE, SPACE_PEDESTALS, SPACE_PED_SCALE], ["power", POWER, POWER_PEDESTALS, POWER_PED_SCALE], ["med", MED, MED_PEDESTALS, MED_PED_SCALE], ["chem", CHEM, CHEM_PEDESTALS, CHEM_PED_SCALE]]) {
+  for (const [wid, list, spots, scale] of [["forge", ROBOTS, FORGE_PEDESTALS, FORGE_PED_SCALE], ["yard", STRUCTURES, YARD_PEDESTALS, YARD_PED_SCALE], ["space", SPACE, SPACE_PEDESTALS, SPACE_PED_SCALE], ["power", POWER, POWER_PEDESTALS, POWER_PED_SCALE], ["med", MED, MED_PEDESTALS, MED_PED_SCALE], ["chem", CHEM, CHEM_PEDESTALS, CHEM_PED_SCALE], ...NEW_WORLDS.map((w) => [w.id, w.defs, arc(w.defs.length), 1.4])]) {
     const wp = (worldPeds[wid] = new THREE.Group());
     worldGroup[wid].add(wp);
     list.forEach((def, i) => {
@@ -353,7 +361,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   stage.add(holder);
   const machines = {};
   const loader = new GLTFLoader();
-  const allDefs = [...MACHINES, ...ROBOTS, ...STRUCTURES, ...SPACE, ...POWER, ...MED, ...CHEM];
+  const allDefs = [...MACHINES, ...ROBOTS, ...STRUCTURES, ...SPACE, ...POWER, ...MED, ...CHEM, ...NEW_WORLDS.flatMap((w) => w.defs)];
   for (const def of allDefs.filter((m) => m.available && m.model)) {
     loader.load(assetUrl(def.model), (gltf) => setupMachine(def, gltf), undefined, (e) => console.error(e));
   }

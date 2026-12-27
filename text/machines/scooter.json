@@ -1,0 +1,18 @@
+{"name": "ELECTRIC SCOOTER",
+ "how": "Press the throttle and the controller sends pulses of current from the battery to the coils inside the back wheel. The wheel itself is the motor: its magnets are pulled round the coils! Brake, and the motor works backwards, putting a little charge back in.",
+ "slow": "Slow motion! The controller switches the coils on and off in turn, thousands of times a second, so the magnets are always being pulled forwards.",
+ "parts": {
+  "deck": ["Deck", "The board you stand on: a hollow aluminium box, strong and light, with grip tape on top."],
+  "battery": ["Battery", "Lithium cells packed inside the deck, like the ones in a laptop, but many more of them."],
+  "controller": ["Controller", "A little computer that reads the throttle and switches the battery's current to the motor's coils in the right order."],
+  "hub_motor": ["Hub motor", "The back wheel is the motor: a ring of magnets in the wheel turns round coils fixed to the axle. No chain or gears needed."],
+  "front_wheel": ["Front wheel and brake", "The front wheel with a steel disc. Squeeze the lever and pads grip the disc to slow you down."],
+  "stem": ["Stem", "The tall tube to the handlebar, with a hinge at the bottom so the scooter folds to carry."],
+  "handlebar": ["Handlebar", "Grips, the throttle under your thumb, the brake lever, a speed display and a light."]
+ },
+ "steps": [["Lay out the deck.", "The black board."], ["Pack the battery cells in.", "The green cells."], ["Fit the controller.", "The small green circuit board."], ["Fit the back wheel motor.", "The wheel with magnets inside."], ["Fit the front wheel and brake.", "The front wheel with a disc."], ["Fit the folding stem.", "The tall tube."], ["Fit the handlebar.", "The bar with grips and a light."]],
+ "tut": {"title": "BUILD YOUR OWN: A MAGNET MOTOR PUSH", "intro": "See the pull that turns a hub motor: a coil of wire with current in it pushes on a magnet.",
+  "parts": ["A compass", "Enamelled wire, 1 m", "One AA battery", "A rubber band", "Sandpaper", "Tape"],
+  "tools": ["Scissors", "A pencil", "A table", "A notebook", "A friend"],
+  "steps": ["Wind the wire 20 times round the pencil, slide it off, and sand both ends.", "Lay the compass flat and set the coil beside it.", "Touch the wire ends to the battery for one second: the needle jumps!", "Swap the battery around: which way does it jump now?", "Try with 40 turns: does it jump harder?", "Write down what happened and why a hub motor has so many coils."],
+  "safety": "Only touch the wire to the battery for a second or two: it gets hot quickly. Use one AA cell only, never a big battery or a scooter battery: they can burn and catch fire."}}

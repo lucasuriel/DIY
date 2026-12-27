@@ -234,7 +234,7 @@ const cache = new Map();
 export function iconCanvas(id, locked = false) {
   const key = `${id}|${locked}`;
   if (cache.has(key)) return cache.get(key);
-  const st = id === "streak" ? { sym: "bolt", x: "#ffe066", bare: true } : STYLE[id];
+  const st = id === "streak" ? { sym: "bolt", x: "#ffe066", bare: true } : STYLE[id] ?? STYLE.gear_wrench ?? Object.values(STYLE)[0];
   const c = document.createElement("canvas");
   c.width = c.height = 20;
   const g = c.getContext("2d");

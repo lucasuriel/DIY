@@ -189,6 +189,9 @@ const WORLDS = {
   wheatfield: { paint: (g, S, r) => { fill(g, S, "#a8843c"); patches(g, S, r, "#b8944a", 12, 22); speckle(g, S, r, ["#d0ac58", "#8a6a2c"], 600, 1, 3); }, back: [["tree", -46, 1.1], ["hay", 24, 1.2], ["hay", 38, 1], ["fence", -20, 1.1]], scatter: [["wheat", 34, 1], ["flower", 5, 1]] },
   recycling: { paint: CONCRETE("#6c7268", "#575c54"), over: hazard, back: [["bale", -42, 1.5], ["bale", -30, 1.3], ["tyres", 30, 1.5], ["bale", 44, 1.4], ["tyres", -14, 1.2]], scatter: [["bale", 2, 0.8], ["barrel", 1, 0.9], ["cone", 2, 0.9]] },
   refinery: { paint: GRAVEL, over: hazard, back: [["tank", -40, 1.5], ["pipes", -14, 1.4], ["tank", 34, 1.3], ["barrel", 50, 1.2], ["barrel", 18, 1.1]], scatter: [["cone", 2, 0.9], ["barrel", 2, 0.8]] },
+  rails: { moving: 3.6, strip: "rails", sides: [["post", -1.9, 0.4, 1.1], ["grass", -2.4, 1.4, 1.1], ["pine", -3.0, 2.4, 1.2], ["bush", -2.2, 3.2, 0.9], ["sign", 1.9, 1.0, 1], ["grass", 2.4, 2.0, 1.1], ["rock", 2.9, 3.0, 0.8], ["flower", 2.2, 0.2, 1]] },
+  river: { moving: 3.6, strip: "river", sides: [["reeds", -2.6, 0.5, 1.2], ["reeds", -2.9, 2.0, 1.3], ["rock", -2.4, 3.1, 1], ["reeds", 2.6, 1.2, 1.2], ["rock", 2.9, 2.6, 1.2], ["reeds", 2.4, 3.3, 1]] },
+  bathroom: { paint: TILES("#d8e0e4", "#b8c4ca", 16), back: [["cabinet", -30, 1.2], ["plant", 34, 1.4], ["bin", 48, 1.1]], scatter: [["stool", 1, 1]] },
   greenfield: { paint: GRASS, over: (g, S) => { g.fillStyle = "#8a8f8c"; g.fillRect(16, 40, S - 32, 52); g.fillStyle = "#767b78"; for (let x = 16; x < S - 16; x += 16) g.fillRect(x, 40, 1, 52); }, back: [["panel", -42, 1.2], ["tree", -24, 1], ["panel", 24, 1.2], ["tree", 46, 1.2]], scatter: [["flower", 8, 1], ["grass", 8, 1], ["bush", 2, 0.8]] },
 };
 function hazard(g, S) { for (let i = 0; i < S; i += 8) { g.fillStyle = (i / 8) % 2 ? "#e0b040" : "#2b2b30"; g.fillRect(i, 18, 8, 4); g.fillRect(i, S - 22, 8, 4); } }
@@ -202,6 +205,13 @@ export const HOME_OF = {
   rocket: "launchpad", satellite: "orbit", rover: "mars", dish: "plateau", station: "orbit",
   generator: "hall", wind: "hills", solar: "solarfarm", transformer: "substation", pylon: "wheatfield", gridbattery: "substation", motor: "hall",
   ecg: "hospital", ventilator: "hospital", dialysis: "hospital", infusion: "hospital", ultrasound: "hospital",
+  bicycle: "trail", train: "rails", helicopter: "delivery", scooter: "highway", boat: "river", bus: "highway",
+  washer: "kitchen", microwave: "kitchen", toilet: "bathroom", aircon: "kitchen", vacuum: "kitchen",
+  smartphone: "desk", laptop: "desk", speaker: "desk", headphones: "desk", camera: "desk",
+  handpump: "village", treatment: "greenfield", dam: "valley",
+  wheelchair: "street", hearingaid: "desk", glasses: "desk", braille: "desk",
+  elevator: "hall", traffic: "street", crane: "yardlot", mast: "hills",
+  waterwheel: "valley", windmill: "wheatfield", clock: "desk", press: "desk",
   fridge: "kitchen", pyrolysis: "recycling", maglevheart: "labbench", bioreactor: "labbench", distillation: "refinery", electrolyzer: "greenfield",
 };
 
@@ -211,6 +221,8 @@ const STRIPS = {
   road(g, S, r) { SAND(g, S, r); g.fillStyle = "#43464c"; g.fillRect(0, 44, S, 40); g.save(); g.beginPath(); g.rect(0, 44, S, 40); g.clip(); speckle(g, S, r, ["#4d5056", "#3a3d43"], 900, 2); g.restore(); g.fillStyle = "#e8e4d8"; g.fillRect(0, 46, S, 1); g.fillRect(0, 81, S, 1); g.fillStyle = "#f0c030"; g.fillRect(0, 56, 30, 2); g.fillRect(64, 56, 30, 2); },
   field(g, S, r) { DIRT(g, S, r); for (let y = 2; y < S; y += 6) { g.fillStyle = "#52351b"; g.fillRect(0, y, S, 2); g.fillStyle = "#86603a"; g.fillRect(0, y + 2, S, 1); } speckle(g, S, r, ["#8a9a34", "#b8742a"], 60, 2, 1); },
   runway(g, S, r) { GRASS(g, S, r); g.fillStyle = "#4a4e55"; g.fillRect(0, 21, S, 86); g.save(); g.beginPath(); g.rect(0, 21, S, 86); g.clip(); speckle(g, S, r, ["#555a61", "#40444a"], 900, 2); g.restore(); g.fillStyle = "#e8e4d8"; g.fillRect(0, 24, S, 2); g.fillRect(0, 102, S, 2); g.fillRect(10, 63, 60, 3); },
+  rails(g, S, r) { GRAVEL(g, S, r); g.fillStyle = "#6b4a2e"; for (let x = 2; x < S; x += 12) g.fillRect(x, 36, 6, 56); g.fillStyle = "#b8c0c8"; g.fillRect(0, 46, S, 3); g.fillRect(0, 79, S, 3); g.fillStyle = "#7a8088"; g.fillRect(0, 49, S, 1); g.fillRect(0, 82, S, 1); },
+  river(g, S, r) { fill(g, S, "#2f6e9a"); patches(g, S, r, "#3a80b0", 12, 26); g.fillStyle = "#7ac0e8"; for (let i = 0; i < 70; i++) g.fillRect(Math.floor(r() * S), Math.floor(r() * S), 6 + Math.floor(r() * 8), 1); },
   trail(g, S, r) { GRASS(g, S, r); g.fillStyle = "#8a6a42"; g.fillRect(0, 42, S, 44); g.save(); g.beginPath(); g.rect(0, 42, S, 44); g.clip(); speckle(g, S, r, ["#9a7a50", "#76582f", "#a88a60"], 700, 2); g.restore(); speckle(g, S, r, ["#6d9c48"], 80, 2, 2); },
   warehouse(g, S, r) { CONCRETE("#6e737a", "#5c6168")(g, S, r); g.fillStyle = "#e0b040"; g.fillRect(0, 34, S, 3); g.fillRect(0, 92, S, 3); g.fillStyle = "#d8dce0"; for (const x of [20, 84]) { g.fillRect(x, 62, 14, 4); for (let i = 0; i < 6; i++) g.fillRect(x + 14 + i, 58 + i, 1, 12 - i * 2); } },
 };
@@ -342,3 +354,4 @@ export function miniGround(id) {
   return groundMesh(w.moving ? STRIPS[w.strip] : w.paint, w.over, random(id + kind), 0.97);
 }
 export { DISC };
+export { P as PROPS };
