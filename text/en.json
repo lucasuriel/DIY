@@ -1,5 +1,5 @@
 {
-  "page.title": "DIY",
+  "page.title": "DIY: take real machines apart in 3D",
   "page.loading": "Opening the workshop",
   "game.title": "DIY",
   "game.tagline": "See how it's built. Then build it yourself.",
@@ -4977,5 +4977,8 @@
   "game.drone.part.winch": "Winch",
   "game.drone.info.winch": "A small motor drum that pays out a line to lower a parcel to the ground without landing, then lets go and reels in.",
   "game.drone.step.10": "Fit the propellers.",
-  "game.drone.hint.10": "The four two-bladed props."
+  "game.drone.hint.10": "The four two-bladed props.",
+  "game.share.button": "SHARE",
+  "game.share.text": "See how a {machine} works, part by part, in 3D:",
+  "game.ziji.share_copied": "Link copied! Send it to a friend and they'll land right on this machine."
 }

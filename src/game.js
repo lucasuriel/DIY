@@ -37,6 +37,32 @@ import { FORGE_PEDESTALS, FORGE_PED_SCALE, buildForge } from "./forge.js";
 
 const WORLDS = [{ id: "workshop" }, { id: "forge" }, { id: "yard" }, { id: "space" }, { id: "power" }, { id: "med" }, { id: "chem" }];
 
+// A shared link (?m=rover&mode=how) opens that machine straight away, in that mode, in its world.
+const LINK_MODES = ["explore", "how", "build"];
+function linkState(state) {
+  if (typeof location === "undefined") return state;
+  const q = new URLSearchParams(location.search);
+  const id = q.get("m");
+  if (!id) return state;
+  const lists = [[MACHINES, null], [ROBOTS, "forge"], [STRUCTURES, "yard"], [SPACE, "space"], [POWER, "power"], [MED, "med"], [CHEM, "chem"]];
+  for (const [list, w] of lists) {
+    const def = list.find((d) => d.id === id && d.available);
+    if (!def) continue;
+    const mode = LINK_MODES.includes(q.get("mode")) ? q.get("mode") : "explore";
+    return { ...(state ?? {}), screen: "machine", machine: id, mode, world: def.world ?? w ?? "workshop" };
+  }
+  return state;
+}
+// Keep the address bar on the machine being looked at, so copying it shares this machine.
+function linkTo(id, mode) {
+  if (typeof history === "undefined") return;
+  const q = new URLSearchParams(location.search);
+  if (id) { q.set("m", id); if (mode && mode !== "explore") q.set("mode", mode); else q.delete("mode"); }
+  else { q.delete("m"); q.delete("mode"); }
+  const s = q.toString();
+  history.replaceState(history.state, "", location.pathname + (s ? `?${s}` : "") + location.hash);
+}
+
 const PEDESTALS = [[-6.4, -1.6], [-3.2, 0.1], [0, 0.7], [3.2, 0.1], [6.4, -1.6]];
 const PED_SCALE = 1.4;
 const HOME_CAM = new THREE.Vector3(0, 5.6, 13.6);
@@ -99,6 +125,7 @@ const CSS = `
 `;
 
 export function createGame({ scene, camera, renderer, lighting, state, audio, saves, ui }) {
+  state = linkState(state);
   lighting.setEnvironment({ sky: false, sun: false, fog: false, exposure: 1, background: new THREE.Color("#0c0c11") });
   scene.background = new THREE.Color("#0c0c11");
   const prevTone = renderer.toneMapping;
@@ -251,6 +278,22 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
   const listBtn = () => {
     const b = el("button", { className: "btn hit", textContent: t("game.list.button") }, bar);
     b.onclick = toggleList;
+  };
+  // SHARE: the phone's share sheet where there is one, otherwise the link is copied.
+  const shareBtn = () => {
+    const b = el("button", { className: "btn hit", textContent: t("game.share.button") }, bar);
+    b.onclick = async () => {
+      sfx("click");
+      if (!current) return;
+      const raw = t(`game.${current.def.id}.name`);
+      const name = raw[0] + raw.slice(1).toLowerCase();
+      const url = `${location.origin}${location.pathname}?m=${current.def.id}`;
+      const text = t("game.share.text", { machine: name });
+      try {
+        if (navigator.share) await navigator.share({ title: `DIY: ${name}`, text, url });
+        else { await navigator.clipboard.writeText(`${text} ${url}`); speak("game.ziji.share_copied"); }
+      } catch { /* closed the share sheet */ }
+    };
   };
   function onKey(e) {
     if (guide.isOpen() || builds.isOpen() || rewards.isActive()) return;
@@ -576,6 +619,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
     if (mode === "explore") {
       el("span", { className: "note", textContent: t("game.explore_hint") }, bar);
       listBtn();
+      shareBtn();
       if (hidden.size) {
         const b = el("button", { className: "btn hit", textContent: t("game.show_all") }, bar);
         b.onclick = () => { sfx("click"); showAll(); };
@@ -706,6 +750,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
 
   // ---------------------------------------------------------------- screens
   function goHome() {
+    linkTo(null);
     exitMode();
     screen = "home";
     current = null;
@@ -737,6 +782,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
       return;
     }
     pendingEnter = null;
+    linkTo(id, startMode);
     hovered = -1;
     canvas.style.cursor = "";
     screen = "machine";
@@ -827,6 +873,7 @@ export function createGame({ scene, camera, renderer, lighting, state, audio, sa
 
   function setMode(next) {
     if (next === mode) return;
+    if (current) linkTo(current.def.id, next);
     sfx("tab");
     exitMode();
     enterMode(next);

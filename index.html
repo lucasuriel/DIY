@@ -5,7 +5,33 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>DIY</title>
+    <title>DIY: take real machines apart in 3D</title>
+    <!-- What the game is, for search engines, link previews and installing it as an app. -->
+    <meta name="description" content="A free browser game where you take real machines apart in 3D: robots, rockets, cars, a Mars rover, a ventilator and more. A friendly robot explains every part. No sign-up, works on phones and Chromebooks." />
+    <link rel="canonical" href="https://diysandbox.vercel.app/" />
+    <meta name="theme-color" content="#0c0c11" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="DIY" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="DIY" />
+    <meta property="og:title" content="DIY: take real machines apart in 3D" />
+    <meta property="og:description" content="Robots, rockets, a Mars rover, a ventilator and dozens more machines. Spin them, watch them work, build them. Free, in your browser." />
+    <meta property="og:url" content="https://diysandbox.vercel.app/" />
+    <meta property="og:image" content="https://diysandbox.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A low-poly humanoid robot on a stage in a PS1-style workshop, with Ziji the green robot guide" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":["VideoGame","LearningResource"],"name":"DIY","url":"https://diysandbox.vercel.app/",
+       "description":"A free browser game where you take real machines apart in 3D and learn what every part does.",
+       "applicationCategory":"EducationalApplication","operatingSystem":"Any (web browser)","genre":["Educational","Simulation"],
+       "isAccessibleForFree":true,"educationalLevel":"Ages 12-16","inLanguage":"en","image":"https://diysandbox.vercel.app/og.png",
+       "offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+    </script>
     <!-- The runtime's rules: keep this block. #loading covers the page until the first frame is
          drawn with the models the start waits for in place. What is inside it appears only after
          0.3 s, so a quick load shows just its background. The runtime sets --progress on
@@ -77,7 +103,7 @@
     </style>
   </head>
   <body>
-    <noscript><p style="color:#fff;font:20px Verdana,sans-serif;padding:2em">DIY's 3D version needs JavaScript. <a style="color:#39ff14" href="./lite/index.html">Open the text lessons instead</a>.</p></noscript>
+    <noscript><p style="color:#fff;font:20px Verdana,sans-serif;padding:2em">DIY's 3D version needs JavaScript. <a style="color:#39ff14" href="./lite/index.html">Open the text lessons instead</a> or see <a style="color:#39ff14" href="./lite/teachers.html">DIY for teachers</a>.</p></noscript>
     <div id="ui"></div>
     <div id="loading">
       <div>
